@@ -5,7 +5,7 @@ import { join, normalize, resolve } from 'pathe'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import { resolveVueI18nPackages } from '../src/utils'
 
-import type { NuxtConfig } from '@nuxt/schema'
+import type { NuxtConfig, NuxtHooks } from '@nuxt/schema'
 import type { DetectBrowserLanguageOptions, LocaleObject } from '../src/types'
 
 const rootDir = resolve(process.cwd(), './test/fixtures/module-setup')
@@ -186,5 +186,18 @@ describe('intlify aliases', () => {
 
     expect(resolved['vue-i18n']).toEqual(normalize(resolveModule('vue-i18n', { url: moduleURL })))
     expect(resolved['@intlify/shared']).not.toContain(root)
+  })
+})
+
+describe('nitro config', () => {
+  test('bundles `@intlify/h3` and `@intlify/utils` into the nitro v2 server', async () => {
+    const nuxt = await loadNuxt({ rootDir, configFile: 'empty.config', dev: false, overrides: { pages: false } })
+    onTestFinished(() => nuxt.close())
+
+    const nitroConfig = { alias: {}, virtual: {}, rollupConfig: { plugins: [] } } as Parameters<NuxtHooks['nitro:config']>[0]
+    await nuxt.callHook('nitro:config', nitroConfig)
+
+    expect(nitroConfig.externals?.inline).toEqual(expect.arrayContaining(['@intlify/h3', '@intlify/utils']))
+    expect(normalize(nitroConfig.alias!['@intlify/h3']!)).toMatch(/\/@intlify\/h3\/dist\/index\.mjs$/)
   })
 })
