@@ -1,4 +1,4 @@
-import { addBuildPlugin, addVitePlugin, addWebpackPlugin, useNuxt } from '@nuxt/kit'
+import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig, useNuxt } from '@nuxt/kit'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n'
 import { toArray } from './utils'
 import { TransformMacroPlugin } from './transform/macros'
@@ -6,7 +6,6 @@ import { ResourcePlugin } from './transform/resource'
 import { JsonParseMessagesPlugin } from './transform/json-parse'
 import { TransformI18nFunctionPlugin } from './transform/i18n-function-injection'
 import { HeistPlugin } from './transform/heist'
-import { addDefinePlugin } from 'nuxt-define'
 
 import type { Nuxt } from '@nuxt/schema'
 import type { PluginOptions } from '@intlify/unplugin-vue-i18n'
@@ -81,9 +80,21 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 
   // `staticDeploy` is only known once nitro has applied its preset, which is still before the
   // bundlers read their config - registering now would freeze the defines that depend on it
-  nuxt.hook('nitro:init', async () => {
-    await addDefinePlugin(getDefineConfig(ctx))
+  nuxt.hook('nitro:init', () => {
+    const define = getDefineConfig(ctx)
+    extendViteConfig((config) => {
+      config.define = Object.assign({}, config.define, define)
+    })
+    const definePlugin = {
+      apply: (compiler: DefinePluginCompiler) => new compiler.webpack.DefinePlugin(define).apply(compiler),
+    }
+    addWebpackPlugin(definePlugin)
+    addRspackPlugin(definePlugin)
   })
+}
+
+interface DefinePluginCompiler {
+  webpack: { DefinePlugin: new (define: Record<string, string>) => { apply: (compiler: DefinePluginCompiler) => void } }
 }
 
 export function getDefineConfig(
