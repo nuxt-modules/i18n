@@ -31,6 +31,7 @@ async function setupModule(configFile: string, overrides: NuxtConfig = {}) {
       runtime,
       // with environment variables applied, as the server resolves it
       resolved: runWithNuxtContext(nuxt, () => useRuntimeConfig()).public.i18n as RuntimeI18n,
+      schemas: nuxt.options._runtimeConfigSchemas ?? [],
       languages: Object.fromEntries(runtime.locales.map(x => (typeof x === 'string' ? [x, undefined] : [x.code, x.language]))),
       // @ts-expect-error template context is unused by this template
       generated: String(await template!.getContents({}))
@@ -128,6 +129,17 @@ describe('runtime config', () => {
     const enabled = await setupModule('empty.config', disabled)
 
     expect(enabled.resolved.detectBrowserLanguage).toEqual({ redirectOn: 'all', useCookie: true })
+  })
+
+  // a declared schema replaces Nitro's `useRuntimeConfig` on Nuxt 4, which slows down every request
+  test('a schema is only declared when values are typed by their default', async () => {
+    vi.stubEnv('NUXT_PUBLIC_I18N_DETECT_BROWSER_LANGUAGE', 'false')
+    onTestFinished(() => void vi.unstubAllEnvs())
+    const { schemas, resolved } = await setupModule('empty.config')
+
+    expect(schemas).toEqual([])
+    expect(resolved.detectBrowserLanguage).toBe(false)
+    expect((await setupModule('empty.config', inferred)).schemas).toHaveLength(1)
   })
 })
 

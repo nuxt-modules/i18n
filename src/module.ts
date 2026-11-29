@@ -230,7 +230,10 @@ export default defineNuxtModule<NuxtI18nOptions>({
       })
 
       // the type inferred from the default rejects `false` on Nuxt 5, the seeded value stays the default
-      await updateRuntimeConfig({ public: { i18n: { detectBrowserLanguage: DETECT_BROWSER_LANGUAGE_SCHEMA } } })
+      // skipped on Nuxt 4 - any declared schema replaces Nitro's `useRuntimeConfig` with a slower one
+      if (nuxt.options.future.compatibilityVersion >= 5) {
+        await updateRuntimeConfig({ public: { i18n: { detectBrowserLanguage: DETECT_BROWSER_LANGUAGE_SCHEMA } } })
+      }
 
       nuxt.options.runtimeConfig.public.i18n.locales = simplifyLocaleOptions(resolved, nuxt)
 
