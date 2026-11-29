@@ -523,3 +523,39 @@ describe('switchLocalePath with differentDomains', () => {
     expect(_switchLocalePath(ctx, 'fr')).toBe('/fr/about')
   })
 })
+
+describe('routing context with `compactRoutes`', () => {
+  test('resolving a route for the default locale keeps the `locale` param of the given route', async () => {
+    const locales = getNormalizedLocales([{ code: 'en', language: 'en' }, { code: 'ja', language: 'ja' }])
+    const localized = localizeRoutes([{ path: '/about', name: 'about' }] as LocalizableRoute[], {
+      ...routingOptions,
+      strategy: 'prefix_except_default',
+      compactRoutes: true,
+      locales
+    })
+    const router = createRouter({ routes: localized as any, history: createMemoryHistory() })
+    const ctx = createRoutingContext({
+      router,
+      defaultLocale: DEFAULT_LOCALE,
+      configuredDefaultLocale: DEFAULT_LOCALE,
+      strategy: 'prefix_except_default',
+      routing: true,
+      domains: false,
+      trailingSlash: false,
+      strictSeo: false,
+      compactRoutes: true,
+      getLocale: () => 'ja',
+      getLocales: () => locales,
+      getBaseUrl: () => 'http://localhost',
+      getCanonicalBaseUrl: () => 'http://localhost',
+      getHost: () => 'localhost'
+    })
+
+    await router.push('/ja/about')
+    // the params object is shared with the current route, `<NuxtPage>` keys the page by them
+    const route = router.currentRoute.value
+
+    expect(_localePath(ctx, route, 'en')).toBe('/about')
+    expect(route.params).toEqual({ locale: 'ja' })
+  })
+})
