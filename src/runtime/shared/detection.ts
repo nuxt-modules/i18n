@@ -8,7 +8,7 @@ import { cookieSpansDomains, getDomainLocales, isLocaleOnHost, isLocaleServedOnH
 import { isString } from '@intlify/shared'
 import { isSupportedLocale } from './locales'
 import { type RequestEventLike, getRequestCookie, getRequestHeader } from './request'
-import type { useI18nDetection } from '../shared/utils'
+import { LOCALE_COOKIE_ENCODING, type useI18nDetection } from '../shared/utils'
 import type { I18nPublicRuntimeConfig, NormalizedLocaleObject } from '../../types'
 
 import type { CompatRoute } from '../types'
@@ -17,7 +17,7 @@ import { useCookie } from '#app'
 // TODO: add unit tests for these detectors
 
 const getCookieLocale = (event: RequestEventLike | undefined, cookieName: string): string | undefined =>
-  (import.meta.client ? useCookie(cookieName).value : getRequestCookie(event!, cookieName)) || undefined
+  (import.meta.client ? useCookie(cookieName, LOCALE_COOKIE_ENCODING).value : getRequestCookie(event!, cookieName)) || undefined
 
 const getRouteLocale = (event: RequestEventLike | undefined, route: string | CompatRoute): string | undefined =>
   getLocaleFromRoute(route)

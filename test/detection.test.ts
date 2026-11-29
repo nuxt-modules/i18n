@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createLocaleDetector } from '../src/runtime/shared/detection'
+import { LOCALE_COOKIE_ENCODING } from '../src/runtime/shared/utils'
 import { getLocaleFromRoute } from '../src/runtime/kit/routing'
 import { localizeRoutes } from '../src/routing'
 import { getNormalizedLocales } from './pages/utils'
@@ -193,4 +194,12 @@ describe('createLocaleDetector', () => {
     const detect = createDetector()
     expect(detect(detectors(), '/about', true)).toBe('')
   })
+})
+
+test('locale cookie encoding keeps codes as strings and reads a removed cookie as `undefined`', () => {
+  const { encode, decode } = LOCALE_COOKIE_ENCODING
+
+  expect(decode(encode('zh-Hans'))).toBe('zh-Hans')
+  expect(decode(encode('123'))).toBe('123')
+  expect(decode(null)).toBeUndefined()
 })

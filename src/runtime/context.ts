@@ -8,7 +8,7 @@ import { createComposableContext } from './composable-context'
 import { getComposer, getI18nTarget } from './compatibility'
 import { canonicalDomainFromLocale, domainForHost, domainFromLocale } from './shared/domain'
 import { isSupportedLocale } from './shared/locales'
-import { resolveRootRedirect, useI18nDetection, useRuntimeI18n } from './shared/utils'
+import { LOCALE_COOKIE_ENCODING, resolveRootRedirect, useI18nDetection, useRuntimeI18n } from './shared/utils'
 import { joinURL, parseURL } from 'ufo'
 import { isFunction, isString } from '@intlify/shared'
 
@@ -104,6 +104,7 @@ function useI18nCookie({ cookieCrossOrigin, cookieDomain, cookieSecure, cookieKe
     sameSite: cookieCrossOrigin ? 'none' : 'lax',
     domain: cookieDomain || undefined,
     secure: cookieCrossOrigin || cookieSecure,
+    ...LOCALE_COOKIE_ENCODING,
   })
 }
 

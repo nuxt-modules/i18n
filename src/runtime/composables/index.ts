@@ -4,6 +4,7 @@ import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
 import { localePath, localeRoute, switchLocalePath } from '../routing/routing'
+import { LOCALE_COOKIE_ENCODING } from '../shared/utils'
 import type { Ref } from 'vue'
 import type { Locale } from 'vue-i18n'
 import type { I18nHeadMetaInfo, I18nHeadOptions, SeoAttributesOptions } from '#internal-i18n-types'
@@ -241,7 +242,7 @@ export function useCookieLocale(nuxtApp: NuxtApp = useNuxtApp()): Ref<string> {
     return locale
   }
   const locales = useComposableContext(nuxt).getLocales()
-  const code = useCookie(detect.cookieKey).value
+  const code = useCookie(detect.cookieKey, LOCALE_COOKIE_ENCODING).value
   if (code && locales.some(x => x.code === code)) {
     locale.value = code
   }

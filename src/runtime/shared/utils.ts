@@ -6,6 +6,16 @@ export function useRuntimeI18n(nuxtApp: NuxtApp) {
   return nuxtApp.$config.public.i18n as unknown as I18nPublicRuntimeConfig
 }
 
+/**
+ * Locale codes are plain strings, Nuxt's default cookie encoding tries each value as JSON first,
+ * which throws and catches an error for every code read or written
+ */
+export const LOCALE_COOKIE_ENCODING = {
+  encode: (value: string) => encodeURIComponent(value),
+  // a removed cookie is passed as `null`
+  decode: (value: string | null | undefined) => (value ? decodeURIComponent(value) : undefined),
+}
+
 export function useI18nDetection(
   runtimeI18n: I18nPublicRuntimeConfig,
 ): DetectBrowserLanguageOptions & { enabled: boolean, cookieKey: string } {
