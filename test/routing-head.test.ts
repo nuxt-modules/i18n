@@ -493,6 +493,24 @@ describe('_useSetI18nParams', () => {
     expect(router.currentRoute.value.meta.nuxtI18nInternal).toEqual(chairParams)
   })
 
+  test.each(['?utm_source=x', '#top'])('(#4168) keeps dynamic params when a prerendered page restores its url with %s', async (suffix) => {
+    const { router, ctx } = createTestContext()
+    await router.push('/products/big-chair')
+
+    const setI18nParams = _useSetI18nParams(ctx, undefined, router, pageRouteOf(router))
+    setI18nParams(chairParams)
+
+    // nuxt hydrates on the payload path and restores the url in two steps, the second one is a
+    // forced replace which only swaps the route object
+    router.currentRoute.value = router.resolve(`/products/big-chair${suffix}`)
+    await nextTick()
+    await router.replace({ ...router.currentRoute.value, force: true })
+    await nextTick()
+
+    expect(router.currentRoute.value.meta.nuxtI18nInternal).toEqual(chairParams)
+    expect(switchLocalePath(ctx, 'nl')).toBe(`/nl/products/grote-stoel${suffix}`)
+  })
+
   test.each(['/', '/products/red-mug'])('(#4129) a page being left does not pass its params on to %s', async (path) => {
     const { router, ctx } = createTestContext()
     await router.push('/products/big-chair')

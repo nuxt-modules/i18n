@@ -141,7 +141,8 @@ export function _useSetI18nParams(
   })
 
   const unsub = watch(
-    () => router.currentRoute.value.fullPath,
+    // every navigation has a new route with its own `meta`, also when `fullPath` stays the same (#4168)
+    () => router.currentRoute.value,
     () => {
       if (!ownsCurrentRoute()) { return }
       router.currentRoute.value.meta[__DYNAMIC_PARAMS_KEY__] = _i18nParams.value
