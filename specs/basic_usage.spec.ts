@@ -617,6 +617,14 @@ describe('basic usage', async () => {
       expect(params).toBeUndefined()
     })
 
+    test('(#3701) `SwitchLocalePathLink` keeps the hash of a server rendered page', async () => {
+      const { page } = await renderPage('/about#my-hash')
+
+      // the server renders the links without the hash, it is added once they are hydrated
+      await expect.poll(() => page.locator('#switch-locale-path-link-en').getAttribute('href')).toEqual('/about#my-hash')
+      await expect.poll(() => page.locator('#switch-locale-path-link-nl').getAttribute('href')).toEqual('/nl/about#my-hash')
+    })
+
     test('dynamic parameters', async () => {
       const { page } = await renderPage('/products/big-chair')
 

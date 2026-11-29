@@ -1,7 +1,7 @@
 import { type Locale, useSwitchLocalePath } from '../composables/index'
 import { defineNuxtLink, useNuxtApp } from '#imports'
-import { Comment, computed, defineComponent, h, mergeProps } from 'vue'
-import { hasProtocol } from 'ufo'
+import { Comment, computed, defineComponent, h, mergeProps, onMounted, ref } from 'vue'
+import { hasProtocol, withoutFragment } from 'ufo'
 import { nuxtLinkDefaults } from '#build/nuxt.config.mjs'
 import { useComposableContext } from '../composable-context'
 import { useNuxtI18nContext } from '../context'
@@ -23,12 +23,24 @@ const SlpComponent = defineComponent({
     const payload = useComposableContext(nuxtApp).localePathPayload
     const switchLocalePath = useSwitchLocalePath(nuxtApp)
 
+    // the hash never reaches the server, it is left out until the server rendered link is hydrated (#3701)
+    const hydrating = ref(!!nuxtApp.isHydrating)
+    if (hydrating.value) {
+      onMounted(() => {
+        hydrating.value = false
+      })
+    }
+
     const resolved = computed(() => {
       if (__I18N_STRICT_SEO__ && nuxtApp.isHydrating && Object.keys(payload ?? {}).length && !payload?.[props.locale]) {
         return '#'
       }
       // no encoding here - `switchLocalePath` returns an encoded path and vue escapes the attribute
-      return switchLocalePath(props.locale) || (__I18N_STRICT_SEO__ && '#') || ''
+      const path = switchLocalePath(props.locale)
+      if (!path) {
+        return (__I18N_STRICT_SEO__ && '#') || ''
+      }
+      return hydrating.value ? withoutFragment(path) : path
     })
 
     const disabled = computed(() => (__I18N_STRICT_SEO__ && resolved.value === '#') || undefined)
