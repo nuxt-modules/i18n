@@ -51,7 +51,8 @@ export function prepareOptions(ctx: I18nNuxtContext, nuxt: Nuxt) {
     )
   }
 
-  if (options.experimental?.compactRoutes) {
+  // only when enabled by the project, the routes of other projects fall back without a warning
+  if (rawOptions.experimental?.compactRoutes) {
     const conflicts: string[] = []
     if (strategy === 'no_prefix') { conflicts.push('`strategy: "no_prefix"`') }
     if (options.differentDomains) { conflicts.push('`differentDomains`') }
