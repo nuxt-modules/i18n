@@ -71,6 +71,9 @@ export interface RoutingContextOptions {
 // RouteLike object has a path and no name.
 export const isRouteLocationPathRaw = (val: RouteLike): val is RouteLocationPathRaw => !!val.path && !val.name
 
+// copied - the params are shared with the route being localized, which can be the current route
+const omitLocaleParam = <T extends object>({ locale: _, ...params }: T & { locale?: unknown }) => params as T
+
 export function createRoutingContext(options: RoutingContextOptions): RoutingContext {
   const { router, defaultLocale, strictSeo, compactRoutes } = options
   const config: PrefixableOptions = {
@@ -90,7 +93,7 @@ export function createRoutingContext(options: RoutingContextOptions): RoutingCon
       route.name = localizedName
       // Remove stale locale param inherited from a compact route — per-locale routes don't use it
       if (compactRoutes && route.params) {
-        delete (route.params as Record<string, unknown>).locale
+        route.params = omitLocaleParam(route.params)
       }
     } else if (compactRoutes && isSupportedLocale(locale) && getCompactRouteNames().has(route.name!)) {
       // Compact route: keep base name, inject locale as route param.
@@ -133,7 +136,7 @@ export function createRoutingContext(options: RoutingContextOptions): RoutingCon
         // Remove stale locale param inherited from a compact route — per-locale routes don't use it
         const named = route as RouteLikeWithName
         if (compactRoutes && named.params) {
-          delete (named.params as Record<string, unknown>).locale
+          named.params = omitLocaleParam(named.params)
         }
         return route
       }
