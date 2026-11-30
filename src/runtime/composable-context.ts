@@ -1,4 +1,5 @@
 import { useHead, useRequestURL } from '#imports'
+import { type ShallowRef, shallowRef } from 'vue'
 import { createRoutingContext } from './routing/context'
 
 import type { NuxtApp } from '#app'
@@ -32,6 +33,8 @@ export type ComposableContext = RoutingContext & {
   metaState: Required<I18nHeadMetaInfo>
   seoSettings: I18nHeadOptions
   localePathPayload: Record<string, Record<string, string> | false>
+  /** Whether the server rendered html is being hydrated, rendering has to match what the server knew */
+  hydrating: ShallowRef<boolean>
 }
 
 export function useComposableContext(nuxtApp: NuxtApp): ComposableContext {
@@ -52,6 +55,10 @@ export const getRouter = (nuxtApp: NuxtApp) => nuxtApp.$router as unknown as Rou
 
 export function createComposableContext(ctx: NuxtI18nContext, nuxtApp: NuxtApp): ComposableContext {
   const localePathPayload = getLocalePathPayload(nuxtApp)
+  const hydrating = shallowRef(import.meta.client && !!nuxtApp.isHydrating)
+  if (hydrating.value) {
+    nuxtApp.hooks.hookOnce('app:suspense:resolve', () => { hydrating.value = false })
+  }
   const routingCtx = createRoutingContext({
     router: getRouter(nuxtApp),
     defaultLocale: ctx.getDefaultLocale(),
@@ -87,6 +94,7 @@ export function createComposableContext(ctx: NuxtI18nContext, nuxtApp: NuxtApp):
         || __I18N_STRICT_SEO__,
     },
     localePathPayload,
+    hydrating,
     routingOptions: {
       // `x-default` annotates the page cluster, so every domain has to agree on it - unlike the
       // routing `defaultLocale` above, which is the current host's unprefixed locale

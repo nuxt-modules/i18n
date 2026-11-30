@@ -1,5 +1,6 @@
 import { tryUseNuxtApp, useCookie, useNuxtApp, useRequestEvent, useRoute } from '#imports'
 import { getCurrentInstance, ref, watch } from 'vue'
+import { withoutFragment } from 'ufo'
 import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
@@ -215,7 +216,11 @@ export type SwitchLocalePathFunction = (locale: Locale) => string
  */
 export function useSwitchLocalePath(nuxtApp: NuxtApp = useNuxtApp()): SwitchLocalePathFunction {
   const common = useComposableContext(nuxtApp)
-  return locale => switchLocalePath(common, locale)
+  return (locale) => {
+    const path = switchLocalePath(common, locale)
+    // the hash never reaches the server, it is left out until the server rendered html is hydrated (#3701)
+    return path.includes('#') && common.hydrating.value ? withoutFragment(path) : path
+  }
 }
 
 /**
