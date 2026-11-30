@@ -11,6 +11,11 @@ export default defineConfig({
   test: {
     ...vitestConfig.test,
     setupFiles: [...(vitestConfig.test?.setupFiles ?? []), resolve('./test/setup.ts')].filter(Boolean),
+    server: {
+      deps: {
+        inline: [/@nuxt\/test-utils/, '@intlify/h3', '@intlify/utils'],
+      },
+    },
     alias: {
       ...vitestConfig.test?.alias,
       '#build/i18n-options.mjs': resolve('./test/mocks/i18n.options.ts'),
