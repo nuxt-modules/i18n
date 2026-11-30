@@ -26,6 +26,15 @@ export function resolveRootRedirect(config: string | RootRedirectOptions | undef
   }
 }
 
+const warned = /* #__PURE__ */ new Set<string>()
+
+/** Warns once per deprecated API, only call this in development (`import.meta.dev`) */
+export function warnDeprecated(api: string, alternative: string) {
+  if (warned.has(api)) { return }
+  warned.add(api)
+  console.warn(`[nuxt-i18n] ${api} is deprecated and will be removed in v11, use ${alternative} instead.`)
+}
+
 export function toArray<T>(value: T | T[]): T[] {
   return Array.isArray(value) ? value : [value]
 }

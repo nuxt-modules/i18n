@@ -44,9 +44,6 @@ export default definePlugin(async (hooks) => {
   }
 
   const legacyBaseUrl = isFunction(runtimeI18n.baseUrl)
-  if (import.meta.dev && legacyBaseUrl) {
-    console.warn('[nuxt-i18n] Configuring baseUrl as a function is deprecated and will be removed in v11.')
-  }
 
   // a redirect stays on the host it was requested on: the configured origin of the current host
   // under domains, relative otherwise. Resolving it from `defaultLocale` sent a host serving no

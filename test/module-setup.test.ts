@@ -147,14 +147,45 @@ describe('runtime config', () => {
 })
 
 describe('option warnings', () => {
-  function warnings(rawOptions: NuxtI18nOptions) {
-    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+  function warnings(rawOptions: NuxtI18nOptions, inlineOptions: NuxtI18nOptions = {}) {
+    // the spy is reused within a test, without clearing it earlier calls are returned as well
+    const warn = vi.spyOn(logger, 'warn').mockClear().mockImplementation(() => {})
     onTestFinished(() => void warn.mockRestore())
-    const options = defu(rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
+    const options = defu(inlineOptions, rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
     const nuxt = { options: { _layers: [{}], imports: {}, experimental: {} } }
     prepareOptions({ options, rawOptions, i18nLayers: [] } as never, nuxt as never)
     return warn.mock.calls.flat().join('\n')
   }
+
+  test('deprecated options only warn when they are set', () => {
+    expect(warnings({})).not.toContain('deprecated')
+
+    const messages = ['`types: \'legacy\'`', '`routesNameSeparator`', '`defaultLocaleRouteNameSuffix`', '`baseUrl` as a function']
+      .map(option => `${option} is deprecated and will be removed in v11`)
+
+    const deprecated = warnings({
+      types: 'legacy',
+      bundle: { compositionOnly: false },
+      routesNameSeparator: '___',
+      defaultLocaleRouteNameSuffix: 'default',
+      baseUrl: () => 'https://example.com'
+    })
+    for (const message of messages) {
+      expect(deprecated).toContain(message)
+    }
+
+    // e.g. `modules: [['@nuxtjs/i18n', options]]`, these are not in `nuxt.options.i18n`
+    const inline = warnings({}, {
+      types: 'legacy',
+      bundle: { compositionOnly: false },
+      routesNameSeparator: '-',
+      defaultLocaleRouteNameSuffix: 'main',
+      baseUrl: () => 'https://example.com'
+    })
+    for (const message of messages) {
+      expect(inline).toContain(message)
+    }
+  })
 
   test('`compactRoutes` without effect only warns when the project enabled it', () => {
     expect(warnings({})).not.toContain('compactRoutes')

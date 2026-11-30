@@ -5,7 +5,7 @@ import { useNuxtI18nContext } from './context'
 import { useComposableContext } from './composable-context'
 import { isSupportedLocale } from './shared/locales'
 import { createLocaleDetector, useDetectors } from './shared/detection'
-import { useI18nDetection, useRuntimeI18n } from './shared/utils'
+import { useI18nDetection, useRuntimeI18n, warnDeprecated } from './shared/utils'
 import { resolveLocaleReach } from './shared/domain'
 
 import type { Locale } from 'vue-i18n'
@@ -22,6 +22,15 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
   }
 
   const data = { oldLocale, newLocale: locale, initialSetup: ctx.initial, context: nuxtApp }
+  if (import.meta.dev) {
+    Object.defineProperty(data, 'context', {
+      enumerable: true,
+      get() {
+        warnDeprecated('`context` in `i18n:beforeLocaleSwitch`', '`useNuxtApp()` outside of the hook')
+        return nuxtApp
+      },
+    })
+  }
   let override = (await nuxtApp.callHook('i18n:beforeLocaleSwitch', data)) as string | undefined
   if (override != null && import.meta.dev) {
     console.warn('[nuxt-i18n] Do not return in `i18n:beforeLocaleSwitch`, mutate `data.newLocale` instead.')

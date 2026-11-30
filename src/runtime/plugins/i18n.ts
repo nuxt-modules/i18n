@@ -10,7 +10,7 @@ import { useLocalePath, useLocaleRoute, useRouteBaseName, useSwitchLocalePath } 
 import { createLocaleConfigs, resolveDefaultLocale, resolveSupportedLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
 import { type NuxtI18nContext, createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
-import { useI18nDetection, useRuntimeI18n } from '../shared/utils'
+import { useI18nDetection, useRuntimeI18n, warnDeprecated } from '../shared/utils'
 import { useDetectors } from '../shared/detection'
 import { setupMultiDomainLocales } from '../routing/domain'
 import { getRouter } from '../composable-context'
@@ -147,11 +147,18 @@ export default defineNuxtPlugin({
      */
     Object.defineProperty(nuxt, '$i18n', { get: () => getI18nTarget(i18n) })
 
-    nuxt.provide('localeHead', (options: I18nHeadOptions) => localeHead(nuxt._nuxtI18n.composableCtx, options))
+    nuxt.provide('localeHead', (options: I18nHeadOptions) => {
+      if (import.meta.dev) { warnDeprecated('`$localeHead()`', '`useLocaleHead()`') }
+      return localeHead(nuxt._nuxtI18n.composableCtx, options)
+    })
     nuxt.provide('localePath', useLocalePath(nuxt))
     nuxt.provide('localeRoute', useLocaleRoute(nuxt))
-    nuxt.provide('routeBaseName', useRouteBaseName(nuxt))
-    nuxt.provide('getRouteBaseName', useRouteBaseName(nuxt))
+    const routeBaseName = useRouteBaseName(nuxt)
+    nuxt.provide('routeBaseName', routeBaseName)
+    nuxt.provide('getRouteBaseName', (...args: Parameters<typeof routeBaseName>) => {
+      if (import.meta.dev) { warnDeprecated('`$getRouteBaseName()`', '`$routeBaseName()`') }
+      return routeBaseName(...args)
+    })
     nuxt.provide('switchLocalePath', useSwitchLocalePath(nuxt))
 
     if (__I18N_STRICT_SEO__) {
