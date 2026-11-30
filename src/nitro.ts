@@ -115,8 +115,9 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), ...ctx.localeFilePaths] })
     nitroConfig.alias!['#i18n-server-runtime'] = serverRuntime
     if (serverApi === 'nitro2') {
-      // `@intlify/utils/h3` imports `h3` without declaring it, so it is bundled with the `h3` of nitro.
-      // The alias lets server code of the app resolve the `@intlify/h3` auto-imports.
+      // as an external `@intlify/h3` loads a traced `@intlify/utils/h3`, which imports `h3` without declaring it,
+      // bundled both use the `h3` of nitro (`@intlify/utils` is listed to not rely on `build.transpile` inlining it).
+      // The alias lets server code of the app resolve the auto-imports.
       nitroConfig.externals.inline!.push('@intlify/h3', '@intlify/utils')
       nitroConfig.alias!['@intlify/h3'] = resolveModule('@intlify/h3', { url: moduleURL })
     }
