@@ -1,7 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 
-const { getItemRaw } = vi.hoisted(() => ({ getItemRaw: vi.fn() }))
-vi.mock('#i18n-server-runtime', () => ({ useStorage: () => ({ getItemRaw }) }))
+const { getItemRaw, getMeta } = vi.hoisted(() => ({ getItemRaw: vi.fn(), getMeta: vi.fn() }))
+vi.mock('#i18n-server-runtime', () => ({ useStorage: () => ({ getItemRaw, getMeta }) }))
 
 // fresh module per test - the memo is module-scope
 async function importReadI18nAsset() {
@@ -11,6 +11,7 @@ async function importReadI18nAsset() {
 beforeEach(() => {
   vi.resetModules()
   getItemRaw.mockReset()
+  getMeta.mockReset()
 })
 
 test('parses an asset once and memoizes the result', async () => {
@@ -51,5 +52,20 @@ test('does not memoize failures, reads succeed after a transient error', async (
 
   await expect(readI18nAsset('c.json')).rejects.toThrow('EBUSY')
   await expect(readI18nAsset('c.json')).resolves.toEqual({ c: 3 })
+  expect(getItemRaw).toHaveBeenCalledTimes(2)
+})
+
+test('dev re-reads an asset once it is rewritten', async () => {
+  const { createAssetReader } = await import('../src/runtime/server/utils/assets')
+  const readI18nAsset = createAssetReader(true)
+  getMeta.mockResolvedValue({ mtime: new Date(1) })
+  getItemRaw.mockResolvedValueOnce('{"a":1}').mockResolvedValueOnce('{"a":2}')
+
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 1 })
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 1 })
+  expect(getItemRaw).toHaveBeenCalledTimes(1)
+
+  getMeta.mockResolvedValue({ mtime: new Date(2) })
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 2 })
   expect(getItemRaw).toHaveBeenCalledTimes(2)
 })

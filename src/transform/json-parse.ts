@@ -7,8 +7,9 @@ import type { ResolvedI18nContext } from '../context'
 const JSON_PARSE_VIRTUAL_PREFIX = '\0i18n-json-parse/'
 
 /**
- * Serves static locale resources as `export default JSON.parse("...")` modules in server builds,
- * skipping bundler AST/sourcemap work over message data (precompiled message ASTs are ~3x raw size).
+ * Serves static locale resources as `export default JSON.parse("...")` modules in the vite server
+ * graph (nitro reads them as server assets), skipping bundler AST/sourcemap work over message data
+ * (precompiled message ASTs are ~3x raw size).
  * Must resolve before `ResourcePlugin`: both claim the `#nuxt-i18n/<hash>` ids at `enforce: 'pre'`.
  */
 export const JsonParseMessagesPlugin = (ctx: ResolvedI18nContext) =>

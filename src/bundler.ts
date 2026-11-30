@@ -22,15 +22,11 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     sourcemap: !!nuxt.options.sourcemap.server || !!nuxt.options.sourcemap.client,
   }
   const resourcePlugin = ResourcePlugin(pluginOptions, ctx)
-  const jsonParsePlugin = ctx.options.experimental.optimizeMessageBundling ? JsonParseMessagesPlugin(ctx) : undefined
 
   addBuildPlugin(resourcePlugin)
   nuxt.hook('nitro:config', async (cfg) => {
     cfg.rollupConfig!.plugins = (await cfg.rollupConfig!.plugins) || []
     cfg.rollupConfig!.plugins = toArray(cfg.rollupConfig!.plugins)
-    if (jsonParsePlugin) {
-      cfg.rollupConfig!.plugins.push(jsonParsePlugin.rollup())
-    }
     cfg.rollupConfig!.plugins.push(HeistPlugin(pluginOptions, ctx).rollup())
     cfg.rollupConfig!.plugins.push(resourcePlugin.rollup())
   })
@@ -61,7 +57,7 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       include: localePaths.filter(x => !ctx.rawResourcePaths.has(x)),
     }
     // `prepend` - without it kit appends after ResourcePlugin, which then claims the virtual ids
-    addVitePlugin(() => jsonParsePlugin!.vite(), { client: false, prepend: true })
+    addVitePlugin(() => JsonParseMessagesPlugin(ctx).vite(), { client: false, prepend: true })
     // `prepend` - kit's environment wrapper drops the inner `enforce: 'pre'` for `post`, landing
     // the resource transform after vite's builtin json-to-esm (#4116)
     addVitePlugin(() => VueI18nPlugin.vite(vueI18nPluginOptions), { server: false, prepend: true })

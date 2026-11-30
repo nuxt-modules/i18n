@@ -40,40 +40,41 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 
   // resources with an `assetKey` ship as server assets read lazily at runtime (see
   // `generateLoaderOptions`) - keeps message data out of the nitro bundle and its build memory
-  const assetFiles = new Map(ctx.localeFileMetas.filter(meta => meta.assetKey).map(meta => [meta.assetKey!, meta.path]))
-  if (assetFiles.size) {
+  const assetKeys = new Map(ctx.localeFileMetas.filter(meta => meta.assetKey).map(meta => [meta.path, meta.assetKey!]))
+  if (assetKeys.size) {
     const assetsDir = join(nuxt.options.buildDir, 'i18n-assets')
     nuxt.hook('nitro:config', (nitroConfig) => {
       nitroConfig.serverAssets ||= []
       nitroConfig.serverAssets.push({ baseName: 'i18n', dir: assetsDir })
     })
-    const writeAsset = (assetKey: string, path: string) => writeFileSync(join(assetsDir, assetKey), readStaticResource(ctx, path))
+    const writeAsset = (path: string) => writeFileSync(join(assetsDir, assetKeys.get(path)!), readStaticResource(ctx, path))
     // written right before the nitro build - the build dir is cleaned after `modules:done`
     nuxt.hook('nitro:build:before', () => {
       rmSync(assetsDir, { recursive: true, force: true })
       mkdirSync(assetsDir, { recursive: true })
-      for (const [assetKey, path] of assetFiles) {
-        writeAsset(assetKey, path)
+      for (const path of assetKeys.keys()) {
+        writeAsset(path)
       }
     })
 
     if (nuxt.options.dev) {
-      const assetKeys = new Map([...assetFiles].map(([assetKey, path]) => [path, assetKey]))
+      /** whether the asset of an edited locale file was rewritten */
       const rewriteAsset = (id: string) => {
         const path = normalize(id)
-        const assetKey = assetKeys.get(path)
-        if (!assetKey) { return false }
+        if (!assetKeys.has(path)) { return false }
         try {
-          writeAsset(assetKey, path)
+          writeAsset(path)
+          return true
         } catch (err) {
-          // keeps serving the last readable version of a file caught mid-edit
+          // a file caught mid-edit, its last readable version stays in place
           logger.warn((err as Error).message)
+          return false
         }
-        return true
       }
 
-      // nothing imports the sources anymore - they are watched here to keep what an edit did
-      // before, a reload of the server that drops the parsed assets it holds
+      // nothing imports the locale files in the server anymore, so they are watched here. The server
+      // reads the rewritten asset by itself (see `readI18nAsset`), reloading it as an edit did before
+      // is for what only runs when it starts, like the `typedOptionsAndMessages` type generation
       if (serverApi === 'nitro3' && nuxt.options.experimental.nitroViteEnvironment) {
         nuxt.options.vite.plugins ||= []
         nuxt.options.vite.plugins.push({
@@ -96,6 +97,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
               this.addWatchFile(path)
             }
           },
+          // the rebuild that follows restarts the dev server
           watchChange(id) {
             rewriteAsset(id)
           },
