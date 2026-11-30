@@ -158,6 +158,7 @@ describe('default strategy: prefix_except_default', async () => {
     expect(detectPathDefault).toEqual('en')
 
     await page.goto(url('/fr'))
+    await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
     // @ts-expect-error runtime evaluation
     const detectPathFr = await page.evaluate(() => window.useNuxtApp().payload.serverDetectedLocale)
     expect(detectPathFr).toEqual('fr')

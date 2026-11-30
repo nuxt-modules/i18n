@@ -16,15 +16,24 @@ describe('nuxt v5', () => {
   let browser: Browser | undefined
 
   beforeAll(async () => {
-    const build = await x('nuxt', ['build'], { nodeOptions: { cwd: rootDir }, throwOnError: true })
+    const build = await x('nuxt', ['build'], { nodeOptions: { cwd: rootDir } })
     buildOutput = build.stdout + build.stderr
+    if (build.exitCode !== 0) {
+      throw new Error(`\`nuxt build\` exited with code ${build.exitCode}\n${buildOutput}`)
+    }
 
     const port = await getRandomPort(host)
     baseURL = `http://${host}:${port}`
     server = x('node', ['.output/server/index.mjs'], {
       nodeOptions: { cwd: rootDir, env: { ...process.env, HOST: host, PORT: String(port) } },
     })
-    await waitForPort(port, { host, retries: 50, delay: 100 })
+    let serverOutput = ''
+    server.process?.stdout?.on('data', chunk => (serverOutput += chunk))
+    server.process?.stderr?.on('data', chunk => (serverOutput += chunk))
+    // same budget as `startServer`, a loaded runner needs more than a few seconds to start the server
+    await waitForPort(port, { host, retries: process.env.CI ? 50 : 200, delay: process.env.CI ? 500 : 100 }).catch(err => {
+      throw new Error(`${err.message}\n${serverOutput}`, { cause: err })
+    })
   })
 
   afterAll(async () => {
