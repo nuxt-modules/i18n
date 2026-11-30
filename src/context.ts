@@ -115,13 +115,10 @@ export async function resolveContext(ctx: I18nNuxtContext, nuxt: Nuxt): Promise<
     ? resolveRawResourcePaths(localeFilePaths)
     : new Set<string>()
 
-  // raw resources ship as lazily read nitro server assets, keeping message data out of the
-  // server bundles - dev keeps eager imports for HMR and virtual file support
-  if (!nuxt.options.dev) {
-    for (const meta of localeFileMetas) {
-      if (rawResourcePaths.has(meta.path)) {
-        meta.assetKey = `${meta.hash}.json`
-      }
+  // raw resources ship as lazily read nitro server assets, keeping message data out of the server bundles
+  for (const meta of localeFileMetas) {
+    if (rawResourcePaths.has(meta.path)) {
+      meta.assetKey = `${meta.hash}.json`
     }
   }
 

@@ -10,11 +10,12 @@ import {
   resolvePath,
   resolveServerVariant,
 } from '@nuxt/kit'
+import { createUnplugin } from 'unplugin'
 import yamlPlugin from '@rollup/plugin-yaml'
 import json5Plugin from '@miyaneee/rollup-plugin-json5'
 import { getDefineConfig } from './bundler'
 import { readStaticResource } from './resources'
-import { join, relative } from 'pathe'
+import { join, normalize, relative } from 'pathe'
 import { logger, toArray } from './utils'
 import { EXECUTABLE_EXTENSIONS } from './constants'
 
@@ -46,14 +47,65 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       nitroConfig.serverAssets ||= []
       nitroConfig.serverAssets.push({ baseName: 'i18n', dir: assetsDir })
     })
+    const writeAsset = (assetKey: string, path: string) => writeFileSync(join(assetsDir, assetKey), readStaticResource(ctx, path))
     // written right before the nitro build - the build dir is cleaned after `modules:done`
     nuxt.hook('nitro:build:before', () => {
       rmSync(assetsDir, { recursive: true, force: true })
       mkdirSync(assetsDir, { recursive: true })
       for (const [assetKey, path] of assetFiles) {
-        writeFileSync(join(assetsDir, assetKey), readStaticResource(ctx, path))
+        writeAsset(assetKey, path)
       }
     })
+
+    if (nuxt.options.dev) {
+      const assetKeys = new Map([...assetFiles].map(([assetKey, path]) => [path, assetKey]))
+      const rewriteAsset = (id: string) => {
+        const path = normalize(id)
+        const assetKey = assetKeys.get(path)
+        if (!assetKey) { return false }
+        try {
+          writeAsset(assetKey, path)
+        } catch (err) {
+          // keeps serving the last readable version of a file caught mid-edit
+          logger.warn((err as Error).message)
+        }
+        return true
+      }
+
+      // nothing imports the sources anymore - they are watched here to keep what an edit did
+      // before, a reload of the server that drops the parsed assets it holds
+      if (serverApi === 'nitro3' && nuxt.options.experimental.nitroViteEnvironment) {
+        nuxt.options.vite.plugins ||= []
+        nuxt.options.vite.plugins.push({
+          name: 'nuxt-i18n:dev-assets',
+          applyToEnvironment: environment => environment.name === 'nitro',
+          configureServer(server) {
+            server.watcher.add([...assetKeys.keys()])
+          },
+          hotUpdate({ file }) {
+            if (rewriteAsset(file)) {
+              this.environment.hot.send({ type: 'full-reload' })
+            }
+          },
+        })
+      } else {
+        const watchPlugin = createUnplugin(() => ({
+          name: 'nuxt-i18n:dev-assets',
+          buildStart() {
+            for (const path of assetKeys.keys()) {
+              this.addWatchFile(path)
+            }
+          },
+          watchChange(id) {
+            rewriteAsset(id)
+          },
+        }))
+        nuxt.hook('nitro:config', async (nitroConfig) => {
+          nitroConfig.rollupConfig!.plugins = toArray(await nitroConfig.rollupConfig!.plugins || [])
+          nitroConfig.rollupConfig!.plugins.push(watchPlugin.rollup())
+        })
+      }
+    }
   }
 
   addServerTemplate({
