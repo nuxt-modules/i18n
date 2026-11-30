@@ -1,7 +1,8 @@
 import { test, expect, describe } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
-import { setup, $fetch, fetch } from '../utils'
+import { join } from 'node:path'
+import { setup, $fetch, fetch, useTestContext } from '../utils'
 
 describe('lazy loading (dev mode + app directory)', async () => {
   await setup({
@@ -32,7 +33,7 @@ describe('lazy loading (dev mode + app directory)', async () => {
     const messages = await $fetch<Record<string, Record<string, string>>>('/_i18n/dev/fr/messages.json')
     expect(messages.fr!.home).toBe('Accueil')
 
-    const bundle = fileURLToPath(new URL('../fixtures/lazy/.nuxt/dev/index.mjs', import.meta.url))
+    const bundle = join(useTestContext().nuxt!.options.buildDir, 'dev/index.mjs')
     expect(readFileSync(bundle, 'utf8')).not.toContain('Accueil')
   })
 })
