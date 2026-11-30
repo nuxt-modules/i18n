@@ -147,17 +147,20 @@ describe('runtime config', () => {
 })
 
 describe('option warnings', () => {
-  function warnings(rawOptions: NuxtI18nOptions) {
+  function warnings(rawOptions: NuxtI18nOptions, inlineOptions: NuxtI18nOptions = {}) {
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
     onTestFinished(() => void warn.mockRestore())
-    const options = defu(rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
+    const options = defu(inlineOptions, rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
     const nuxt = { options: { _layers: [{}], imports: {}, experimental: {} } }
     prepareOptions({ options, rawOptions, i18nLayers: [] } as never, nuxt as never)
     return warn.mock.calls.flat().join('\n')
   }
 
-  test('deprecated options only warn when the project set them', () => {
+  test('deprecated options only warn when they are set', () => {
     expect(warnings({})).not.toContain('deprecated')
+
+    const messages = ['`types: \'legacy\'`', '`routesNameSeparator`', '`defaultLocaleRouteNameSuffix`', '`baseUrl` as a function']
+      .map(option => `${option} is deprecated and will be removed in v11`)
 
     const deprecated = warnings({
       types: 'legacy',
@@ -166,8 +169,20 @@ describe('option warnings', () => {
       defaultLocaleRouteNameSuffix: 'default',
       baseUrl: () => 'https://example.com'
     })
-    for (const option of ['`types: \'legacy\'`', '`routesNameSeparator`', '`defaultLocaleRouteNameSuffix`', '`baseUrl` as a function']) {
-      expect(deprecated).toContain(`${option} is deprecated and will be removed in v11`)
+    for (const message of messages) {
+      expect(deprecated).toContain(message)
+    }
+
+    // e.g. `modules: [['@nuxtjs/i18n', options]]`, these are not in `nuxt.options.i18n`
+    const inline = warnings({}, {
+      types: 'legacy',
+      bundle: { compositionOnly: false },
+      routesNameSeparator: '-',
+      defaultLocaleRouteNameSuffix: 'main',
+      baseUrl: () => 'https://example.com'
+    })
+    for (const message of messages) {
+      expect(inline).toContain(message)
     }
   })
 

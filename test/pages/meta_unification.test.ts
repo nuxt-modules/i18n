@@ -1,5 +1,5 @@
 import { resolve } from 'pathe'
-import { describe, test, expect } from 'vitest'
+import { describe, test, expect, vi } from 'vitest'
 import { localizeRoutes } from '../../src/routing'
 import { createPureOptionsResolver, analyzeNuxtPages, normalizeRouteMeta, NuxtPageAnalyzeContext } from '../../src/pages'
 import { getNuxtOptions } from './utils'
@@ -104,6 +104,27 @@ describe('normalizeRouteMeta', () => {
     expect(pages[1]!.meta?.i18n).toBe(false)
     // returned to warn about the deprecated macro
     expect(macroPages).toEqual(pages.map(page => page.file))
+  })
+
+  test.each(['config', 'meta'] as const)('returns pages using `defineI18nRoute()` without reading it in `%s` mode', (mode) => {
+    const pages: NuxtPage[] = [
+      {
+        path: '/about',
+        file: resolve(__dirname, '../fixtures/custom_route/simple/pages/about.vue'),
+        children: [],
+      },
+      { path: '/missing', file: '/path/to/nuxt-app/pages/missing.vue', children: [] },
+    ]
+    const options = getNuxtOptions({}, mode)
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+
+    const ctx = new NuxtPageAnalyzeContext(options.pages)
+    analyzeNuxtPages(ctx, 'pages', pages)
+    const macroPages = normalizeRouteMeta(ctx, pages, localeCodes, mode)
+
+    expect(pages[0]!.meta?.i18n).toBeUndefined()
+    expect(macroPages).toEqual([pages[0]!.file])
+    expect(warn).not.toHaveBeenCalled()
   })
 
   test('existing meta takes precedence over `pages` config', () => {

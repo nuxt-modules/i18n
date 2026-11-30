@@ -2,6 +2,7 @@ import type { I18nNuxtContext } from '../context'
 import type { Nuxt } from '@nuxt/schema'
 import { logger, normalizeDomainLocale } from '../utils'
 import { checkLayerOptions } from '../layers'
+import { DEFAULT_OPTIONS } from '../constants'
 import { isFunction, isString } from '@intlify/shared'
 
 export function prepareOptions(ctx: I18nNuxtContext, nuxt: Nuxt) {
@@ -18,17 +19,18 @@ export function prepareOptions(ctx: I18nNuxtContext, nuxt: Nuxt) {
     )
   }
 
-  if (rawOptions.types === 'legacy') {
+  // inline module options are only part of the resolved `options`
+  if (options.types === 'legacy') {
     logger.warn('`types: \'legacy\'` is deprecated and will be removed in v11, only `\'composition\'` types will be supported.')
   }
 
   for (const key of ['routesNameSeparator', 'defaultLocaleRouteNameSuffix'] as const) {
-    if (rawOptions[key] != null) {
+    if (rawOptions[key] != null || options[key] !== DEFAULT_OPTIONS[key]) {
       logger.warn(`\`${key}\` is deprecated and will be removed in v11.`)
     }
   }
 
-  if (isFunction(rawOptions.baseUrl)) {
+  if (isFunction(options.baseUrl)) {
     logger.warn('Configuring `baseUrl` as a function is deprecated and will be removed in v11, use a string or runtime config instead.')
   }
 

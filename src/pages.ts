@@ -1,5 +1,5 @@
 import { addTemplate, resolveAlias, resolvePath, updateTemplates } from '@nuxt/kit'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { isString } from '@intlify/shared'
 import { parse as parseSFC } from '@vue/compiler-sfc'
 import { parseAndWalk } from 'oxc-walker'
@@ -483,14 +483,17 @@ export function normalizeRouteMeta(
 ): string[] {
   for (const page of pages) {
     if (page.file != null) {
+      // the macro is removed from the page in every mode, only `page` mode uses it and needs a readable file
+      const file = ctx.resolveFile(page.file)
+      const macro = mode === 'page' || file in vfs || existsSync(file) ? getI18nRouteConfig(file, vfs) : undefined
+      if (macro !== undefined) { macroPages.push(file) }
+
       let value: I18nRoute | false | undefined
       if (mode === 'config') {
         const raw = getConfigValue(ctx, page)
         value = raw === undefined ? undefined : configValueToI18nRoute(raw, localeCodes)
       } else if (mode === 'page') {
-        const file = ctx.resolveFile(page.file)
-        value = getI18nRouteConfig(file, vfs)
-        if (value !== undefined) { macroPages.push(file) }
+        value = macro
       }
 
       if ((page.meta?.i18n as I18nRoute | false | undefined) === undefined) {
