@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { createServer, request as httpRequest } from 'node:http'
+import { fileURLToPath } from 'node:url'
 import sirv from 'sirv'
 import { x } from 'tinyexec'
 import { getRandomPort, waitForPort } from 'get-port-please'
@@ -21,13 +22,14 @@ export async function startServer(env: Record<string, unknown> = {}) {
   const ports = ctx.options.port ? toArray(ctx.options.port) : [await getRandomPort(host)]
   ctx.url = `http://${host}:${ports[0]}`
   if (ctx.options.dev) {
-    ctx.serverProcess = x('nuxi', ['_dev'], {
+    ctx.serverProcess = x('node', [fileURLToPath(new URL('./dev-server.mjs', import.meta.url))], {
       throwOnError: true,
       nodeOptions: {
         cwd: ctx.nuxt!.options.rootDir,
         stdio: 'inherit',
         env: {
           ...process.env,
+          NUXT_TEST_DEV_OVERRIDES: JSON.stringify({ buildDir: ctx.nuxt!.options.buildDir }),
           _PORT: String(ports[0]), // Used by internal _dev command
           PORT: String(ports[0]),
           HOST: host,

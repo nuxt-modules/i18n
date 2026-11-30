@@ -48,20 +48,21 @@ export async function loadFixture(testContext: VitestContext) {
 
   ctx.options.rootDir = resolveRootDir()
 
+  // NOTE: the following code is original code
+  // const randomId = Math.random().toString(36).slice(2, 8)
+  // const buildDir = resolve(ctx.options.rootDir, '.nuxt', randomId)
+
+  let testKey = getTestKey(testContext)
+
+  // the dev server loads the fixture in its own process, `startServer` passes the build dir on
+  ctx.options.nuxtConfig = defu(ctx.options.nuxtConfig, { buildDir: resolve(ctx.options.rootDir, '.nuxt', testKey) })
+
   if (!ctx.options.dev) {
-    // NOTE: the following code is original code
-    // const randomId = Math.random().toString(36).slice(2, 8)
-    // const buildDir = resolve(ctx.options.rootDir, '.nuxt', randomId)
-
-    let testKey = getTestKey(testContext)
-
-    const buildDir = resolve(ctx.options.rootDir, '.nuxt', testKey)
     const outputDir = resolve(ctx.options.rootDir, '.output', testKey)
 
     ctx.options.nuxtConfig = defu(
       ctx.options.nuxtConfig,
       {
-        buildDir,
         hooks: {
           /**
            * Arrays are merged instead of overridden so we manually override the project layer with the test override config.
