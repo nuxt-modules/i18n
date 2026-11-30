@@ -156,6 +156,21 @@ describe('option warnings', () => {
     return warn.mock.calls.flat().join('\n')
   }
 
+  test('deprecated options only warn when the project set them', () => {
+    expect(warnings({})).not.toContain('deprecated')
+
+    const deprecated = warnings({
+      types: 'legacy',
+      bundle: { compositionOnly: false },
+      routesNameSeparator: '___',
+      defaultLocaleRouteNameSuffix: 'default',
+      baseUrl: () => 'https://example.com'
+    })
+    for (const option of ['`types: \'legacy\'`', '`routesNameSeparator`', '`defaultLocaleRouteNameSuffix`', '`baseUrl` as a function']) {
+      expect(deprecated).toContain(`${option} is deprecated and will be removed in v11`)
+    }
+  })
+
   test('`compactRoutes` without effect only warns when the project enabled it', () => {
     expect(warnings({})).not.toContain('compactRoutes')
     expect(warnings({ experimental: { compactRoutes: true } })).toContain('`experimental.compactRoutes` is enabled but has no effect')

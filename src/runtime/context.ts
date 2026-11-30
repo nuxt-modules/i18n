@@ -172,9 +172,6 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
-  if (import.meta.dev && isFunction(runtimeI18n.baseUrl)) {
-    console.warn('[nuxt-i18n] Configuring baseUrl as a function is deprecated and will be removed in v11.')
-  }
   // host and protocol cannot change while a context lives - one per request on the server, one per
   // app on the client - and every link and head tag resolves through here
   let url: { host: string, protocol: string } | undefined

@@ -369,7 +369,7 @@ export type NuxtI18nOptions<
    */
   skipSettingLocaleOnNavigate?: boolean
   /**
-   * @deprecated This option is deprecated, only `'composition'` types will be supported in the future.
+   * @deprecated will be removed in v11, only `'composition'` types will be supported.
    * @default 'composition'
    */
   types?: 'composition' | 'legacy'
@@ -418,7 +418,7 @@ export type NuxtI18nOptions<
   trailingSlash?: boolean
   /**
    * Internal separator used for generated route names for each locale - you shouldn't need to change this
-   * @deprecated This option is deprecated and will be removed in the future.
+   * @deprecated will be removed in v11.
    * @default '___'
    */
   routesNameSeparator?: string
@@ -426,7 +426,7 @@ export type NuxtI18nOptions<
    * Internal suffix added to generated route names for default locale
    *
    * Relevant if strategy is `prefix_and_default` - you shouldn't need to change this.
-   * @deprecated This option is deprecated and will be removed in the future.
+   * @deprecated will be removed in v11.
    * @default 'default'
    */
   defaultLocaleRouteNameSuffix?: string
@@ -439,6 +439,8 @@ export type NuxtI18nOptions<
    * The fallback base URL to use as a prefix for alternate URLs in hreflang tags.
    *
    * By default VueRouter's base URL will be used and only if that is not available, fallback URL will be used.
+   *
+   * Configuring this as a function is deprecated and will be removed in v11.
    *
    * @default ''
    */
@@ -582,7 +584,7 @@ export type NormalizedLocaleObject<T = Locale> = LocaleObject<T> & {
 
 /**
  * @public
- * @deprecated Configuring baseUrl as a function is deprecated and will be removed in the v11.
+ * @deprecated configuring `baseUrl` as a function will be removed in v11, use a string or runtime config instead.
  *
  * Function to resolve the base URL dynamically based on context.
  */
@@ -624,7 +626,7 @@ export interface I18nHeadOptions {
 /**
  * Meta attributes for head properties.
  * @public
- * @deprecated incompatible with unhead v3 - use `ResolvableMeta`, `ResolvableLink` and `HtmlAttributes` from `unhead/types` instead.
+ * @deprecated will be removed in v11, incompatible with unhead v3 - use `ResolvableMeta`, `ResolvableLink` and `HtmlAttributes` from `unhead/types` instead.
  */
 export type MetaAttrs = Record<string, string>
 

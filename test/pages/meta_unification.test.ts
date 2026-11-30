@@ -96,12 +96,14 @@ describe('normalizeRouteMeta', () => {
 
     const ctx = new NuxtPageAnalyzeContext(options.pages)
     analyzeNuxtPages(ctx, 'pages', pages)
-    normalizeRouteMeta(ctx, pages, localeCodes, 'page')
+    const macroPages = normalizeRouteMeta(ctx, pages, localeCodes, 'page')
 
     expect(pages[0]!.meta?.i18n).toEqual({
       paths: { en: '/about-us', fr: '/a-propos', ja: '/about-ja' },
     })
     expect(pages[1]!.meta?.i18n).toBe(false)
+    // returned to warn about the deprecated macro
+    expect(macroPages).toEqual(pages.map(page => page.file))
   })
 
   test('existing meta takes precedence over `pages` config', () => {

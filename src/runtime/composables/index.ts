@@ -29,11 +29,11 @@ declare module '#app' {
     $routeBaseName: RouteBaseNameFunction
     $switchLocalePath: SwitchLocalePathFunction
     /**
-     * @deprecated use {@link useLocaleHead} instead
+     * @deprecated will be removed in v11, use {@link useLocaleHead} instead
      */
     $localeHead: LocaleHeadFunction
     /**
-     * @deprecated use {@link $routeBaseName} instead
+     * @deprecated will be removed in v11, use {@link $routeBaseName} instead
      */
     $getRouteBaseName: RouteBaseNameFunction
   }
@@ -46,11 +46,11 @@ declare module 'vue' {
     $routeBaseName: RouteBaseNameFunction
     $switchLocalePath: SwitchLocalePathFunction
     /**
-     * @deprecated use {@link useLocaleHead} instead
+     * @deprecated will be removed in v11, use {@link useLocaleHead} instead
      */
     $localeHead: LocaleHeadFunction
     /**
-     * @deprecated use {@link $routeBaseName} instead
+     * @deprecated will be removed in v11, use {@link $routeBaseName} instead
      */
     $getRouteBaseName: RouteBaseNameFunction
   }
@@ -301,6 +301,8 @@ export interface I18nRoute {
  * Define custom route for page component
  *
  * @param route - The custom route
+ *
+ * @deprecated will be removed in v11, use `definePageMeta({ i18n })` instead
  */
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function defineI18nRoute(route: I18nRoute | false): void {

@@ -8,7 +8,7 @@ import { parseSegment, toVueRouterSegment } from 'unrouting'
 import { createRouteResourcesCollector, localizeRoutes } from './routing'
 import type { RouteResources } from './routing'
 import { logger } from './utils'
-import { dirname, parse as parsePath, resolve } from 'pathe'
+import { dirname, parse as parsePath, relative, resolve } from 'pathe'
 import { createRoutesContext, resolveOptions } from 'vue-router/unplugin'
 import { transform } from './transform/resource'
 
@@ -101,6 +101,8 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
   // nuxt's pages runtime dir is a sibling of `appDir` in its dist
   const stubFile = resolve(nuxt.options.appDir, '../pages/runtime/component-stub')
 
+  // pages are resolved again on changes in development, warn about the macro once
+  let macroWarned = false
   nuxt.options.experimental.extraPageMetaExtractionKeys ??= []
   nuxt.options.experimental.extraPageMetaExtractionKeys.push('i18n')
   nuxt.hook(
@@ -119,7 +121,13 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
       }
 
       // normalize per-mode route options into route meta before localization
-      normalizeRouteMeta(ctx, pages, localeCodes, options.customRoutes ?? 'page', nuxt.vfs)
+      const macroPages = normalizeRouteMeta(ctx, pages, localeCodes, options.customRoutes ?? 'page', nuxt.vfs)
+      if (macroPages.length && !macroWarned) {
+        macroWarned = true
+        logger.warn(
+          `\`defineI18nRoute()\` is deprecated and will be removed in v11, use \`definePageMeta({ i18n })\` instead. Used in:\n${macroPages.map(file => `  - ${relative(nuxt.options.rootDir, file)}`).join('\n')}`,
+        )
+      }
 
       const resolver = createPureOptionsResolver(ctx, options.defaultLocale, options.customRoutes, stubFile)
       const resources = createRouteResourcesCollector()
@@ -462,6 +470,8 @@ function stripRouteMetaI18n(pages: NuxtPage[]): void {
  * Normalize the mode-specific route options (`pages` config or `defineI18nRoute()`)
  * as the `i18n` property in route meta. Routes with an explicit meta value keep it —
  * meta is the canonical source and takes precedence in all `customRoutes` modes.
+ *
+ * @returns the page files using the deprecated `defineI18nRoute()`
  */
 export function normalizeRouteMeta(
   ctx: NuxtPageAnalyzeContext,
@@ -469,7 +479,8 @@ export function normalizeRouteMeta(
   localeCodes: string[],
   mode: NonNullable<NuxtI18nOptions['customRoutes']>,
   vfs: Record<string, string> = {},
-): void {
+  macroPages: string[] = [],
+): string[] {
   for (const page of pages) {
     if (page.file != null) {
       let value: I18nRoute | false | undefined
@@ -477,7 +488,9 @@ export function normalizeRouteMeta(
         const raw = getConfigValue(ctx, page)
         value = raw === undefined ? undefined : configValueToI18nRoute(raw, localeCodes)
       } else if (mode === 'page') {
-        value = getI18nRouteConfig(ctx.resolveFile(page.file), vfs)
+        const file = ctx.resolveFile(page.file)
+        value = getI18nRouteConfig(file, vfs)
+        if (value !== undefined) { macroPages.push(file) }
       }
 
       if ((page.meta?.i18n as I18nRoute | false | undefined) === undefined) {
@@ -494,9 +507,11 @@ export function normalizeRouteMeta(
     }
 
     if (page.children?.length) {
-      normalizeRouteMeta(ctx, page.children, localeCodes, mode, vfs)
+      normalizeRouteMeta(ctx, page.children, localeCodes, mode, vfs, macroPages)
     }
   }
+
+  return macroPages
 }
 
 function getRouteFromResource(
