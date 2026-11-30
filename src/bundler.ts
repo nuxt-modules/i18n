@@ -94,7 +94,8 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 }
 
 interface DefinePluginCompiler {
-  webpack: { DefinePlugin: new (define: Record<string, string>) => { apply: (compiler: DefinePluginCompiler) => void } }
+  // a method, an arrow property is not assignable once the types of webpack or rspack are installed
+  webpack: { DefinePlugin: new (define: Record<string, string>) => { apply(compiler: DefinePluginCompiler): void } }
 }
 
 export function getDefineConfig(
