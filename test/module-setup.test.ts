@@ -3,10 +3,13 @@ import { tmpdir } from 'node:os'
 import { loadNuxt, resolveModule, runWithNuxtContext, useRuntimeConfig } from '@nuxt/kit'
 import { join, normalize, resolve } from 'pathe'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
-import { resolveVueI18nPackages } from '../src/utils'
+import defu from 'defu'
+import { DEFAULT_OPTIONS } from '../src/constants'
+import { prepareOptions } from '../src/prepare/options'
+import { logger, resolveVueI18nPackages } from '../src/utils'
 
 import type { NuxtConfig, NuxtHooks } from '@nuxt/schema'
-import type { DetectBrowserLanguageOptions, LocaleObject } from '../src/types'
+import type { DetectBrowserLanguageOptions, LocaleObject, NuxtI18nOptions } from '../src/types'
 
 const rootDir = resolve(process.cwd(), './test/fixtures/module-setup')
 
@@ -140,6 +143,22 @@ describe('runtime config', () => {
     expect(schemas).toEqual([])
     expect(resolved.detectBrowserLanguage).toBe(false)
     expect((await setupModule('empty.config', inferred)).schemas).toHaveLength(1)
+  })
+})
+
+describe('option warnings', () => {
+  function warnings(rawOptions: NuxtI18nOptions) {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    onTestFinished(() => void warn.mockRestore())
+    const options = defu(rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
+    const nuxt = { options: { _layers: [{}], imports: {}, experimental: {} } }
+    prepareOptions({ options, rawOptions, i18nLayers: [] } as never, nuxt as never)
+    return warn.mock.calls.flat().join('\n')
+  }
+
+  test('`compactRoutes` without effect only warns when the project enabled it', () => {
+    expect(warnings({})).not.toContain('compactRoutes')
+    expect(warnings({ experimental: { compactRoutes: true } })).toContain('`experimental.compactRoutes` is enabled but has no effect')
   })
 })
 
