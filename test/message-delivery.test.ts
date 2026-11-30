@@ -200,6 +200,15 @@ describe('(#4093) the build and the runtime agree on where messages come from', 
     expect(importStatements.join('\n')).toContain(localeLoaders[LOCALES.dynamic]![0]!.virtualId)
   })
 
+  test('the nitro graph keeps the message compiler that `dropMessageCompiler` removes from the app', () => {
+    const { ctx, nuxt } = buildContext()
+    ctx.options.bundle.dropMessageCompiler = true
+
+    expect(getDefineConfig(ctx, false, nuxt)).toMatchObject({ __INTLIFY_DROP_MESSAGE_COMPILER__: 'true' })
+    // server messages are not precompiled, `useTranslation` compiles them at runtime
+    expect(getDefineConfig(ctx, true, nuxt)).toMatchObject({ __INTLIFY_DROP_MESSAGE_COMPILER__: 'false' })
+  })
+
   test('(#4150) the nitro graph neither imports nor runs a vue-i18n config that needs the Nuxt app', () => {
     const configs = {
       '/i18n/plain.config.ts': `export default defineI18nConfig(() => ({ locale: 'en' }))`,

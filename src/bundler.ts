@@ -149,7 +149,8 @@ export function getDefineConfig(
       __VUE_I18N_LEGACY_API__: String(!(options.bundle?.compositionOnly ?? true)),
       __VUE_I18N_FULL_INSTALL__: String(options.bundle?.fullInstall ?? true),
       __INTLIFY_PROD_DEVTOOLS__: 'false',
-      __INTLIFY_DROP_MESSAGE_COMPILER__: String(options.bundle?.dropMessageCompiler ?? false),
+      // nitro compiles the messages for `useTranslation` at runtime
+      __INTLIFY_DROP_MESSAGE_COMPILER__: String(!server && (options.bundle?.dropMessageCompiler ?? false)),
     }
   }
 
