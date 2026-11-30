@@ -44,6 +44,7 @@ useHead(() => ({
     <NuxtLink id="link-about" exact :to="localePath('about')">{{ $t('about') }}</NuxtLink>
     <p id="profile-js">{{ $t('settings.nest.foo.bar.profile') }}</p>
     <p id="profile-ts">{{ $t('settings_nest_foo_bar_profile') }}</p>
+    <p id="absolute-path">{{ $t('absolutePath') }}</p>
     <p id="html-message" v-html="$t('html')"></p>
     <p id="dynamic-time">{{ $t('dynamicTime') }}</p>
     <p id="runtime-config-key">{{ $t('runtimeConfigKey') }}</p>

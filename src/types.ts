@@ -84,7 +84,7 @@ export type LocaleType = 'static' | 'dynamic' | 'unknown'
  * Configuration for locale file loading.
  */
 export type LocaleFile = {
-  /** Path to the locale file */
+  /** Path to the locale file, relative to `langDir` or absolute */
   path: string
   /** Whether to cache the file */
   cache?: boolean
@@ -556,13 +556,13 @@ export interface LocaleObject<T = Locale> {
   /**
    * The name of the file containing locale messages for this locale.
    *
-   * Will be resolved relative to the langDir path when loading locale messages from file.
+   * Will be resolved relative to the langDir path when loading locale messages from file, an absolute path is used as is.
    */
   file?: string | LocaleFile
   /**
    * An array of file names containing locale messages for this locale.
    *
-   * Will be resolved relative to the langDir path when loading locale messages from file.
+   * Will be resolved relative to the langDir path when loading locale messages from file, absolute paths are used as is.
    */
   files?: (string | LocaleFile)[]
 }

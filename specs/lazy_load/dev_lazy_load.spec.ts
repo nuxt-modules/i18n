@@ -19,6 +19,10 @@ describe('lazy loading (dev mode + app directory)', async () => {
     expect(html).toContain('runtime-config-value')
   })
 
+  test('(#2999) files configured with an absolute path are loaded', async () => {
+    expect(await $fetch('/en-GB')).toContain('Outside langDir')
+  })
+
   test('(#4171) `useI18n()` outside of a component explains the alternative', async () => {
     const res = await fetch('/en-GB?useI18n', { headers: { accept: 'application/json' } })
     const error = await res.json()

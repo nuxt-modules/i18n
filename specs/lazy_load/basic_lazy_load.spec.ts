@@ -119,6 +119,14 @@ describe('basic lazy loading', async () => {
     await expect.poll(() => page.locator('#profile-ts').innerText()).toEqual('Profile2')
   })
 
+  test('(#2999) files configured with an absolute path are loaded', async () => {
+    const { page } = await renderPage('/')
+    await Promise.all([waitForLocaleNetwork(page, 'en-GB', 'response'), page.click('#nuxt-locale-link-en-GB')])
+    await expect.poll(() => page.locator('#absolute-path').innerText()).toEqual('Outside langDir')
+
+    expect(await $fetch('/en-GB')).toContain('<p id="absolute-path">Outside langDir</p>')
+  })
+
   test('files with cache disabled bypass caching', async () => {
     const { page } = await renderPage('/')
 

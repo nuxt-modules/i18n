@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import i18nModule from './i18n-module'
 
 // https://nuxt.com/docs/guide/directory-structure/nuxt.config
@@ -47,7 +48,13 @@ export default defineNuxtConfig({
       {
         code: 'en-GB',
         language: 'en-GB',
-        files: ['lazy-locale-en.json', 'lazy-locale-en-GB.js', 'lazy-locale-en-GB.ts', 'runtime-config-translation.js'],
+        files: [
+          'lazy-locale-en.json',
+          'lazy-locale-en-GB.js',
+          'lazy-locale-en-GB.ts',
+          'runtime-config-translation.js',
+          fileURLToPath(new URL('./external/absolute-en-GB.json', import.meta.url))
+        ],
         name: 'English (UK)'
       },
       {
