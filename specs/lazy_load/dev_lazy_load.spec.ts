@@ -1,5 +1,6 @@
 import { test, expect, describe } from 'vitest'
 import { fileURLToPath } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { setup, $fetch, fetch } from '../utils'
 
 describe('lazy loading (dev mode + app directory)', async () => {
@@ -25,5 +26,13 @@ describe('lazy loading (dev mode + app directory)', async () => {
     expect(error.message).toMatch(/while running route middleware `.*middleware\/use-i18n\.global\.ts`/)
     // trace starts at the caller
     expect(error.stack[1]).toContain('middleware/use-i18n.global.ts')
+  })
+
+  test('(#4176) static locale files are read as server assets instead of bundled', async () => {
+    const messages = await $fetch<Record<string, Record<string, string>>>('/_i18n/dev/fr/messages.json')
+    expect(messages.fr!.home).toBe('Accueil')
+
+    const bundle = fileURLToPath(new URL('../fixtures/lazy/.nuxt/dev/index.mjs', import.meta.url))
+    expect(readFileSync(bundle, 'utf8')).not.toContain('Accueil')
   })
 })
