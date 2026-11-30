@@ -148,7 +148,8 @@ describe('runtime config', () => {
 
 describe('option warnings', () => {
   function warnings(rawOptions: NuxtI18nOptions, inlineOptions: NuxtI18nOptions = {}) {
-    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    // the spy is reused within a test, without clearing it earlier calls are returned as well
+    const warn = vi.spyOn(logger, 'warn').mockClear().mockImplementation(() => {})
     onTestFinished(() => void warn.mockRestore())
     const options = defu(inlineOptions, rawOptions, { strategy: 'no_prefix', experimental: { compactRoutes: true } }, DEFAULT_OPTIONS)
     const nuxt = { options: { _layers: [{}], imports: {}, experimental: {} } }
