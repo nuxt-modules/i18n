@@ -4,6 +4,7 @@ import {
   type RouteContext,
   type RouteOptionsResolver,
   createRouteContext,
+  getLocalizedRoute,
   joinPath,
   localizeSingleRoute,
 } from './kit/gen'
@@ -230,7 +231,7 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
       // Absolute child paths and aliases are not resolved against the parent, so they need the
       // locale prefix too, the same way per-locale routes prefix them (`shouldPrefix`)
       const prefixAbsoluteChildren = (children: LocalizableRoute[], regexPrefix: string): LocalizableRoute[] => {
-        const prefix = (path: string) => path.startsWith('/') ? ctx.handleTrailingSlash(regexPrefix + path, true) : path
+        const prefix = (path: string) => ctx.handleTrailingSlash(path.startsWith('/') ? regexPrefix + path : path, true)
         return children.map((child) => {
           const prefixed: LocalizableRoute = { ...child, path: prefix(child.path) }
           prefixed.alias &&= (Array.isArray(prefixed.alias) ? prefixed.alias : [prefixed.alias]).map(prefix)
@@ -240,13 +241,8 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
       }
 
       if (strategy === 'prefix_except_default' && defaultLocale) {
-        const result: LocalizableRoute[] = []
         // Unprefixed route for default locale (name: about___en)
-        const unprefixed: LocalizableRoute = { ...route }
-        unprefixed.name &&= ctx.localizeRouteName(unprefixed, defaultLocale, false)
-        // Localize children for the default locale so they get ___en suffixes
-        unprefixed.children &&= ctx.localizeChildren(route, unprefixed, defaultLocale, params)
-        result.push(unprefixed)
+        const result = [getLocalizedRoute(route, defaultLocale, route.path, params, ctx)]
         // Regex route for non-default locales (keeps base name)
         const nonDefault = routeOptions.locales.filter(l => !ctx.isDefaultLocale(l))
         if (nonDefault.length > 0) {
@@ -257,10 +253,7 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
 
       if (strategy === 'prefix_and_default' && defaultLocale) {
         // Default tree unprefixed route (name: about___en___default)
-        const defaultTree: LocalizableRoute = { ...route }
-        defaultTree.name &&= ctx.localizeRouteName(defaultTree, defaultLocale, true)
-        // Localize children for the default locale so they get proper suffixes
-        defaultTree.children &&= ctx.localizeChildren(route, defaultTree, defaultLocale, { ...params, defaultTree: true })
+        const defaultTree = getLocalizedRoute(route, defaultLocale, route.path, { ...params, defaultTree: true }, ctx)
         // Regex route for all locales (keeps base name)
         return [defaultTree, makeRegexRoute(routeOptions.locales)]
       }

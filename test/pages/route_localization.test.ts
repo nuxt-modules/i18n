@@ -1065,6 +1065,31 @@ describe('compact routes', () => {
     })
   })
 
+  describe('trailing slash', () => {
+    const parent: LocalizableRoute = {
+      path: '/parent',
+      name: 'parent',
+      alias: '/parent-alias',
+      children: [
+        { path: 'child', name: 'parent-child', alias: ['/foo/child', 'relative'] },
+        { path: '/absolute', name: 'parent-absolute' },
+      ],
+    }
+    const allPaths = (routes: LocalizableRoute[] = []): string[] =>
+      routes.flatMap(route => [route.path, ...[route.alias ?? []].flat(), ...allPaths(route.children)])
+
+    it.each(['prefix', 'prefix_except_default', 'prefix_and_default'] as const)(
+      'ends the paths and aliases of every route with one (strategy: %s)',
+      (strategy) => {
+        const config = createTestConfig({ locales, strategy, defaultLocale: 'en', trailingSlash: true, compactRoutes: true })
+        const result = localizeRoutes([parent], config)
+
+        expect(result.map(route => route.path)).toContain(strategy === 'prefix' ? '/:locale(en|fr|ja)/parent/' : '/parent/')
+        expect(allPaths(result).filter(path => !path.endsWith('/'))).toEqual([])
+      },
+    )
+  })
+
   describe('mixed app — some routes compacted, some per-locale', () => {
     it('handles compactable and non-compactable routes in the same call', () => {
       const resolver = createMockOptionsResolver({

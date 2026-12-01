@@ -98,7 +98,7 @@ function createLocalizeChildren(ctx: RouteContext): RouteContext['localizeChildr
   }
 }
 
-function getLocalizedRoute(
+export function getLocalizedRoute(
   route: LocalizableRoute,
   locale: string,
   localizedPath: string,
