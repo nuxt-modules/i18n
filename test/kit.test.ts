@@ -559,3 +559,47 @@ describe('routing context with `compactRoutes`', () => {
     expect(route.params).toEqual({ locale: 'ja' })
   })
 })
+
+describe('routing context with a catch-all route', () => {
+  test.each([
+    { trailingSlash: true, en: '/posts/first/', ja: '/ja/posts/first/' },
+    { trailingSlash: false, en: '/posts/first', ja: '/ja/posts/first' }
+  ])('(#4135) the trailing slash of the visited path gives way to `trailingSlash: $trailingSlash`', async ({ trailingSlash, en, ja }) => {
+    const locales = getNormalizedLocales([{ code: 'en', language: 'en' }, { code: 'ja', language: 'ja' }])
+    const localized = localizeRoutes([{ path: '/:slug(.*)*', name: 'slug' }] as LocalizableRoute[], {
+      ...routingOptions,
+      strategy: 'prefix_except_default',
+      trailingSlash,
+      locales
+    })
+    const router = createRouter({ routes: localized as any, history: createMemoryHistory() })
+    const ctx = createRoutingContext({
+      router,
+      defaultLocale: DEFAULT_LOCALE,
+      configuredDefaultLocale: DEFAULT_LOCALE,
+      strategy: 'prefix_except_default',
+      routing: true,
+      domains: false,
+      trailingSlash,
+      strictSeo: false,
+      compactRoutes: false,
+      getLocale: () => 'en',
+      getLocales: () => locales,
+      getBaseUrl: () => 'http://localhost',
+      getCanonicalBaseUrl: () => 'http://localhost',
+      getHost: () => 'localhost'
+    })
+
+    await router.push('/ja/posts/first/')
+    const route = router.currentRoute.value
+
+    expect(_switchLocalePath(ctx, 'en')).toBe(en)
+    expect(_switchLocalePath(ctx, 'ja')).toBe(ja)
+    expect(_localePath(ctx, '/posts/first/', 'ja')).toBe(ja)
+    // the params are shared with the current route, the page reads the segments as matched
+    expect(route.params).toEqual({ slug: ['posts', 'first', ''] })
+
+    await router.push('/posts/first')
+    expect(_switchLocalePath(ctx, 'ja')).toBe(ja)
+  })
+})

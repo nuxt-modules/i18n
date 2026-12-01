@@ -4,7 +4,7 @@ import { createTrailingSlashFormatter, getLocaleFromRoutePath, getRouteBaseName,
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { canonicalDomain, isLocaleOnHost, normalizeDomain } from '../shared/domain'
 
-import type { RouteLocationPathRaw, RouteRecordNameGeneric, Router } from 'vue-router'
+import type { RouteLocationPathRaw, RouteParamsRawGeneric, RouteRecordNameGeneric, Router } from 'vue-router'
 import type { PrefixableOptions } from '#i18n-kit/routing'
 import type { NormalizedLocaleObject, Strategies } from '#internal-i18n-types'
 import type { RouteLike, RouteLikeWithName, RouteLikeWithPath } from './routing'
@@ -73,6 +73,17 @@ export const isRouteLocationPathRaw = (val: RouteLike): val is RouteLocationPath
 
 // copied - the params are shared with the route being localized, which can be the current route
 const omitLocaleParam = <T extends object>({ locale: _, ...params }: T & { locale?: unknown }) => params as T
+
+// a catch-all matches the trailing slash of a path as an empty segment, which resolving by name
+// writes back - the route path alone decides whether the result ends with a slash (#4135)
+function omitTrailingEmptySegments(params: RouteParamsRawGeneric): RouteParamsRawGeneric {
+  const formatted = { ...params }
+  for (const [key, value] of Object.entries(params)) {
+    if (!Array.isArray(value)) { continue }
+    formatted[key] = value.slice(0, value.findLastIndex(segment => segment !== '') + 1)
+  }
+  return formatted
+}
 
 export function createRoutingContext(options: RoutingContextOptions): RoutingContext {
   const { router, defaultLocale, strictSeo, compactRoutes } = options
@@ -251,9 +262,13 @@ export function createRoutingContext(options: RoutingContextOptions): RoutingCon
       return toCanonicalUrl(path, locale, locales.find(l => l.code === locale), locales)
     },
     resolveLocalizedRouteObject: (route, locale) => {
-      return isRouteLocationPathRaw(route)
+      const localized = isRouteLocationPathRaw(route)
         ? resolveLocalizedRouteByPath(route, locale)
         : resolveLocalizedRouteByName(route, locale)
+      if ('params' in localized) {
+        localized.params &&= omitTrailingEmptySegments(localized.params)
+      }
+      return localized
     },
   }
 }
