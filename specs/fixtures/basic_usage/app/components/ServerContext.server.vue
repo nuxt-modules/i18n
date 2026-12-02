@@ -3,5 +3,8 @@ const hasContext = useRequestEvent()?.context.nuxtI18n != null
 </script>
 
 <template>
-  <span id="server-context">{{ hasContext }}</span>
+  <div>
+    <span id="server-context">{{ hasContext }}</span>
+    <SwitchLocalePathLink id="server-component-link-fr" locale="fr">fr</SwitchLocalePathLink>
+  </div>
 </template>

@@ -1,10 +1,11 @@
 import { type Locale, useSwitchLocalePath } from '../composables/index'
 import { defineNuxtLink, useNuxtApp } from '#imports'
-import { Comment, computed, defineComponent, h, mergeProps } from 'vue'
+import { Comment, computed, defineComponent, h, mergeProps, onServerPrefetch } from 'vue'
 import { hasProtocol } from 'ufo'
 import { nuxtLinkDefaults } from '#build/nuxt.config.mjs'
 import { useComposableContext } from '../composable-context'
 import { useNuxtI18nContext } from '../context'
+import { settleI18nParams } from '../routing/head'
 
 import type { PropType } from 'vue'
 
@@ -20,15 +21,20 @@ const SlpComponent = defineComponent({
   },
   setup(props, { slots, attrs }) {
     const nuxtApp = useNuxtApp()
-    const payload = useComposableContext(nuxtApp).localePathPayload
+    const composableCtx = useComposableContext(nuxtApp)
+    const payload = composableCtx.localePathPayload
     const switchLocalePath = useSwitchLocalePath(nuxtApp)
 
+    // settled params let the ssr plugin skip its html scan, the client registers it for matching `useId()` boundaries
+    onServerPrefetch(() => settleI18nParams(composableCtx.pendingI18nParams))
+
+    // no encoding here - `switchLocalePath` returns an encoded path and vue escapes the attribute
+    const path = computed(() => switchLocalePath(props.locale))
     const resolved = computed(() => {
       if (__I18N_STRICT_SEO__ && nuxtApp.isHydrating && Object.keys(payload ?? {}).length && !payload?.[props.locale]) {
         return '#'
       }
-      // no encoding here - `switchLocalePath` returns an encoded path and vue escapes the attribute
-      return switchLocalePath(props.locale) || (__I18N_STRICT_SEO__ && '#') || ''
+      return path.value || (__I18N_STRICT_SEO__ && '#') || ''
     })
 
     const disabled = computed(() => (__I18N_STRICT_SEO__ && resolved.value === '#') || undefined)
@@ -45,8 +51,12 @@ const SlpComponent = defineComponent({
       && !event.defaultPrevented
       && useNuxtI18nContext(nuxtApp).setCookieLocale(props.locale)
 
-    return () =>
-      h(
+    return () => {
+      if (import.meta.server) {
+        // recorded at render, after the prefetch, so it matches the href in the html
+        composableCtx.switchLocalePaths.push([props.locale, path.value])
+      }
+      return h(
         NuxtLink,
         mergeProps(
           { rel: external.value ? 'noopener' : undefined, referrerpolicy: external.value ? 'origin' : undefined },
@@ -55,6 +65,7 @@ const SlpComponent = defineComponent({
         ),
         slots.default,
       )
+    }
   },
 })
 

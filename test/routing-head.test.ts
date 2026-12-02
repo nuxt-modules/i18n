@@ -3,7 +3,8 @@ import { nextTick } from 'vue'
 import { createMemoryHistory, createRouter } from 'vue-router'
 import { createRoutingContext } from '../src/runtime/routing/context'
 import { resolveDomainRoutes } from '../src/runtime/routing/domain'
-import { _useLocaleHead, _useSetI18nParams, localeHead, missesClusterFallback } from '../src/runtime/routing/head'
+import { _useLocaleHead, _useSetI18nParams, localeHead, missesClusterFallback, settleI18nParams } from '../src/runtime/routing/head'
+import { shouldScanSwitchLocalePathLinks } from '../src/runtime/plugins/switch-locale-path-ssr'
 import { switchLocalePath } from '../src/runtime/routing/routing'
 import { headEntries } from './mocks/imports'
 import { resolveDefaultLocale } from '../src/runtime/shared/locales'
@@ -571,5 +572,37 @@ describe('_useSetI18nParams', () => {
     expect(patched.link.find(x => x.rel === 'canonical')!.href).toBe(
       'https://example.com/products/big-chair?canonical=1',
     )
+  })
+})
+
+describe('`SwitchLocalePathLink` html scan', () => {
+  test('is skipped while rendered paths are current and runs once params change them', async () => {
+    const { router, ctx } = createTestContext()
+    await router.push('/products/big-chair')
+    const resolve = (locale: string) => switchLocalePath(ctx, locale)
+    const rendered: [string, string][] = [['nl', resolve('nl')]]
+    expect(shouldScanSwitchLocalePathLinks(rendered, resolve, {})).toBe(false)
+
+    _useSetI18nParams(ctx)(chairParams)
+    expect(shouldScanSwitchLocalePathLinks(rendered, resolve, {})).toBe(true)
+  })
+
+  test('runs when the payload holds a server component', () => {
+    const island = { __nuxt_island: { key: 'ServerContext_abc' }, html: '' }
+    expect(shouldScanSwitchLocalePathLinks([], () => '', { ServerContext_abc: island })).toBe(true)
+  })
+
+  test('settling waits for params registered while settling', async () => {
+    const pending = new Set<Promise<void>>()
+    let settleLate!: () => void
+    pending.add(Promise.resolve().then(() => void pending.add(new Promise(resolve => (settleLate = resolve)))))
+    let settled = false
+    const done = settleI18nParams(pending).then(() => (settled = true))
+    await new Promise(resolve => setTimeout(resolve))
+    expect(settled).toBe(false)
+
+    settleLate()
+    await done
+    expect(settled).toBe(true)
   })
 })

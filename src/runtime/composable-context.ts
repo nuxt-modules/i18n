@@ -33,6 +33,10 @@ export type ComposableContext = RoutingContext & {
   metaState: Required<I18nHeadMetaInfo>
   seoSettings: I18nHeadOptions
   localePathPayload: Record<string, Record<string, string> | false>
+  /** Server only */
+  pendingI18nParams: Set<Promise<void>>
+  /** Server only */
+  switchLocalePaths: [locale: string, path: string][]
   /** Whether the server rendered html is being hydrated, rendering has to match what the server knew */
   hydrating: ShallowRef<boolean>
 }
@@ -94,6 +98,8 @@ export function createComposableContext(ctx: NuxtI18nContext, nuxtApp: NuxtApp):
         || __I18N_STRICT_SEO__,
     },
     localePathPayload,
+    pendingI18nParams: new Set(),
+    switchLocalePaths: [],
     hydrating,
     routingOptions: {
       // `x-default` annotates the page cluster, so every domain has to agree on it - unlike the
