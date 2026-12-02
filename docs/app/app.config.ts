@@ -10,6 +10,12 @@ export default defineAppConfig({
       primary: "green",
       neutral: "zinc",
     },
+    prose: {
+      // the default `file-type-env` icon derived from the extension does not exist
+      codeIcon: {
+        env: "i-vscode-icons-file-type-dotenv",
+      },
+    },
   },
   theme: {
     radius: 0.25,
