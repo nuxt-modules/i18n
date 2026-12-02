@@ -25,10 +25,7 @@ ui:
 ---
 
 #top
-:::div{class="absolute z-[-1] rounded-full bg-(--ui-primary) blur-[300px] size-60 sm:size-80 transform -translate-x-1/2 left-1/2 -translate-y-80"}
-:::
-:::div{class="absolute -z-10 inset-0 h-full w-full bg-[radial-gradient(circle,var(--ui-color-primary-900)_1px,transparent_1px)] bg-[size:20px_20px]"}
-:::
+:hero-background
 
 #title
 [I18n]{class="lg:hidden! inline"}[Internationalization]{class="hidden lg:inline!"} for [Nuxt Applications]{.text-primary}
@@ -56,7 +53,7 @@ title: Build i18n-ready apps in seconds!
     Vue I18n Integration
 
     #description
-    Powered by Nuxt 3 for optimal performances and SEO.
+    Powered by Vue I18n, integrated with Nuxt for optimal performance and SEO.
     ::
 
     ::u-page-card

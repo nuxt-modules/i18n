@@ -1,6 +1,16 @@
 import pkg from "../package.json";
 
+function llmsSection(title: string, dir: string, description: string) {
+  return {
+    title,
+    description,
+    contentCollection: "docs",
+    contentFilters: [{ field: "path", operator: "LIKE" as const, value: `/docs/${dir}%` }],
+  };
+}
+
 export default defineNuxtConfig({
+  devtools: { enabled: false },
   extends: ["docus"],
   modules: ["@nuxt/scripts", "nuxt-llms", "@nuxt/fonts"],
   routeRules: {
@@ -44,6 +54,19 @@ export default defineNuxtConfig({
       description:
         "The complete Nuxt i18n documentation written in Markdown (MDC syntax).",
     },
+    // defining sections replaces the single flat list generated per content collection
+    sections: [
+      llmsSection("Getting Started", "getting-started", "Installation, basic usage and Vue I18n configuration."),
+      llmsSection("Guide", "guide", "Task-oriented guides for routing, locale detection, SEO, message loading, domains, layers and migration."),
+      llmsSection("API", "api", "Reference of the module options, runtime config and the APIs added to Vue I18n, Vue and Nuxt."),
+      llmsSection("Components", "components", "Reference of the components provided by the module."),
+      llmsSection("Composables", "composables", "Reference of the auto-imported composables and config helpers."),
+      llmsSection("Compiler Macros", "compiler-macros", "Reference of the deprecated compiler macros."),
+    ],
+    notes: [
+      `This documentation covers @nuxtjs/i18n v${pkg.version.split(".")[0]} (latest: v${pkg.version}), the documentation of older versions is hosted on https://v9.i18n.nuxtjs.org.`,
+      "Every documentation page is available as Markdown by prefixing its path with /raw and appending .md, e.g. https://i18n.nuxtjs.org/raw/docs/api/options.md.",
+    ],
   },
 
   css: ["~/assets/css/main.css"],
@@ -58,7 +81,7 @@ export default defineNuxtConfig({
 
   scripts: {
     registry: {
-      cloudflareWebAnalytics: true,
+      cloudflareWebAnalytics: { trigger: "onNuxtReady" },
     },
   },
 
