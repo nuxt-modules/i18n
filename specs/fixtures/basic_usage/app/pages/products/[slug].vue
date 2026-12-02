@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { useI18n, useSetI18nParams } from '#i18n'
-import { ref, useRoute } from '#imports'
+import { onMounted, ref, useId, useRoute } from '#imports'
 
 const product = ref()
 const { locale } = useI18n()
@@ -18,11 +18,16 @@ if (product.value != null) {
 
   setI18nParams(slugs)
 }
+
+const id = useId()
+const clientId = ref()
+onMounted(() => (clientId.value = id))
 </script>
 
 <template>
   <div>
     <section class="product">{{ product?.name?.[locale] }}</section>
+    <span :id="id" class="use-id">{{ clientId }}</span>
   </div>
 </template>
 

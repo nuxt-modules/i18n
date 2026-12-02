@@ -1,4 +1,4 @@
-export { computed, effectScope, getCurrentScope, onScopeDispose, ref, watch } from 'vue'
+export { computed, effectScope, getCurrentInstance, getCurrentScope, onScopeDispose, onServerPrefetch, ref, watch } from 'vue'
 
 export type HeadEntry = { input: unknown, patches: unknown[], patch: (input: unknown) => void }
 
@@ -10,6 +10,8 @@ export function useHead(input: unknown): HeadEntry {
   headEntries.push(entry)
   return entry
 }
+
+export const defineNuxtPlugin = <T>(plugin: T) => plugin
 
 export function useRequestEvent() {
   return undefined

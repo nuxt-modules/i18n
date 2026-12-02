@@ -540,6 +540,17 @@ describe('basic usage', async () => {
       )
     })
 
+    test('`useId` after a `SwitchLocalePathLink` is the same on server and client', async () => {
+      const serverId = await (await getDom(await $fetch('/products/big-chair'))).locator('.use-id').getAttribute('id')
+      const { page } = await renderPage('/products/big-chair')
+      await expect.poll(() => page.locator('.use-id').innerText()).toEqual(serverId)
+    })
+
+    test('dynamic parameters set after rendering a `SwitchLocalePathLink` are rendered during SSR', async () => {
+      const dom = await getDom(await $fetch('/late-params/big-chair'))
+      expect(await dom.locator('#late-params-link-nl')?.getAttribute('href')).toEqual('/nl/late-params/grote-stoel')
+    })
+
     test('encode localized path to prevent XSS', async () => {
       const url = `/experimental//"><script>console.log('xss')</script><`
 
@@ -596,6 +607,8 @@ describe('basic usage', async () => {
     test('(#4144) server components are rendered with the i18n server context', async () => {
       const html = await $fetch<string>('/server-component')
       expect(html).toMatch(/id="server-context"[^>]*>true</)
+      const dom = await getDom(html)
+      expect(await dom.locator('#server-component-link-fr')?.getAttribute('href')).toEqual('/fr/server-component')
     })
 
     test('(#2220) vue-i18n message compiler works in server routes', async () => {
