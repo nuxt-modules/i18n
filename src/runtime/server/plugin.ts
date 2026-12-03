@@ -124,7 +124,7 @@ export default definePlugin(async (hooks) => {
     if (resolved.path && (resolved.origin || resolved.path !== pathname)) {
       ctx.detectLocale = resolved.locale
       // a host-scoped cookie cannot reach a cross-domain redirect target, a spanning `cookieDomain` can
-      detection.useCookie && (!resolved.origin || detection.cookieDomain)
+      detection.syncCookie && (!resolved.origin || detection.cookieDomain)
         && setCookie(event, detection.cookieKey, resolved.locale, cookieOptions)
       ctx.redirect = {
         // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL`

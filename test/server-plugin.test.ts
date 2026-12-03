@@ -16,7 +16,6 @@ vi.mock('#imports', () => ({ useRuntimeConfig: runtimeConfig }))
 vi.mock('#internal/i18n-locale-detector.mjs', () => detector)
 vi.mock('../src/runtime/shared/vue-i18n', () => ({ setupVueI18nOptions }))
 
-vi.stubGlobal('__DEFAULT_COOKIE_KEY__', 'i18n_redirected')
 
 async function bootPlugin(hook = vi.fn()) {
   const { default: plugin } = await import('../src/runtime/server/plugin')

@@ -1,6 +1,7 @@
-import { describe, expect, test } from 'vitest'
+import { describe, expect, test, vi } from 'vitest'
 import { createMemoryHistory, createRouter } from 'vue-router'
-import { createLocaleDetector } from '../src/runtime/shared/detection'
+import { createLocaleDetector, useDetectors } from '../src/runtime/shared/detection'
+import { useI18nDetection } from '../src/runtime/shared/utils'
 import { getLocaleFromRoute } from '../src/runtime/kit/routing'
 import { localizeRoutes } from '../src/routing'
 import { getNormalizedLocales } from './pages/utils'
@@ -8,6 +9,9 @@ import { getNormalizedLocales } from './pages/utils'
 import type { LocaleDetectorConfig } from '../src/runtime/shared/detection'
 import type { LocalizableRoute } from '../src/kit/gen'
 import type { CompatRoute } from '../src/runtime/types'
+import type { I18nPublicRuntimeConfig } from '../src/types'
+
+vi.mock('#app', () => ({ useCookie: () => ({ value: 'fr' }) }))
 
 const LOCALES = ['en', 'fr']
 
@@ -192,5 +196,21 @@ describe('createLocaleDetector', () => {
   test('returns an empty string when nothing is detected', () => {
     const detect = createDetector()
     expect(detect(detectors(), '/about', true)).toBe('')
+  })
+})
+
+describe('`useCookie` modes', () => {
+  test.each([
+    { useCookie: true, cookie: 'fr', syncCookie: true },
+    // environment variables resolve to non-boolean values
+    { useCookie: 1, cookie: 'fr', syncCookie: true },
+    { useCookie: 'manual', cookie: 'fr', syncCookie: false },
+    { useCookie: false, cookie: undefined, syncCookie: false },
+  ])('`useCookie: $useCookie` reads `$cookie` and syncs: $syncCookie', ({ useCookie, cookie, syncCookie }) => {
+    const runtimeI18n = { detectBrowserLanguage: { useCookie } } as unknown as I18nPublicRuntimeConfig
+    const config = useI18nDetection(runtimeI18n)
+
+    expect(useDetectors(undefined, config, runtimeI18n, '').cookie()).toBe(cookie)
+    expect(config.syncCookie).toBe(syncCookie)
   })
 })

@@ -27,8 +27,9 @@ const DETECT_BROWSER_LANGUAGE_JSON_SCHEMA = {
         ...Object.fromEntries(
           Object.entries(DEFAULT_OPTIONS.detectBrowserLanguage).map(([key, value]) => [key, value == null ? {} : { type: typeof value }]),
         ),
-        // also accepts `null`, which its default does not describe
+        // also accept `null` and `'manual'`, which their defaults do not describe
         fallbackLocale: { type: ['null', 'string'] },
+        useCookie: { anyOf: [{ type: 'boolean' }, { const: 'manual' }] },
       },
     },
   ],

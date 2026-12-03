@@ -49,7 +49,7 @@ const SlpComponent = defineComponent({
       && external.value
       && !disabled.value
       && !event.defaultPrevented
-      && useNuxtI18nContext(nuxtApp).setCookieLocale(props.locale)
+      && useNuxtI18nContext(nuxtApp).syncCookieLocale(props.locale)
 
     return () => {
       if (import.meta.server) {
