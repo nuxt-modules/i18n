@@ -70,9 +70,12 @@ export interface DetectBrowserLanguageOptions {
   /**
    * Whether to use cookies to remember the detected locale.
    *
+   * `'manual'` reads the cookie but only writes it when the app calls `setLocaleCookie()`,
+   * e.g. after the visitor has consented to cookies.
+   *
    * @default true
    */
-  useCookie?: boolean
+  useCookie?: boolean | 'manual'
 }
 
 /**

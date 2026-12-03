@@ -1,7 +1,7 @@
 import { test, expect, describe, beforeEach } from 'vitest'
 import { fileURLToPath } from 'node:url'
 import { fetch, setup, url } from '../utils'
-import { renderPage, setServerRuntimeConfig } from '../helper'
+import { renderPage, setServerRuntimeConfig, startServerWithRuntimeConfig } from '../helper'
 
 await setup({
   rootDir: fileURLToPath(new URL(`../fixtures/basic`, import.meta.url)),
@@ -87,6 +87,32 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
       const { url: url2 } = await fetch('/?foo=bar', { headers: { 'Accept-Language': 'fr' } })
       expect(url2).toBe(url('/fr?foo=bar'))
     })
+  })
+
+  test("(#2821) `useCookie: 'manual'` reads the cookie and only writes it through `setLocaleCookie()`", async () => {
+    const restore = await startServerWithRuntimeConfig(
+      { public: { i18n: { detectBrowserLanguage: { useCookie: 'manual', redirectOn: 'root' } } } },
+      true,
+    )
+
+    const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
+    expect(detected.headers.get('location')).toBe('/fr')
+    expect(detected.headers.get('set-cookie')).toBeNull()
+
+    const stored = await fetch('/', { headers: { cookie: 'i18n_redirected=fr' }, redirect: 'manual' })
+    expect(stored.headers.get('location')).toBe('/fr')
+
+    const { page } = await renderPage('/', { locale: 'fr' })
+    const ctx = page.context()
+    await page.waitForURL(url('/fr'))
+
+    await page.locator('#nuxt-locale-link-en').clickNavigate()
+    await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('en')
+    expect(await ctx.cookies()).toEqual([])
+
+    await page.evaluate(() => window.useNuxtApp().$i18n.setLocaleCookie('en'))
+    await expect.poll(() => ctx.cookies()).toMatchObject([{ name: 'i18n_redirected', value: 'en' }])
+    await restore()
   })
 
   test('(#1888) `v-html` messages render the detected locale before and after hydration', async () => {

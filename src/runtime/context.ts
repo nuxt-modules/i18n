@@ -55,6 +55,8 @@ export interface NuxtI18nContext {
   getLocales: () => NormalizedLocaleObject[]
   /** Set locale to locale cookie */
   setCookieLocale: (locale: string) => void
+  /** Set locale to locale cookie, unless writing it is left to the app (`useCookie: 'manual'`) */
+  syncCookieLocale: (locale: string) => void
   /** Get current base URL */
   getBaseUrl: (locale?: string) => string
   /** Base URL for a locale, ignoring the current host (alternate links) */
@@ -284,8 +286,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
       ctx.vueI18n.__pendingLocale = locale
       ctx.vueI18n.__pendingLocalePromise = new Promise((resolve) => {
         ctx.vueI18n.__resolvePendingLocalePromise = async () => {
-          // TODO: always syncing cookie may be undesirable, consider making this configurable
-          ctx.setCookieLocale(locale)
+          ctx.syncCookieLocale(locale)
           await ctx.setLocale(locale)
           ctx.vueI18n.__pendingLocale = undefined
           resolve()
@@ -304,6 +305,11 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     setCookieLocale: (locale: string) => {
       if (detectConfig.useCookie && isSupportedLocale(locale)) {
         localeCookie.value = locale
+      }
+    },
+    syncCookieLocale: (locale: string) => {
+      if (detectConfig.syncCookie) {
+        ctx.setCookieLocale(locale)
       }
     },
     getBaseUrl,

@@ -201,12 +201,16 @@ describe('createLocaleDetector', () => {
 
 describe('`useCookie` modes', () => {
   test.each([
-    { useCookie: true, cookie: 'fr' },
-    { useCookie: false, cookie: undefined },
-  ])('`useCookie: $useCookie` reads `$cookie`', ({ useCookie, cookie }) => {
+    { useCookie: true, cookie: 'fr', syncCookie: true },
+    // environment variables resolve to non-boolean values
+    { useCookie: 1, cookie: 'fr', syncCookie: true },
+    { useCookie: 'manual', cookie: 'fr', syncCookie: false },
+    { useCookie: false, cookie: undefined, syncCookie: false },
+  ])('`useCookie: $useCookie` reads `$cookie` and syncs: $syncCookie', ({ useCookie, cookie, syncCookie }) => {
     const runtimeI18n = { detectBrowserLanguage: { useCookie } } as unknown as I18nPublicRuntimeConfig
     const config = useI18nDetection(runtimeI18n)
 
     expect(useDetectors(undefined, config, runtimeI18n, '').cookie()).toBe(cookie)
+    expect(config.syncCookie).toBe(syncCookie)
   })
 })

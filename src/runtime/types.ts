@@ -63,7 +63,7 @@ export interface ComposerCustomProperties<
    * Switches locale of the app to specified locale code.
    *
    * @remarks
-   * If `useCookie` option is enabled, locale cookie will be updated with new value.
+   * If `useCookie` option is `true`, locale cookie will be updated with new value.
    *
    * If prefixes are enabled (`strategy` other than `no_prefix`), will navigate to new locale's route.
    *

@@ -119,6 +119,14 @@ describe('runtime config', () => {
     expect(resolved.detectBrowserLanguage).toMatchObject({ fallbackLocale: null, redirectOn: 'root' })
   })
 
+  test("`detectBrowserLanguage.useCookie` accepts `'manual'`", async () => {
+    vi.stubEnv('NUXT_PUBLIC_I18N_DETECT_BROWSER_LANGUAGE_USE_COOKIE', 'manual')
+    onTestFinished(() => void vi.unstubAllEnvs())
+    const { resolved } = await setupModule('empty.config', inferred)
+
+    expect(resolved.detectBrowserLanguage).toMatchObject({ useCookie: 'manual', redirectOn: 'root' })
+  })
+
   test('`detectBrowserLanguage: false` ignores property variables until a JSON value enables it', async () => {
     vi.stubEnv('NUXT_PUBLIC_I18N_DETECT_BROWSER_LANGUAGE_USE_COOKIE', 'true')
     onTestFinished(() => void vi.unstubAllEnvs())

@@ -8,13 +8,15 @@ export function useRuntimeI18n(nuxtApp: NuxtApp) {
 
 export function useI18nDetection(
   runtimeI18n: I18nPublicRuntimeConfig,
-): DetectBrowserLanguageOptions & { enabled: boolean, cookieKey: string } {
+): DetectBrowserLanguageOptions & { enabled: boolean, cookieKey: string, syncCookie: boolean } {
   const detectBrowserLanguage = runtimeI18n.detectBrowserLanguage
   const detect = detectBrowserLanguage || {}
   return {
     ...detect,
     enabled: !!detectBrowserLanguage,
     cookieKey: detect.cookieKey || __DEFAULT_COOKIE_KEY__,
+    // `'manual'` reads the cookie but leaves writing it to the app
+    syncCookie: !!detect.useCookie && detect.useCookie !== 'manual',
   }
 }
 
