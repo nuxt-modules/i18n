@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'vitest'
 import { deepCopy } from '@intlify/shared'
+import { resolveValue } from '@intlify/core'
 import { createI18n } from 'vue-i18n'
 import { createMessageInstaller } from '../src/runtime/context'
 import { getComposer } from '../src/runtime/compatibility'
 import { cloneDeep, fillMissing, hasMessageFunction } from '../src/runtime/shared/messages'
+import { createSharedMessageResolver } from '../src/runtime/message-resolver'
 
 import type { Composer } from 'vue-i18n'
 
@@ -268,5 +270,76 @@ describe('cloneDeep', () => {
     ;(out.nested as Record<string, string>).deep = 'changed'
     ;(out.list as string[]).push('c')
     expect(out.nested.deep).toBe('changed')
+  })
+})
+
+describe('createSharedMessageResolver', () => {
+  const counting = () => {
+    const calls: string[] = []
+    const resolve = (obj: unknown, path: string) => {
+      calls.push(path)
+      return resolveValue(obj, path)
+    }
+    return { calls, resolver: createSharedMessageResolver(resolve) }
+  }
+
+  test('walks a path once for a tree installed by reference', () => {
+    const i18n = createFakeComposer()
+    const cached = cachedTree()
+    createMessageInstaller(i18n)('en', cached)
+
+    const { calls, resolver } = counting()
+    expect(resolver(i18n.store.en, 'nested.deep')).toBe('value')
+    expect(resolver(i18n.store.en, 'nested.deep')).toBe('value')
+    expect(calls).toEqual(['nested.deep'])
+  })
+
+  test('shares resolved paths between resolvers', () => {
+    const i18n = createFakeComposer()
+    createMessageInstaller(i18n)('en', cachedTree())
+
+    const first = counting()
+    const second = counting()
+    first.resolver(i18n.store.en, 'greeting')
+    expect(second.resolver(i18n.store.en, 'greeting')).toBe('hello')
+    expect(second.calls).toEqual([])
+  })
+
+  test('keeps resolving missing keys', () => {
+    const i18n = createFakeComposer()
+    createMessageInstaller(i18n)('en', cachedTree())
+
+    const { calls, resolver } = counting()
+    expect(resolver(i18n.store.en, 'missing.key')).toBe(null)
+    expect(resolver(i18n.store.en, 'missing.key')).toBe(null)
+    expect(calls).toEqual(['missing.key', 'missing.key'])
+  })
+
+  test('resolves a private copy on every call', () => {
+    const i18n = createFakeComposer()
+    createMessageInstaller(i18n)('en', cachedTree())
+    // the merge replaces the shared tree with a copy the app is free to change
+    i18n.mergeLocaleMessage('en', { greeting: 'hi' })
+
+    const { calls, resolver } = counting()
+    expect(resolver(i18n.store.en, 'greeting')).toBe('hi')
+    ;(i18n.store.en as Record<string, unknown>).greeting = 'hey'
+    expect(resolver(i18n.store.en, 'greeting')).toBe('hey')
+    expect(calls).toEqual(['greeting', 'greeting'])
+  })
+
+  test('does not share a tree filled with config messages or left unfrozen', () => {
+    const i18n = createFakeComposer()
+    i18n.setLocaleMessage('en', { fromConfig: 'config' })
+    const install = createMessageInstaller(i18n)
+    install('en', cachedTree())
+    install('fr', { greeting: 'bonjour' })
+
+    const { calls, resolver } = counting()
+    for (const locale of ['en', 'fr']) {
+      resolver(i18n.store[locale], 'greeting')
+      resolver(i18n.store[locale], 'greeting')
+    }
+    expect(calls).toHaveLength(4)
   })
 })
