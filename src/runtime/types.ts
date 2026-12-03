@@ -85,7 +85,7 @@ export interface ComposerCustomProperties<
   /**
    * Returns locale code from stored locale cookie.
    *
-   * @returns The locale cookie
+   * @returns The locale cookie, or `undefined` if `detectBrowserLanguage` or its `useCookie` option is disabled
    */
   getLocaleCookie: () => string | undefined
   /**

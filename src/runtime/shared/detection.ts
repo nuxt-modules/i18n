@@ -9,7 +9,7 @@ import { isString } from '@intlify/shared'
 import { isSupportedLocale } from './locales'
 import { type RequestEventLike, getRequestCookie, getRequestHeader } from './request'
 import type { useI18nDetection } from '../shared/utils'
-import type { I18nPublicRuntimeConfig, NormalizedLocaleObject } from '../../types'
+import type { DetectBrowserLanguageOptions, I18nPublicRuntimeConfig, NormalizedLocaleObject } from '../../types'
 
 import type { CompatRoute } from '../types'
 import { useCookie } from '#app'
@@ -38,7 +38,7 @@ const getRefererHost = (event: RequestEventLike | undefined): string | undefined
 
 export const useDetectors = (
   event: RequestEventLike | undefined,
-  config: { cookieKey: string, cookieDomain?: string | null },
+  config: Pick<DetectBrowserLanguageOptions, 'useCookie' | 'cookieDomain'> & { cookieKey: string },
   runtimeI18n: I18nPublicRuntimeConfig,
   host: string,
 ) => {
@@ -51,7 +51,7 @@ export const useDetectors = (
   const getLocales = () => (locales ??= getDomainLocales(runtimeI18n.domainLocales))
 
   return {
-    cookie: () => getCookieLocale(event, config.cookieKey),
+    cookie: () => (config.useCookie ? getCookieLocale(event, config.cookieKey) : undefined),
     header: () => (import.meta.server ? getHeaderLocale(event) : undefined),
     navigator: () => (import.meta.client ? getNavigatorLocale(event) : undefined),
     host: (path: string) => matchDomainLocale(getLocales(), host, getLocaleFromRoutePath(path)),
