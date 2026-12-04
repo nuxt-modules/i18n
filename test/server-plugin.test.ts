@@ -3,6 +3,7 @@ import { expect, test, vi } from 'vitest'
 const removeItem = vi.hoisted(() => vi.fn())
 const getKeys = vi.hoisted(() => vi.fn())
 const setupVueI18nOptions = vi.hoisted(() => vi.fn())
+const getMergedMessages = vi.hoisted(() => vi.fn())
 const detector = vi.hoisted(() => ({ localeDetector: null as unknown }))
 
 const runtimeConfig = () => ({ public: { i18n: { defaultLocale: 'en', detectBrowserLanguage: false } } })
@@ -14,7 +15,9 @@ vi.mock('nitropack/runtime', () => ({
 }))
 vi.mock('#imports', () => ({ useRuntimeConfig: runtimeConfig }))
 vi.mock('#internal/i18n-locale-detector.mjs', () => detector)
+vi.mock('#build/i18n-options.mjs', () => ({ localeCodes: ['en', 'en-US'], localeLoaders: {} }))
 vi.mock('../src/runtime/shared/vue-i18n', () => ({ setupVueI18nOptions }))
+vi.mock('../src/runtime/server/utils/messages', () => ({ getMergedMessages }))
 
 
 async function bootPlugin(hook = vi.fn()) {
@@ -77,4 +80,23 @@ test('a vue-i18n config fetching from this server does not wait on its own reque
   await bootPlugin(hook)
 
   await vi.waitFor(() => expect(loaded).toHaveBeenCalled())
+})
+
+test('the server translator loads a locale with its fallback locales, without the i18n context', async () => {
+  detector.localeDetector = () => 'en-US'
+  setupVueI18nOptions.mockResolvedValue({ locale: 'en', fallbackLocale: 'en', messages: {} })
+  getMergedMessages.mockResolvedValue({ 'en': { hello: 'Hello' }, 'en-US': { color: 'Color' } })
+  const hook = vi.fn()
+  const event = { path: '/api/translate', context: {} as Record<string, any> }
+
+  await bootPlugin(hook)
+  await vi.waitFor(() => expect(hook).toHaveBeenCalledWith('afterResponse', expect.any(Function)))
+  for (const [name, handler] of hook.mock.calls) {
+    if (name === 'request') { await handler(event) }
+  }
+  await event.context._i18nLocale(event)
+
+  expect(getMergedMessages).toHaveBeenCalledWith('en-US', ['en'])
+  expect(event.context.i18n.messages).toEqual({ 'en': { hello: 'Hello' }, 'en-US': { color: 'Color' } })
+  expect(event.context.nuxtI18n).toBeUndefined()
 })
