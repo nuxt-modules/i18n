@@ -65,22 +65,29 @@ function handlePathNesting(localizedPath: string, parentPath: string = '') {
   return localizedPath.startsWith(parentPath + '/') ? localizedPath.slice(parentPath.length + 1) : localizedPath
 }
 
-function createHandleTrailingSlash(ctx: RouteContext): RouteContext['handleTrailingSlash'] {
-  return (localizedPath: string, hasParent: boolean) => {
-    if (!localizedPath) { return '' }
-    const isChildWithRelativePath = hasParent && !localizedPath.startsWith('/')
-    return localizedPath.replace(/\/+$/, '') + (ctx.trailingSlash ? '/' : '') || (isChildWithRelativePath ? '' : '/')
-  }
+function formatTrailingSlash(path: string, trailingSlash: boolean, hasParent: boolean) {
+  if (!path) { return '' }
+  const isChildWithRelativePath = hasParent && !path.startsWith('/')
+  return path.replace(/\/+$/, '') + (trailingSlash ? '/' : '') || (isChildWithRelativePath ? '' : '/')
 }
 
-function createLocalizeAliases(ctx: RouteContext): RouteContext['localizeAliases'] {
+/**
+ * Applies `trailingSlash` to the paths and aliases of a route tree. Runs over the finished routes,
+ * the paths the routing composables resolve come from routes left unlocalized as well (#3892)
+ */
+export function formatRoutes(routes: LocalizableRoute[], trailingSlash: boolean, hasParent = false): LocalizableRoute[] {
+  return routes.map((route) => {
+    const formatted: LocalizableRoute = { ...route, path: formatTrailingSlash(route.path, trailingSlash, hasParent) }
+    formatted.alias &&= toArray(formatted.alias).map(alias => formatTrailingSlash(alias, trailingSlash, hasParent))
+    formatted.children &&= formatRoutes(formatted.children, trailingSlash, true)
+    return formatted
+  })
+}
+
+function createLocalizeAliases(): RouteContext['localizeAliases'] {
   return (route: LocalizableRoute, locale: string, options: LocalizeRouteParams) => {
     const aliases = toArray(route.alias).filter(Boolean) as string[]
-    return aliases.map((x) => {
-      const alias = ctx.handleTrailingSlash(x, !!options.parent)
-      const shouldPrefix = options.shouldPrefix(x, locale, options)
-      return shouldPrefix ? join('/', locale, alias) : alias
-    })
+    return aliases.map(alias => options.shouldPrefix(alias, locale, options) ? join('/', locale, alias) : alias)
   }
 }
 
@@ -105,9 +112,8 @@ export function getLocalizedRoute(
   options: LocalizeRouteParams,
   ctx: RouteContext,
 ) {
-  const path = handlePathNesting(localizedPath, options.parentLocalizedPath)
   const localized: LocalizableRoute = { ...route }
-  localized.path = ctx.handleTrailingSlash(path, !!options.parent)
+  localized.path = handlePathNesting(localizedPath, options.parentLocalizedPath)
   localized.name &&= ctx.localizeRouteName(localized, locale, options.defaultTree)
   localized.alias &&= ctx.localizeAliases(localized, locale, options)
   localized.children &&= ctx.localizeChildren(route, localized, locale, options)
@@ -183,7 +189,6 @@ type LocalizerData = {
 }
 
 export type RouteContext = {
-  trailingSlash: boolean
   optionsResolver: RouteOptionsResolver
   isDefaultLocale: (locale: string) => boolean
   localizeAliases: (route: LocalizableRoute, locale: string, options: LocalizeRouteParams) => string[]
@@ -194,7 +199,6 @@ export type RouteContext = {
     opts: LocalizeRouteParams,
   ) => LocalizableRoute[]
   localizeRouteName: (name: LocalizableRoute, locale: string, isDefault: boolean) => string | undefined
-  handleTrailingSlash: (localizedPath: string, hasParent: boolean) => string
   localizers: { enabled: (data: LocalizerData) => boolean, localizer: LocalizerFn }[]
   /** Called for each route visited during localization, before locale variants are produced. */
   onLocalize?: (
@@ -240,7 +244,6 @@ function createLocalizeRouteName(opts: {
  * Create a route context for localizing routes, includes default localizer
  */
 export function createRouteContext(opts: {
-  trailingSlash: boolean
   defaultLocales: string[]
   optionsResolver?: RouteOptionsResolver
   routesNameSeparator?: string
@@ -248,14 +251,12 @@ export function createRouteContext(opts: {
   onLocalize?: RouteContext['onLocalize']
 }) {
   const ctx = { localizers: [] as RouteContext['localizers'] } as RouteContext
-  ctx.trailingSlash = opts.trailingSlash ?? false
   ctx.onLocalize = opts.onLocalize
   ctx.isDefaultLocale = (locale: string) => opts.defaultLocales.includes(locale)
   ctx.localizeRouteName = createLocalizeRouteName(opts)
   ctx.optionsResolver = createDefaultOptionsResolver(opts)
-  ctx.localizeAliases = createLocalizeAliases(ctx)
+  ctx.localizeAliases = createLocalizeAliases()
   ctx.localizeChildren = createLocalizeChildren(ctx)
-  ctx.handleTrailingSlash = createHandleTrailingSlash(ctx)
 
   /**
    * Default localizer

@@ -4,6 +4,7 @@ import {
   type RouteContext,
   type RouteOptionsResolver,
   createRouteContext,
+  formatRoutes,
   getLocalizedRoute,
   joinPath,
   localizeSingleRoute,
@@ -175,13 +176,16 @@ type SetupLocalizeRoutesOptions = {
  * Localize routes
  */
 export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalizeRoutesOptions): LocalizableRoute[] {
-  if (!shouldLocalizeRoutes(config)) { return routes }
+  const trailingSlash = config.trailingSlash ?? false
+  if (!shouldLocalizeRoutes(config)) {
+    // kept as authored unless the option asks for a trailing slash
+    return trailingSlash ? formatRoutes(routes, trailingSlash) : routes
+  }
 
   const strategy = config.strategy ?? 'prefix_and_default'
 
   const ctx = createRouteContext({
     optionsResolver: config.optionsResolver,
-    trailingSlash: config.trailingSlash ?? false,
     defaultLocales: resolveDefaultLocales(config, strategy),
     routesNameSeparator: config.routesNameSeparator,
     defaultLocaleRouteNameSuffix: config.defaultLocaleRouteNameSuffix,
@@ -213,16 +217,13 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
           : regexPrefix + route.path
         const compacted: LocalizableRoute = {
           ...route,
-          path: ctx.handleTrailingSlash(regexPath, !!params.parent),
+          path: regexPath,
           meta: { ...(route.meta as Record<string, unknown> ?? {}), __i18nCompact: true },
         }
-        // Prefix aliases with the locale regex pattern and normalize trailing slashes
+        // Prefix aliases with the locale regex pattern
         if (compacted.alias) {
           const aliases = Array.isArray(compacted.alias) ? compacted.alias : [compacted.alias]
-          compacted.alias = aliases.map((a) => {
-            const aliasPath = regexPrefix + (a.startsWith('/') ? a : '/' + a)
-            return ctx.handleTrailingSlash(aliasPath, !!params.parent)
-          })
+          compacted.alias = aliases.map(a => regexPrefix + (a.startsWith('/') ? a : '/' + a))
         }
         compacted.children &&= prefixAbsoluteChildren(compacted.children, regexPrefix)
         return compacted
@@ -231,7 +232,7 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
       // Absolute child paths and aliases are not resolved against the parent, so they need the
       // locale prefix too, the same way per-locale routes prefix them (`shouldPrefix`)
       const prefixAbsoluteChildren = (children: LocalizableRoute[], regexPrefix: string): LocalizableRoute[] => {
-        const prefix = (path: string) => ctx.handleTrailingSlash(path.startsWith('/') ? regexPrefix + path : path, true)
+        const prefix = (path: string) => path.startsWith('/') ? regexPrefix + path : path
         return children.map((child) => {
           const prefixed: LocalizableRoute = { ...child, path: prefix(child.path) }
           prefixed.alias &&= (Array.isArray(prefixed.alias) ? prefixed.alias : [prefixed.alias]).map(prefix)
@@ -276,5 +277,5 @@ export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalize
 
   const locales = config.locales.map(x => x.code)
   const params: LocalizeRouteParams = { locales, defaultTree: false, shouldPrefix: createShouldPrefix(config, ctx) }
-  return routes.flatMap(route => localizeSingleRoute(route, params, ctx))
+  return formatRoutes(routes.flatMap(route => localizeSingleRoute(route, params, ctx)), trailingSlash)
 }
