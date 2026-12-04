@@ -9,7 +9,6 @@ import {
   joinPath,
   localizeSingleRoute,
 } from './kit/gen'
-import { logger } from './utils'
 import type { LocaleObject, NormalizedLocaleObject, Strategies } from './types'
 
 export type RouteResources = {
@@ -119,18 +118,6 @@ export function shouldLocalizeRoutes(options: SetupLocalizeRoutesOptions) {
   return domains.size > 0
 }
 
-/** Full paths of the routes with custom paths in their `i18n` route meta (see `normalizeRouteMeta`) */
-function getCustomPathRoutes(routes: LocalizableRoute[], parentPath?: string): string[] {
-  const found: string[] = []
-  for (const route of routes) {
-    const path = joinPath(parentPath, route.path)
-    const options = (route.meta as { i18n?: { paths?: object } | false } | undefined)?.i18n
-    if (options && Object.keys(options.paths ?? {}).length) { found.push(path) }
-    if (route.children) { found.push(...getCustomPathRoutes(route.children, path)) }
-  }
-  return found
-}
-
 /** Locales acting as the default (unprefixed) locale for at least one domain */
 function getDomainDefaultLocales(locales: NormalizedLocaleObject[]): string[] {
   return locales.filter(locale => locale.defaultForDomains.length).map(locale => locale.code)
@@ -183,6 +170,8 @@ type SetupLocalizeRoutesOptions = {
   optionsResolver?: RouteOptionsResolver
   compactRoutes?: boolean
   onLocalize?: RouteContext['onLocalize']
+  /** Called with the routes when they are left unlocalized */
+  onSkip?: (routes: LocalizableRoute[]) => void
 }
 
 /**
@@ -191,14 +180,7 @@ type SetupLocalizeRoutesOptions = {
 export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalizeRoutesOptions): LocalizableRoute[] {
   const trailingSlash = config.trailingSlash ?? false
   if (!shouldLocalizeRoutes(config)) {
-    const ignored = getCustomPathRoutes(routes)
-    if (ignored.length) {
-      logger.warn(
-        `Custom paths are ignored for ${ignored.map(path => `\`${path}\``).join(', ')}`
-        + ` - \`strategy: 'no_prefix'\` only supports them when every locale has its own domain`
-        + ` (\`differentDomains\` or \`multiDomainLocales\`).`,
-      )
-    }
+    config.onSkip?.(routes)
     // kept as authored unless the option asks for a trailing slash
     return trailingSlash ? formatRoutes(routes, trailingSlash) : routes
   }

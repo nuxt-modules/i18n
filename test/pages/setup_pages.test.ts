@@ -100,7 +100,7 @@ describe('setupPages', () => {
     expect(resourcesTemplate?.getContents?.()).toContain('export const pathToI18nConfig = {};')
   })
 
-  it('warns about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
+  it('warns once about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
     const { nuxt, hooks } = createNuxt()
     const context = createI18nContext('no_prefix')
     context.options.pages = { about: { fr: '/a-propos' }, 'blog/article': { fr: '/blog/article-fr' } }
@@ -117,6 +117,7 @@ describe('setupPages', () => {
       },
     ]
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    await hooks.get('pages:extend')?.(pages)
     await hooks.get('pages:extend')?.(pages)
 
     expect(warn).toHaveBeenCalledTimes(1)

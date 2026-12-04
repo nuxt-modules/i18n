@@ -16,6 +16,7 @@ import type { Nuxt, NuxtPage, ResolvedNuxtTemplate } from '@nuxt/schema'
 import type { EditableTreeNode, Options as TypedRouterOptions } from 'vue-router/unplugin'
 import type { NuxtI18nOptions } from './types'
 import type { ResolvedI18nContext } from './context'
+import { joinPath } from './kit/gen'
 import type { ComputedRouteOptions, RouteOptionsResolver } from './kit/gen'
 import type { I18nRoute } from './runtime/composables'
 import { type CallExpression, type ExpressionStatement, type ObjectExpression, parseSync } from 'oxc-parser'
@@ -101,8 +102,21 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
   // nuxt's pages runtime dir is a sibling of `appDir` in its dist
   const stubFile = resolve(nuxt.options.appDir, '../pages/runtime/component-stub')
 
-  // pages are resolved again on changes in development, warn about the macro once
+  // pages are resolved again on changes in development, warn about these once
   let macroWarned = false
+  let customPathsWarned = false
+  function warnIgnoredCustomPaths(routes: NuxtPage[]) {
+    if (customPathsWarned) { return }
+    const ignored = getCustomPathRoutes(routes)
+    if (!ignored.length) { return }
+    customPathsWarned = true
+    logger.warn(
+      `Custom paths are ignored for ${ignored.map(path => `\`${path}\``).join(', ')}`
+      + ` - \`strategy: 'no_prefix'\` only supports them when every locale has its own domain`
+      + ` (\`differentDomains\` or \`multiDomainLocales\`).`,
+    )
+  }
+
   nuxt.options.experimental.extraPageMetaExtractionKeys ??= []
   nuxt.options.experimental.extraPageMetaExtractionKeys.push('i18n')
   nuxt.hook(
@@ -138,6 +152,7 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
         optionsResolver: resolver,
         compactRoutes: !!options.experimental?.compactRoutes,
         onLocalize: resources.collect,
+        onSkip: warnIgnoredCustomPaths,
       }
 
       const localizedPages = localizeRoutes(pages as NarrowedNuxtPage[], localizationOptions)
@@ -452,6 +467,18 @@ function configValueToI18nRoute(
 }
 
 /** Remove object-form `i18n` route meta after localization to keep it out of the routes manifest */
+/** Full paths of the routes with custom paths in their `i18n` route meta */
+function getCustomPathRoutes(pages: NuxtPage[], parentPath?: string): string[] {
+  const found: string[] = []
+  for (const page of pages) {
+    const path = joinPath(parentPath, page.path)
+    const options = page.meta?.i18n as I18nRoute | false | undefined
+    if (options && Object.keys(options.paths ?? {}).length) { found.push(path) }
+    if (page.children) { found.push(...getCustomPathRoutes(page.children, path)) }
+  }
+  return found
+}
+
 function stripRouteMetaI18n(pages: NuxtPage[]): void {
   for (const page of pages) {
     if (typeof page.meta?.i18n === 'object') {
