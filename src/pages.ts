@@ -466,13 +466,15 @@ function configValueToI18nRoute(
 }
 
 /** Remove object-form `i18n` route meta after localization to keep it out of the routes manifest */
-/** Full paths of the routes with custom paths in their `i18n` route meta */
+/** Full paths of the project's routes with custom paths in their `i18n` route meta */
 function getCustomPathRoutes(pages: NuxtPage[], parentPath?: string): string[] {
   const found: string[] = []
   for (const page of pages) {
     const path = joinPath(parentPath, page.path)
     const options = page.meta?.i18n as I18nRoute | false | undefined
-    if (options && Object.keys(options.paths ?? {}).length) { found.push(path) }
+    // skip - pages of installed modules and layers, the project cannot change these
+    const installed = page.file?.includes('/node_modules/')
+    if (options && Object.keys(options.paths ?? {}).length && !installed) { found.push(path) }
     if (page.children) { found.push(...getCustomPathRoutes(page.children, path)) }
   }
   return found

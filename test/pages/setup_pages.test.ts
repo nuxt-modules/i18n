@@ -119,6 +119,12 @@ describe('setupPages', () => {
         file: '/project/pages/blog.vue',
         children: [{ path: 'article', name: 'blog-article', file: '/project/pages/blog/article.vue' }],
       },
+      {
+        path: '/installed',
+        name: 'installed',
+        file: '/project/node_modules/some-module/pages/installed.vue',
+        meta: { i18n: { paths: { fr: '/installe' } } },
+      },
     ]
     const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
     await hooks.get('pages:extend')?.(pages)
@@ -133,7 +139,7 @@ describe('setupPages', () => {
     expect(warn).toHaveBeenCalledTimes(2)
     expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('Custom paths are ignored for `/contact` -'))
     warn.mockRestore()
-    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog', '/contact'])
+    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog', '/installed', '/contact'])
   })
 
   it('localizes pages added with an aliased file path (#4164)', async () => {
