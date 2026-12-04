@@ -100,10 +100,14 @@ describe('setupPages', () => {
     expect(resourcesTemplate?.getContents?.()).toContain('export const pathToI18nConfig = {};')
   })
 
-  it('warns once about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
+  it('warns once per route about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
     const { nuxt, hooks } = createNuxt()
     const context = createI18nContext('no_prefix')
-    context.options.pages = { about: { fr: '/a-propos' }, 'blog/article': { fr: '/blog/article-fr' } }
+    context.options.pages = {
+      'about': { fr: '/a-propos' },
+      'blog/article': { fr: '/blog/article-fr' },
+      'contact': { fr: '/contactez-nous' },
+    }
     await setupPages(context, nuxt)
 
     const pages: NuxtPage[] = [
@@ -121,9 +125,15 @@ describe('setupPages', () => {
     await hooks.get('pages:extend')?.(pages)
 
     expect(warn).toHaveBeenCalledTimes(1)
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Custom paths are ignored for `/about`, `/blog/article`'))
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Custom paths are ignored for `/about`, `/blog/article` -'))
+
+    pages.push({ path: '/contact', name: 'contact', file: '/project/pages/contact.vue' })
+    await hooks.get('pages:extend')?.(pages)
+
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('Custom paths are ignored for `/contact` -'))
     warn.mockRestore()
-    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog'])
+    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog', '/contact'])
   })
 
   it('localizes pages added with an aliased file path (#4164)', async () => {

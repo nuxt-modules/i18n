@@ -104,12 +104,11 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
 
   // pages are resolved again on changes in development, warn about these once
   let macroWarned = false
-  let customPathsWarned = false
+  const warnedCustomPaths = new Set<string>()
   function warnIgnoredCustomPaths(routes: NuxtPage[]) {
-    if (customPathsWarned) { return }
-    const ignored = getCustomPathRoutes(routes)
+    const ignored = getCustomPathRoutes(routes).filter(path => !warnedCustomPaths.has(path))
     if (!ignored.length) { return }
-    customPathsWarned = true
+    for (const path of ignored) { warnedCustomPaths.add(path) }
     logger.warn(
       `Custom paths are ignored for ${ignored.map(path => `\`${path}\``).join(', ')}`
       + ` - \`strategy: 'no_prefix'\` only supports them when every locale has its own domain`
