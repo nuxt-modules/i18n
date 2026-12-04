@@ -14,7 +14,10 @@ vi.mock('nitropack/runtime', () => ({
   useStorage: () => ({}),
 }))
 vi.mock('../src/runtime/server/context', () => ({
-  tryUseI18nContext: () => ({ localeConfigs: { 'en': {}, 'en-US': {} }, loadMessages: (locale: string) => ({ [locale]: {} }) }),
+  tryUseI18nContext: () => ({ localeConfigs: { 'en': { fallbacks: [] }, 'en-US': { fallbacks: [] } } }),
+}))
+vi.mock('../src/runtime/server/utils/messages', () => ({
+  getMergedMessages: (locale: string) => ({ [locale]: {} }),
 }))
 vi.stubGlobal('__I18N_LOCALE_HASHES__', { 'en': 'abcd1234', 'en-US': 'abcd1234' })
 

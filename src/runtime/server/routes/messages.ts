@@ -7,11 +7,33 @@ import {
   getRouterParam,
   setResponseHeader,
 } from '#i18n-server-runtime'
-import { initializeI18nContext, tryUseI18nContext } from '../context'
+import { tryUseI18nContext } from '../context'
+import { getMergedMessages } from '../utils/messages'
 import { warnMissedMessageFunctions } from '../../shared/messages'
+import { setupVueI18nOptions } from '../../shared/vue-i18n'
+import { createLocaleConfigs } from '../../shared/locales'
 
 // bound once, the define inlines an object literal
 const localeHashes: Record<string, string> = __I18N_LOCALE_HASHES__
+
+// keyed by `event.context`, which nitro shares with the events of the inner cached function
+const requestLocaleConfigs = new WeakMap<object, Promise<ReturnType<typeof createLocaleConfigs>>>()
+
+/**
+ * Locale configs only depend on the vue-i18n `fallbackLocale`, so this route does not need
+ * `initializeI18nContext`, which reads the per-event runtime config (a deep copy on nitropack 2)
+ */
+function getLocaleConfigs(event: ServerEvent) {
+  const ctx = tryUseI18nContext(event)
+  if (ctx?.localeConfigs) { return Promise.resolve(ctx.localeConfigs) }
+
+  let localeConfigs = requestLocaleConfigs.get(event.context)
+  if (!localeConfigs) {
+    localeConfigs = setupVueI18nOptions('').then(options => createLocaleConfigs(options.fallbackLocale))
+    requestLocaleConfigs.set(event.context, localeConfigs)
+  }
+  return localeConfigs
+}
 
 /**
  * Load messages for the specified locale event parameter
@@ -23,13 +45,13 @@ const _messagesHandler = defineEventHandler(async (event: ServerEvent) => {
     throw createError({ status: 400, message: 'Locale not specified.' })
   }
 
-  const ctx = tryUseI18nContext(event) || await initializeI18nContext(event)
+  const localeConfigs = await getLocaleConfigs(event)
   // `in` would also accept `constructor` and other prototype keys
-  if (ctx.localeConfigs && !Object.hasOwn(ctx.localeConfigs, locale)) {
+  if (!Object.hasOwn(localeConfigs, locale)) {
     throw createError({ status: 404, message: `Locale '${locale}' not found.` })
   }
 
-  const messages = await ctx.loadMessages(locale)
+  const messages = (await getMergedMessages(locale, localeConfigs[locale]!.fallbacks)) ?? {}
   // this response is where message functions get dropped - prerender is when SSG bakes it
   if (import.meta.dev || import.meta.prerender) {
     for (const k of Object.keys(messages)) {
@@ -47,8 +69,8 @@ async function shouldBypassCache(event: ServerEvent) {
   if (!__I18N_CACHE__) { return true }
   const locale = getRouterParam(event, 'locale')
   if (locale == null) { return false }
-  const ctx = tryUseI18nContext(event) || await initializeI18nContext(event)
-  return !ctx.localeConfigs?.[locale]?.cacheable
+  const localeConfigs = await getLocaleConfigs(event)
+  return !localeConfigs[locale]?.cacheable
 }
 
 const _cachedMessageLoader = defineCachedFunction(_messagesHandler, {
