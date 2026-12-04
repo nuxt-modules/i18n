@@ -3,6 +3,13 @@ import { beforeEach, expect, test, vi } from 'vitest'
 type CacheOptions = { shouldBypassCache: (event: object) => Promise<boolean> }
 type Handler = (event: object) => unknown
 const cache = vi.hoisted(() => ({ options: {} as { handler: CacheOptions, function: CacheOptions }, requests: [] as object[] }))
+const useRuntimeConfig = vi.hoisted(() => vi.fn(() => ({ public: { i18n: {} } })))
+const getMergedMessages = vi.hoisted(() => vi.fn((locale: string) => ({ [locale]: {} })))
+const options = vi.hoisted(() => ({
+  localeCodes: ['en', 'en-US', 'de'],
+  localeLoaders: { 'en': [{ cache: true }], 'en-US': [{ cache: true }], 'de': [{ cache: false }] },
+  vueI18nConfigs: [vi.fn(() => Promise.resolve({ fallbackLocale: 'en' }))],
+}))
 
 vi.mock('nitropack/runtime', () => ({
   defineCachedEventHandler: (handler: Handler, opts: CacheOptions) => {
@@ -10,15 +17,13 @@ vi.mock('nitropack/runtime', () => ({
     return (event: object) => (cache.requests.push(event), handler(event))
   },
   defineCachedFunction: (fn: Handler, opts: CacheOptions) => (cache.options.function = opts, fn),
-  useRuntimeConfig: () => ({ public: { i18n: {} } }),
-  useStorage: () => ({}),
+  useRuntimeConfig,
 }))
-vi.mock('../src/runtime/server/context', () => ({
-  tryUseI18nContext: () => ({ localeConfigs: { 'en': { fallbacks: [] }, 'en-US': { fallbacks: [] } } }),
-}))
-vi.mock('../src/runtime/server/utils/messages', () => ({
-  getMergedMessages: (locale: string) => ({ [locale]: {} }),
-}))
+vi.mock('#build/i18n-options.mjs', () => options)
+vi.mock('#internal/i18n-options.mjs', () => options)
+// what the nitro build replaces the Nuxt app with
+vi.mock('#app', () => ({ useNuxtApp: () => ({ runWithContext: (fn: () => unknown) => fn() }) }))
+vi.mock('../src/runtime/server/utils/messages', () => ({ getMergedMessages }))
 vi.stubGlobal('__I18N_LOCALE_HASHES__', { 'en': 'abcd1234', 'en-US': 'abcd1234' })
 
 const { default: handler } = await import('../src/runtime/server/routes/messages')
@@ -31,6 +36,7 @@ function request(locale: string, hash: string) {
 
 beforeEach(() => {
   cache.requests.length = 0
+  vi.clearAllMocks()
 })
 
 // `__I18N_CACHE__` is false in the test setup
@@ -59,4 +65,31 @@ test.each(['previous', 'US-abcd1234'])('any other hash is served without being c
 test.each(['constructor', '__proto__', 'fr'])('a locale that is not configured is not found (%s)', async (locale) => {
   await expect(handler(request(locale, 'abcd1234').event)).rejects.toMatchObject({ statusCode: 404 })
   expect(cache.requests).toEqual([])
+})
+
+test('a locale is merged with its fallback locales, and cached when all of them are', async () => {
+  vi.stubGlobal('__I18N_CACHE__', true)
+
+  await handler(request('en-US', 'abcd1234').event)
+  expect(getMergedMessages).toHaveBeenCalledWith('en-US', ['en'])
+  await expect(cache.options.handler.shouldBypassCache(request('en-US', 'abcd1234').event)).resolves.toBe(false)
+  await expect(cache.options.handler.shouldBypassCache(request('de', 'abcd1234').event)).resolves.toBe(true)
+
+  vi.stubGlobal('__I18N_CACHE__', false)
+})
+
+// nitro runs the cache checks and the handler on separate events that share the request context
+test('a request resolves the vue-i18n options once, without the per-event runtime config', async () => {
+  vi.stubGlobal('__I18N_CACHE__', true)
+  const { event } = request('en', 'abcd1234')
+  const inner = { ...(event as object) } as never
+
+  await cache.options.handler.shouldBypassCache(event)
+  await cache.options.function.shouldBypassCache(inner)
+  await handler(inner)
+
+  expect(options.vueI18nConfigs[0]).toHaveBeenCalledTimes(1)
+  expect(useRuntimeConfig).not.toHaveBeenCalled()
+
+  vi.stubGlobal('__I18N_CACHE__', false)
 })

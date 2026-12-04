@@ -7,29 +7,25 @@ import {
   getRouterParam,
   setResponseHeader,
 } from '#i18n-server-runtime'
-import { tryUseI18nContext } from '../context'
+import { vueI18nConfigs } from '#internal/i18n-options.mjs'
 import { getMergedMessages } from '../utils/messages'
-import { warnMissedMessageFunctions } from '../../shared/messages'
-import { setupVueI18nOptions } from '../../shared/vue-i18n'
+import { loadVueI18nOptions, warnMissedMessageFunctions } from '../../shared/messages'
 import { createLocaleConfigs } from '../../shared/locales'
 
 // bound once, the define inlines an object literal
 const localeHashes: Record<string, string> = __I18N_LOCALE_HASHES__
 
-// keyed by `event.context`, which nitro shares with the events of the inner cached function
 const requestLocaleConfigs = new WeakMap<object, Promise<ReturnType<typeof createLocaleConfigs>>>()
 
 /**
- * Locale configs only depend on the vue-i18n `fallbackLocale`, so this route does not need
- * `initializeI18nContext`, which reads the per-event runtime config (a deep copy on nitropack 2)
+ * Locale configs only depend on the vue-i18n options, the i18n context would also read the
+ * per-event runtime config - a deep copy on nitropack 2 that this request has no other use for
  */
-function getLocaleConfigs(event: ServerEvent) {
-  const ctx = tryUseI18nContext(event)
-  if (ctx?.localeConfigs) { return Promise.resolve(ctx.localeConfigs) }
-
+function resolveLocaleConfigs(event: ServerEvent) {
+  // once per request, nitro shares `event.context` with the events of its cached handler
   let localeConfigs = requestLocaleConfigs.get(event.context)
   if (!localeConfigs) {
-    localeConfigs = setupVueI18nOptions('').then(options => createLocaleConfigs(options.fallbackLocale))
+    localeConfigs = loadVueI18nOptions(vueI18nConfigs).then(options => createLocaleConfigs(options.fallbackLocale ?? false))
     requestLocaleConfigs.set(event.context, localeConfigs)
   }
   return localeConfigs
@@ -45,7 +41,7 @@ const _messagesHandler = defineEventHandler(async (event: ServerEvent) => {
     throw createError({ status: 400, message: 'Locale not specified.' })
   }
 
-  const localeConfigs = await getLocaleConfigs(event)
+  const localeConfigs = await resolveLocaleConfigs(event)
   // `in` would also accept `constructor` and other prototype keys
   if (!Object.hasOwn(localeConfigs, locale)) {
     throw createError({ status: 404, message: `Locale '${locale}' not found.` })
@@ -69,8 +65,7 @@ async function shouldBypassCache(event: ServerEvent) {
   if (!__I18N_CACHE__) { return true }
   const locale = getRouterParam(event, 'locale')
   if (locale == null) { return false }
-  const localeConfigs = await getLocaleConfigs(event)
-  return !localeConfigs[locale]?.cacheable
+  return !(await resolveLocaleConfigs(event))[locale]?.cacheable
 }
 
 const _cachedMessageLoader = defineCachedFunction(_messagesHandler, {
