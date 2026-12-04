@@ -32,7 +32,6 @@ const defaultShouldPrefix = (path: string, _locale: string, options: LocalizeRou
 describe('localizeSingleRoute', () => {
   it('prefixes route for each locale', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -55,7 +54,6 @@ describe('localizeSingleRoute', () => {
 
   it('does not prefix when shouldPrefix returns false', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -77,7 +75,6 @@ describe('localizeSingleRoute', () => {
 
   it('uses custom path from resolver for specific locale', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -101,7 +98,6 @@ describe('localizeSingleRoute', () => {
 
   it('returns route unchanged when resolver returns undefined', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -123,7 +119,6 @@ describe('localizeSingleRoute', () => {
 
   it('only produces routes for locales in resolver result', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -147,7 +142,6 @@ describe('localizeSingleRoute', () => {
 
   it('localizes children with relative paths', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -186,7 +180,6 @@ describe('localizeSingleRoute', () => {
 
   it('localizes aliases', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -208,7 +201,6 @@ describe('localizeSingleRoute', () => {
 
   it('uses default tree naming when defaultTree is true', () => {
     const ctx = createRouteContext({
-      trailingSlash: false,
       defaultLocales: ['en'],
       routesNameSeparator: '___',
       defaultLocaleRouteNameSuffix: 'default',
@@ -297,6 +289,42 @@ describe('localizeRoutes strategies', () => {
       expect(result[0].name).toBe('home')
       expect(result[1].path).toBe('/about')
       expect(result[1].name).toBe('about')
+    })
+
+    // the routing composables resolve paths from these routes as well (#3892)
+    it('ends the paths and aliases of unlocalized routes with a trailing slash', () => {
+      const config = createTestConfig({ locales: ['en', 'fr'], strategy: 'no_prefix', defaultLocale: 'en', trailingSlash: true })
+      const result = localizeRoutes(
+        [
+          ...routes,
+          {
+            path: '/parent',
+            name: 'parent',
+            alias: '/parent-alias',
+            children: [
+              { path: '', name: 'parent-index' },
+              { path: 'child', name: 'parent-child', alias: ['/foo/child', 'relative'] },
+              { path: '/absolute', name: 'parent-absolute' },
+            ],
+          },
+        ],
+        config,
+      )
+
+      expect(result).toEqual([
+        { path: '/', name: 'home' },
+        { path: '/about/', name: 'about' },
+        {
+          path: '/parent/',
+          name: 'parent',
+          alias: ['/parent-alias/'],
+          children: [
+            { path: '', name: 'parent-index' },
+            { path: 'child/', name: 'parent-child', alias: ['/foo/child/', 'relative/'] },
+            { path: '/absolute/', name: 'parent-absolute' },
+          ],
+        },
+      ])
     })
   })
 })
@@ -515,6 +543,50 @@ describe('localizeRoutes options', () => {
     expect(findRoute(result, 'home___fr')?.path).toBe('/fr/')
     expect(findRoute(result, 'about___en')?.path).toBe('/about/')
     expect(findRoute(result, 'about___fr')?.path).toBe('/fr/about/')
+  })
+
+  it.each(['prefix', 'prefix_except_default', 'prefix_and_default', 'no_prefix'] as const)(
+    'appends trailing slash to routes passed through unlocalized (strategy: %s)',
+    (strategy) => {
+      const config = createTestConfig({
+        locales: ['en', 'fr'],
+        strategy,
+        defaultLocale: 'en',
+        trailingSlash: true,
+        optionsResolver: createMockOptionsResolver({ secret: false }),
+      })
+      const result = localizeRoutes(
+        [
+          { path: '/secret', name: 'secret', alias: '/hidden', children: [{ path: 'child', name: 'secret-child' }] },
+          { path: '/old', redirect: '/new' },
+        ],
+        config,
+      )
+
+      expect(result).toEqual([
+        { path: '/secret/', name: 'secret', alias: ['/hidden/'], children: [{ path: 'child/', name: 'secret-child' }] },
+        { path: '/old/', redirect: '/new' },
+      ])
+    },
+  )
+
+  it('strips an authored trailing slash from routes passed through unlocalized', () => {
+    const config = createTestConfig({
+      locales: ['en', 'fr'],
+      strategy: 'prefix_except_default',
+      defaultLocale: 'en',
+      optionsResolver: createMockOptionsResolver({ secret: false }),
+    })
+    const result = localizeRoutes([{ path: '/secret/', name: 'secret' }, { path: '/old/', redirect: '/new' }], config)
+
+    expect(routePaths(result)).toEqual(['/secret', '/old'])
+  })
+
+  it('strips the trailing slash of a prefixed root alias', () => {
+    const config = createTestConfig({ locales: ['en', 'fr'], strategy: 'prefix', defaultLocale: 'en' })
+    const result = localizeRoutes([{ path: '/home', name: 'home', alias: '/' }], config)
+
+    expect(findRoute(result, 'home___fr')?.alias).toEqual(['/fr'])
   })
 
   it('uses custom route name separator', () => {

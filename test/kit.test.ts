@@ -603,3 +603,40 @@ describe('routing context with a catch-all route', () => {
     expect(_switchLocalePath(ctx, 'ja')).toBe(ja)
   })
 })
+
+describe('routing context with unlocalized routes', () => {
+  test.each([
+    { trailingSlash: true, about: '/about/', post: '/posts/first/' },
+    { trailingSlash: false, about: '/about', post: '/posts/first' }
+  ])('(#3892) `no_prefix` paths follow `trailingSlash: $trailingSlash`', async ({ trailingSlash, about, post }) => {
+    const locales = getNormalizedLocales([{ code: 'en', language: 'en' }, { code: 'ja', language: 'ja' }])
+    const routes = localizeRoutes(
+      [{ path: '/about', name: 'about' }, { path: '/posts/:slug()', name: 'posts-slug' }] as LocalizableRoute[],
+      { ...routingOptions, strategy: 'no_prefix', trailingSlash, locales }
+    )
+    const router = createRouter({ routes: routes as any, history: createMemoryHistory() })
+    const ctx = createRoutingContext({
+      router,
+      defaultLocale: DEFAULT_LOCALE,
+      configuredDefaultLocale: DEFAULT_LOCALE,
+      strategy: 'no_prefix',
+      routing: false,
+      domains: false,
+      trailingSlash,
+      strictSeo: false,
+      compactRoutes: false,
+      getLocale: () => 'en',
+      getLocales: () => locales,
+      getBaseUrl: () => 'http://localhost',
+      getCanonicalBaseUrl: () => 'http://localhost',
+      getHost: () => 'localhost'
+    })
+
+    await router.push('/posts/first')
+
+    // the canonical link resolves through `switchLocalePath`
+    expect(_switchLocalePath(ctx, 'en')).toBe(post)
+    expect(_localePath(ctx, { name: 'about' })).toBe(about)
+    expect(_localePath(ctx, '/about')).toBe(about)
+  })
+})
