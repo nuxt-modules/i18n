@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { setupPages } from '../../src/pages'
+import { logger } from '../../src/utils'
 import { getNormalizedLocales } from './utils'
 
 import type { Nuxt, NuxtPage } from '@nuxt/schema'
@@ -97,6 +98,31 @@ describe('setupPages', () => {
 
     const resourcesTemplate = kitMocks.templates.find(template => template.filename === 'i18n-route-resources.mjs')
     expect(resourcesTemplate?.getContents?.()).toContain('export const pathToI18nConfig = {};')
+  })
+
+  it('warns about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
+    const { nuxt, hooks } = createNuxt()
+    const context = createI18nContext('no_prefix')
+    context.options.pages = { about: { fr: '/a-propos' }, 'blog/article': { fr: '/blog/article-fr' } }
+    await setupPages(context, nuxt)
+
+    const pages: NuxtPage[] = [
+      { path: '/', name: 'index', file: '/project/pages/index.vue' },
+      { path: '/about', name: 'about', file: '/project/pages/about.vue' },
+      {
+        path: '/blog',
+        name: 'blog',
+        file: '/project/pages/blog.vue',
+        children: [{ path: 'article', name: 'blog-article', file: '/project/pages/blog/article.vue' }],
+      },
+    ]
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    await hooks.get('pages:extend')?.(pages)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Custom paths are ignored for `/about`, `/blog/article`'))
+    warn.mockRestore()
+    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog'])
   })
 
   it('localizes pages added with an aliased file path (#4164)', async () => {
