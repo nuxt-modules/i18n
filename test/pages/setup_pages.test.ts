@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import { describe, expect, it, vi, beforeEach } from 'vitest'
 import { setupPages } from '../../src/pages'
+import { logger } from '../../src/utils'
 import { getNormalizedLocales } from './utils'
 
 import type { Nuxt, NuxtPage } from '@nuxt/schema'
@@ -97,6 +98,48 @@ describe('setupPages', () => {
 
     const resourcesTemplate = kitMocks.templates.find(template => template.filename === 'i18n-route-resources.mjs')
     expect(resourcesTemplate?.getContents?.()).toContain('export const pathToI18nConfig = {};')
+  })
+
+  it('warns once per route about custom paths ignored when no_prefix does not localize routes (#3598)', async () => {
+    const { nuxt, hooks } = createNuxt()
+    const context = createI18nContext('no_prefix')
+    context.options.pages = {
+      'about': { fr: '/a-propos' },
+      'blog/article': { fr: '/blog/article-fr' },
+      'contact': { fr: '/contactez-nous' },
+    }
+    await setupPages(context, nuxt)
+
+    const pages: NuxtPage[] = [
+      { path: '/', name: 'index', file: '/project/pages/index.vue' },
+      { path: '/about', name: 'about', file: '/project/pages/about.vue' },
+      {
+        path: '/blog',
+        name: 'blog',
+        file: '/project/pages/blog.vue',
+        children: [{ path: 'article', name: 'blog-article', file: '/project/pages/blog/article.vue' }],
+      },
+      {
+        path: '/installed',
+        name: 'installed',
+        file: '/project/node_modules/some-module/pages/installed.vue',
+        meta: { i18n: { paths: { fr: '/installe' } } },
+      },
+    ]
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    await hooks.get('pages:extend')?.(pages)
+    await hooks.get('pages:extend')?.(pages)
+
+    expect(warn).toHaveBeenCalledTimes(1)
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('Custom paths are ignored for `/about`, `/blog/article` -'))
+
+    pages.push({ path: '/contact', name: 'contact', file: '/project/pages/contact.vue' })
+    await hooks.get('pages:extend')?.(pages)
+
+    expect(warn).toHaveBeenCalledTimes(2)
+    expect(warn).toHaveBeenLastCalledWith(expect.stringContaining('Custom paths are ignored for `/contact` -'))
+    warn.mockRestore()
+    expect(pages.map(page => page.path)).toEqual(['/', '/about', '/blog', '/installed', '/contact'])
   })
 
   it('localizes pages added with an aliased file path (#4164)', async () => {

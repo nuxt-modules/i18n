@@ -170,6 +170,8 @@ type SetupLocalizeRoutesOptions = {
   optionsResolver?: RouteOptionsResolver
   compactRoutes?: boolean
   onLocalize?: RouteContext['onLocalize']
+  /** Called with the routes when they are left unlocalized */
+  onSkip?: (routes: LocalizableRoute[]) => void
 }
 
 /**
@@ -178,6 +180,7 @@ type SetupLocalizeRoutesOptions = {
 export function localizeRoutes(routes: LocalizableRoute[], config: SetupLocalizeRoutesOptions): LocalizableRoute[] {
   const trailingSlash = config.trailingSlash ?? false
   if (!shouldLocalizeRoutes(config)) {
+    config.onSkip?.(routes)
     // kept as authored unless the option asks for a trailing slash
     return trailingSlash ? formatRoutes(routes, trailingSlash) : routes
   }
