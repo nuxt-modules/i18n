@@ -185,47 +185,59 @@ describe('createMessageInstaller', () => {
 })
 
 describe('createMergedMessageTracker', () => {
-  function setup(legacy = false) {
-    const i18n = createI18n({ legacy, locale: 'en' }).global
-    const tracker = createMergedMessageTracker(i18n)
-    const merge = (locale: string, parts: Record<string, unknown>[]) => {
-      for (const part of parts) { i18n.mergeLocaleMessage(locale, part) }
-      tracker.add(locale, parts)
+  // the app reaches the composer through `useI18n()` and `$i18n`, in legacy mode through the facade
+  describe.each([false, true])('legacy: %s', (legacy) => {
+    function setup() {
+      const i18n = createI18n({ legacy, locale: 'en' })
+      const tracker = createMergedMessageTracker(getComposer(i18n))
+      const merge = (locale: string, message: Record<string, unknown>) =>
+        tracker.track(locale, () => i18n.global.mergeLocaleMessage(locale, message))
+      return { i18n: i18n.global, tracker, merge }
     }
-    return { i18n, tracker, merge }
-  }
 
-  test.each([false, true])('recognizes the loader results it merged (legacy: %s)', (legacy) => {
-    const { tracker, merge } = setup(legacy)
-    const parts = [{ greeting: 'hello' }, { farewell: 'bye' }]
+    test('remembers the locale of a merge', () => {
+      const { i18n, tracker, merge } = setup()
+      expect(tracker.has('en')).toBe(false)
 
-    expect(tracker.has('en', parts)).toBe(false)
-    merge('en', parts)
+      merge('en', { greeting: 'hello' })
 
-    expect(tracker.has('en', [...parts])).toBe(true)
-    expect(tracker.has('fr', parts)).toBe(false)
+      expect(tracker.has('en')).toBe(true)
+      expect(tracker.has('fr')).toBe(false)
+      expect(i18n.getLocaleMessage('en')).toEqual({ greeting: 'hello' })
+    })
+
+    test.each(['mergeLocaleMessage', 'setLocaleMessage'] as const)('`%s` by the app forgets the locale', (method) => {
+      const { i18n, tracker, merge } = setup()
+      merge('en', { greeting: 'hello' })
+      merge('fr', { greeting: 'bonjour' })
+
+      i18n[method]('en', { greeting: 'from the app' })
+
+      expect(tracker.has('en')).toBe(false)
+      expect(tracker.has('fr')).toBe(true)
+    })
   })
 
-  // a function loader returns a new object on each call, a locale file edited in dev a new module
-  test('a loader resolving to another object is merged again', () => {
-    const { tracker, merge } = setup()
-    const parts = [{ greeting: 'hello' }, { farewell: 'bye' }]
-    merge('en', parts)
+  test('a write while merging is not mistaken for the merge', () => {
+    const i18n = createI18n({ legacy: false, locale: 'en' }).global
+    const tracker = createMergedMessageTracker(i18n)
 
-    expect(tracker.has('en', [parts[0]!, { farewell: 'bye' }])).toBe(false)
-    expect(tracker.has('en', [parts[0]!])).toBe(false)
+    // a sync watcher on the messages can replace them before the merge returns
+    tracker.track('en', () => {
+      i18n.mergeLocaleMessage('en', { greeting: 'hello' })
+      i18n.setLocaleMessage('en', {})
+    })
+
+    expect(tracker.has('en')).toBe(false)
   })
 
-  test('replacing the messages of a locale merges its loaders again', () => {
-    const { i18n, tracker, merge } = setup()
-    const parts = [{ greeting: 'hello' }]
-    merge('en', parts)
+  test('a merge that throws is not remembered', () => {
+    const i18n = createI18n({ legacy: false, locale: 'en' }).global
+    const tracker = createMergedMessageTracker(i18n)
+    i18n.setLocaleMessage('en', Object.freeze({ greeting: 'frozen' }))
 
-    i18n.mergeLocaleMessage('en', { added: 'x' })
-    expect(tracker.has('en', parts)).toBe(true)
-
-    i18n.setLocaleMessage('en', {})
-    expect(tracker.has('en', parts)).toBe(false)
+    expect(() => tracker.track('en', () => i18n.mergeLocaleMessage('en', { greeting: 'hello' }))).toThrow()
+    expect(tracker.has('en')).toBe(false)
   })
 })
 

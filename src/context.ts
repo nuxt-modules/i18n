@@ -47,6 +47,8 @@ export interface ResolvedI18nContext extends I18nNuxtContext {
   dynamicLocales: string[]
   /** Locales the messages endpoint has no response for - see `DeliveryConfig.undeliverable` */
   undeliverableLocales: string[]
+  /** Locales whose files all hold fixed messages - only editing a file changes what its loader resolves to */
+  staticLocales: string[]
   /**
    * Whether the build is deployed without a server. Only accurate once `nitro:init` has run:
    * `nuxi generate` sets `nuxt.options.nitro.static`, a static preset (`github-pages`, ...) does not.
@@ -63,6 +65,7 @@ export function resolveDeliveryLocales(localeInfo: LocaleInfo[]) {
     dynamicLocales: localeInfo.filter(x => x.meta.some(isDynamicMeta)).map(x => x.code),
     // one list, because nothing downstream cares which of the reasons applies
     undeliverableLocales: localeInfo.filter(x => !x.meta.length || x.meta.some(m => !m.serializable || m.appContext)).map(x => x.code),
+    staticLocales: localeInfo.filter(x => x.meta.every(m => m.type === 'static')).map(x => x.code),
   }
 }
 
@@ -122,7 +125,7 @@ export async function resolveContext(ctx: I18nNuxtContext, nuxt: Nuxt): Promise<
     }
   }
 
-  const { dynamicLocales, undeliverableLocales } = resolveDeliveryLocales(localeInfo)
+  const { dynamicLocales, undeliverableLocales, staticLocales } = resolveDeliveryLocales(localeInfo)
 
   const resolved = assign(ctx as ResolvedI18nContext, {
     normalizedLocales,
@@ -140,6 +143,7 @@ export async function resolveContext(ctx: I18nNuxtContext, nuxt: Nuxt): Promise<
     localeHashes: computeLocaleHashes(localeInfo, vueI18nConfigPaths),
     dynamicLocales,
     undeliverableLocales,
+    staticLocales,
     staticDeploy: !!nuxt.options.nitro.static,
   })
   // registered before the `nitro:init` hooks that read it - hooks run in registration order
