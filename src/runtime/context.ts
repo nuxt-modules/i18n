@@ -216,7 +216,9 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     // merging `{}` for a `fallbackLocale` that is not a configured locale would create it
     if (locale in localeLoaders === false) { return }
 
-    const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale]))
+    // the messages are only read from here on, the server keeps its copy as its message cache is
+    // shared between requests
+    const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale], import.meta.server))
     // switching back to a locale would deep copy its whole catalog into the reactive store again,
     // reading the raw messages to find nothing changed is far cheaper (#4187) - flat keys are
     // expanded by the merge, so those cannot be compared

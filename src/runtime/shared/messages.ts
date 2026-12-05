@@ -158,8 +158,11 @@ export async function getLocaleMessagesMerged(locale: string, loaders: LocaleLoa
 
 /**
  * Wraps the `getLocaleMessages` function to use cache
+ *
+ * Without `copy` the messages of a locale with a single file are returned as loaded, these may be
+ * shared with the message cache and are not to be written to.
  */
-export async function getLocaleMessagesMergedCached(locale: string, loaders: LocaleLoader[] = []) {
+export async function getLocaleMessagesMergedCached(locale: string, loaders: LocaleLoader[] = [], copy = true) {
   const nuxtApp = useNuxtApp()
   const messages = await Promise.all(loaders.map(async (loader) => {
     const cached = getCachedMessages(loader)
@@ -171,6 +174,9 @@ export async function getLocaleMessagesMergedCached(locale: string, loaders: Loc
 
     return messages
   }))
+
+  // anything else is left for `deepCopy` to reject
+  if (!copy && messages.length === 1 && isTree(messages[0])) { return messages[0] }
 
   const merged: LocaleMessages<DefineLocaleMessage> = {}
   for (const message of messages) {
