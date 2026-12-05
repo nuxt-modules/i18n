@@ -1,4 +1,5 @@
 import { expect, test, vi } from 'vitest'
+import { deepCopy } from '@intlify/shared'
 
 const removeItem = vi.hoisted(() => vi.fn())
 const getKeys = vi.hoisted(() => vi.fn())
@@ -18,6 +19,10 @@ vi.mock('#internal/i18n-locale-detector.mjs', () => detector)
 vi.mock('#build/i18n-options.mjs', () => ({ localeCodes: ['en', 'en-US'], localeLoaders: {} }))
 vi.mock('../src/runtime/shared/vue-i18n', () => ({ setupVueI18nOptions }))
 vi.mock('../src/runtime/server/utils/messages', () => ({ getMergedMessages }))
+vi.mock('@intlify/shared', async (importOriginal) => {
+  const shared = await importOriginal<typeof import('@intlify/shared')>()
+  return { ...shared, deepCopy: vi.fn(shared.deepCopy) }
+})
 
 
 async function bootPlugin(hook = vi.fn()) {
@@ -99,4 +104,28 @@ test('the server translator loads a locale with its fallback locales, without th
   expect(getMergedMessages).toHaveBeenCalledWith('en-US', ['en'])
   expect(event.context.i18n.messages).toEqual({ 'en': { hello: 'Hello' }, 'en-US': { color: 'Color' } })
   expect(event.context.nuxtI18n).toBeUndefined()
+})
+
+test('the server translator copies cached messages into its context once', async () => {
+  detector.localeDetector = () => 'en'
+  setupVueI18nOptions.mockResolvedValue({ locale: 'en', fallbackLocale: false, messages: {} })
+  // cached messages are frozen and the same object on every request
+  getMergedMessages.mockResolvedValue(Object.freeze({ en: Object.freeze({ hello: 'Hello' }) }))
+  const hook = vi.fn()
+  const event = { path: '/api/translate', context: {} as Record<string, any> }
+
+  await bootPlugin(hook)
+  await vi.waitFor(() => expect(hook).toHaveBeenCalledWith('afterResponse', expect.any(Function)))
+  for (const [name, handler] of hook.mock.calls) {
+    if (name === 'request') { await handler(event) }
+  }
+  vi.mocked(deepCopy).mockClear()
+  await event.context._i18nLocale(event)
+  await event.context._i18nLocale(event)
+  expect(deepCopy).toHaveBeenCalledTimes(1)
+
+  // messages that are not cached are a new object on every request
+  getMergedMessages.mockResolvedValue({ en: { hello: 'Hi' } })
+  await event.context._i18nLocale(event)
+  expect(event.context.i18n.messages).toEqual({ en: { hello: 'Hi' } })
 })
