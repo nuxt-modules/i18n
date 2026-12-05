@@ -9,6 +9,7 @@ import { _useLocaleHead, localeHead } from '../routing/head'
 import { useLocalePath, useLocaleRoute, useRouteBaseName, useSwitchLocalePath } from '../composables'
 import { createLocaleConfigs, resolveDefaultLocale, resolveSupportedLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
+import { createSharedMessageResolver } from '../message-resolver'
 import { type NuxtI18nContext, createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
 import { useI18nDetection, useRuntimeI18n, warnDeprecated } from '../shared/utils'
 import { useDetectors } from '../shared/detection'
@@ -55,8 +56,9 @@ export default defineNuxtPlugin({
         .map(locale => `${__I18N_SERVER_ROUTE__}/${__I18N_LOCALE_HASHES__[locale]}/${locale}/messages.json`),
     )
 
-    // create i18n instance
-    const i18n = createI18n(optionsI18n)
+    // create i18n instance - vue-i18n leaves flat keys alone when given a resolver, so `flatJson` keeps its own
+    const sharedResolver = import.meta.server && optionsI18n.messageResolver == null && !optionsI18n.flatJson
+    const i18n = createI18n(sharedResolver ? { ...optionsI18n, messageResolver: createSharedMessageResolver() } : optionsI18n)
     const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host)
 
     const ctx = createNuxtI18nContext(nuxt, i18n, optionsI18n.defaultLocale, !!optionsI18n.flatJson)

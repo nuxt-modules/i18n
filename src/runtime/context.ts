@@ -5,6 +5,7 @@ import { localeLoaders } from '#build/i18n-options.mjs'
 import { cloneDeep, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
 import { createPrerenderablePredicate, createRuntimeLoaderPredicate } from './shared/delivery'
 import { createComposableContext } from './composable-context'
+import { shareResolvedPaths } from './message-resolver'
 import { getComposer, getI18nTarget } from './compatibility'
 import { canonicalDomainFromLocale, domainForHost, domainFromLocale } from './shared/domain'
 import { isSupportedLocale } from './shared/locales'
@@ -156,8 +157,11 @@ export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
     }
     // whatever is present before anything is loaded comes from the vue-i18n config, and filling it
     // in underneath keeps the loaded tree shared instead of deep copying it into the config's
-    set(locale, fillMissing(message, i18n.getLocaleMessage(locale)))
+    const filled = fillMissing(message, i18n.getLocaleMessage(locale))
+    set(locale, filled)
     byRef.set(locale, message)
+    // the message cache freezes every tree it hands out, so this one is the same for each request
+    if (filled === message && Object.isFrozen(filled)) { shareResolvedPaths(filled) }
   }
 }
 
