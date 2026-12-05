@@ -1,8 +1,8 @@
-import { isRef, unref } from 'vue'
+import { isRef, toRaw, unref } from 'vue'
 
 import { useCookie, useRequestFetch, useRequestURL, useState } from '#imports'
 import { localeLoaders } from '#build/i18n-options.mjs'
-import { cloneDeep, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
+import { cloneDeep, containsMessages, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
 import { createPrerenderablePredicate, createRuntimeLoaderPredicate } from './shared/delivery'
 import { createComposableContext } from './composable-context'
 import { getComposer, getI18nTarget } from './compatibility'
@@ -61,8 +61,8 @@ export interface NuxtI18nContext {
   getBaseUrl: (locale?: string) => string
   /** Base URL for a locale, ignoring the current host (alternate links) */
   getCanonicalBaseUrl: (locale: string) => string
-  /** Load locale messages, `reload` merges files again that a locale switch skips as unchanged */
-  loadMessages: (locale: Locale, reload?: boolean) => Promise<void>
+  /** Load locale messages */
+  loadMessages: (locale: Locale) => Promise<void>
   composableCtx: ComposableContext
 }
 
@@ -161,39 +161,6 @@ export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
   }
 }
 
-/**
- * Remembers the locales whose messages were merged and not written to since. Merging deep copies
- * the whole catalog into the reactive store, and in dev every message is an AST carrying its
- * source locations - for files with fixed messages a second merge has nothing to add (#4187).
- *
- * Any other `mergeLocaleMessage` or `setLocaleMessage` forgets the locale: the app or a locale file
- * edit in dev changed its messages, and the files are merged over those again as before.
- * @internal exported for testing
- */
-export function createMergedMessageTracker(composer: Pick<MessageStore, 'setLocaleMessage' | 'mergeLocaleMessage'>) {
-  const merged = new Set<string>()
-  let writes = 0
-
-  const forgetting = (write: (locale: string, message: object) => void) => (locale: string, message: object) => {
-    writes++
-    merged.delete(locale)
-    write(locale, message)
-  }
-
-  composer.mergeLocaleMessage = forgetting(composer.mergeLocaleMessage.bind(composer)) as typeof composer.mergeLocaleMessage
-  composer.setLocaleMessage = forgetting(composer.setLocaleMessage.bind(composer)) as typeof composer.setLocaleMessage
-
-  return {
-    has: (locale: string) => merged.has(locale),
-    /** Runs `merge` and remembers the locale, unless anything else wrote messages meanwhile */
-    track(locale: string, merge: () => void) {
-      const before = writes
-      merge()
-      if (writes === before + 1) { merged.add(locale) }
-    },
-  }
-}
-
 export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocale: string, flatJson = false): NuxtI18nContext {
   const i18n = getI18nTarget(vueI18n)
   const installMessages = import.meta.server ? createMessageInstaller(getComposer(vueI18n), flatJson) : undefined
@@ -204,9 +171,6 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   // `$fetch` is a global before Nuxt 4.5 and a `#build/fetch` export after, Nuxt 5 drops the global in the app
   const $fetch = useRequestFetch()
   const loadMap = new Set<string>()
-  const staticLocales = __I18N_STATIC_LOCALES__
-  // only the app keeps switching back to a locale it has loaded
-  const mergedMessages = import.meta.client ? createMergedMessageTracker(getComposer(vueI18n)) : undefined
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
@@ -248,12 +212,18 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const cdnPrefix = (locale: string) =>
     import.meta.client && __I18N_CDN__ && isPrerenderable(locale) ? (nuxt.$config.app.cdnURL || '') : ''
 
-  const loadMessagesFromLoaders = async (locale: string, reload = false) => {
+  const loadMessagesFromLoaders = async (locale: string) => {
     // merging `{}` for a `fallbackLocale` that is not a configured locale would create it
     if (locale in localeLoaders === false) { return }
-    if (!reload && mergedMessages?.has(locale)) { return }
 
     const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale]))
+    // switching back to a locale would deep copy its whole catalog into the reactive store again,
+    // reading the raw messages to find nothing changed is far cheaper (#4187) - flat keys are
+    // expanded by the merge, so those cannot be compared
+    if (import.meta.client && !flatJson) {
+      const current = (toRaw(unref(i18n.messages)) as Record<string, unknown>)[locale]
+      if (containsMessages(current, loaded)) { return }
+    }
     // vue-i18n rewrites flat keys in place on the tree it is handed, which shares subtrees with the
     // message cache
     const msg = flatJson ? cloneDeep(loaded) : loaded
@@ -261,11 +231,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     if (import.meta.dev && !buildUsesRuntimeLoaders(locale)) {
       warnMissedMessageFunctions(locale, msg)
     }
-    if (mergedMessages && staticLocales.includes(locale)) {
-      mergedMessages.track(locale, () => i18n.mergeLocaleMessage(locale, msg))
-    } else {
-      i18n.mergeLocaleMessage(locale, msg)
-    }
+    i18n.mergeLocaleMessage(locale, msg)
   }
 
   const loadMessagesFromServer = async (locale: string) => {
@@ -355,7 +321,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     },
     getBaseUrl,
     getCanonicalBaseUrl,
-    loadMessages: async (locale: string, reload = false) => {
+    loadMessages: async (locale: string) => {
       // prevent multiple loads during hydration
       if (nuxt.isHydrating && loadMap.has(locale)) { return }
 
@@ -371,7 +337,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
         // fallback should not keep the rest from loading
         await Promise.all(chain.map(async (k) => {
           try {
-            await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k, reload) : loadMessagesFromServer(k))
+            await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k) : loadMessagesFromServer(k))
           } catch (e) {
             console.warn(`Failed to load messages for locale "${k}"`, e)
           }

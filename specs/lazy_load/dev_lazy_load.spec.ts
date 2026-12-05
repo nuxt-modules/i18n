@@ -39,7 +39,7 @@ describe('lazy loading (dev mode + app directory)', async () => {
     expect(readFileSync(bundle, 'utf8')).not.toContain('Accueil')
   })
 
-  test('(#4187) switching back to a locale only merges files whose messages can have changed', async () => {
+  test('(#4187) switching back to a locale only merges its files when that changes its messages', async () => {
     const { page } = await renderPage('/')
     await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
 
@@ -53,7 +53,7 @@ describe('lazy loading (dev mode + app directory)', async () => {
         merge(locale, message)
       }
     })
-    const merges = () => page.evaluate(() => window.__merges.splice(0).sort())
+    const merges = () => page.evaluate(() => window.__merges.splice(0))
     const setLocale = async (locale: string) => {
       await page.evaluate(locale => window.useNuxtApp().$i18n.setLocale(locale), locale)
       return await merges()
@@ -64,18 +64,11 @@ describe('lazy loading (dev mode + app directory)', async () => {
     expect(await setLocale('en')).toEqual([])
     expect(await setLocale('fr')).toEqual([])
 
-    // locale files exporting a function can return other messages on every load
-    expect(await setLocale('en-GB')).toEqual(['en-GB'])
-    expect(await setLocale('en')).toEqual([])
-    expect(await setLocale('en-GB')).toEqual(['en-GB'])
-
     // messages written by the app are replaced by those in the files, as before
     await page.evaluate(() => window.useNuxtApp().$i18n.mergeLocaleMessage('fr', { home: 'from the app' }))
     expect(await merges()).toEqual(['fr'])
+    expect(await setLocale('en')).toEqual([])
     expect(await setLocale('fr')).toEqual(['fr'])
     expect(await page.evaluate(() => window.useNuxtApp().$i18n.t('home'))).toEqual('Accueil')
-
-    await page.evaluate(() => window.useNuxtApp().$i18n.loadLocaleMessages('fr'))
-    expect(await merges()).toEqual(['en', 'fr'])
   })
 })

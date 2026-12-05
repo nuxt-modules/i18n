@@ -54,8 +54,8 @@ export function warnMissedMessageFunctions(locale: string, messages: unknown) {
   )
 }
 
-const isTree = (value: unknown): value is Record<string, unknown> =>
-  value != null && typeof value === 'object' && !Array.isArray(value)
+const isObject = (value: unknown): value is Record<string, unknown> => value != null && typeof value === 'object'
+const isTree = (value: unknown): value is Record<string, unknown> => isObject(value) && !Array.isArray(value)
 
 /**
  * Returns a tree where `base` fills the gaps in `over`, sharing every subtree `base` does not reach.
@@ -82,6 +82,20 @@ function fillTree(over: Record<string, unknown>, base: Record<string, unknown>) 
   }
 
   return out
+}
+
+/**
+ * Whether merging `message` into `target` would leave its values unchanged. `mergeLocaleMessage`
+ * adds to a tree but replaces an array with a copy, so below an array nothing else may be present.
+ */
+export function containsMessages(target: unknown, message: unknown, exact = false): boolean {
+  if (Object.is(target, message)) { return true }
+  if (!isObject(target) || !isObject(message) || Array.isArray(target) !== Array.isArray(message)) { return false }
+  exact ||= Array.isArray(message)
+
+  const keys = Object.keys(message)
+  return (!exact || (keys.length === Object.keys(target).length && target.length === message.length))
+    && keys.every(key => Object.hasOwn(target, key) && containsMessages(target[key], message[key], exact))
 }
 
 const merger = createDefu((obj, key, value) => {

@@ -136,7 +136,7 @@ function setupBuild(build: Build) {
     undeliverable: JSON.parse(defines.__I18N_UNDELIVERABLE_LOCALES__) as string[]
   })
 
-  return { ctx, loaders, config, defines }
+  return { ctx, loaders, config }
 }
 
 describe('(#4093) the build and the runtime agree on where messages come from', () => {
@@ -179,13 +179,6 @@ describe('(#4093) the build and the runtime agree on where messages come from', 
       const loaded = usesLoaders(locale) && loaders[locale]!.present && !loaders[locale]!.clientStubbed
       expect({ locale, loaded }).toEqual({ locale, loaded: true })
     }
-  })
-
-  test('(#4187) only locales made up of files with fixed messages are static', () => {
-    const { defines } = setupBuild({ dev: true, ssr: true, staticDeploy: false })
-
-    // a message function is still written out in the file, a loader function runs on every load
-    expect(JSON.parse(defines.__I18N_STATIC_LOCALES__)).toEqual([LOCALES.plain, LOCALES.unserializable, FILELESS])
   })
 
   test('(#4211) a locale without files is neither fetched nor prerendered', () => {
