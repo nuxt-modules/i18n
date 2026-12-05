@@ -49,7 +49,8 @@ export function getNestedValue<T extends object, K extends string>(obj: T, key: 
   let current: any = obj
 
   for (const part of parts) {
-    if (current && typeof current === 'object' && part in current) {
+    // own properties only - `in` would also find `constructor` and other inherited members
+    if (current && typeof current === 'object' && Object.hasOwn(current, part)) {
       current = current[part as keyof typeof current]
     } else {
       return undefined // Key not found
@@ -69,7 +70,8 @@ export function setNestedValue<T extends object, K extends string, V = any>(obj:
   // Iterate over all parts except the last one
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i]!
-    current[part] ||= {} // Create nested object if it doesn't exist
+    // Create nested object if it doesn't exist - an inherited member is not one, it would lead into a built-in
+    if (!Object.hasOwn(current, part) || !current[part]) { current[part] = {} }
     current = current[part]
   }
 

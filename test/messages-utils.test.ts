@@ -45,6 +45,13 @@ describe('pickNested', () => {
     expect(pickNested(['nav.home', 'nav', 'nav.home'], frozen)).toEqual({ nav: { home: 'Home', about: 'About' } })
   })
 
+  test('a key named like an inherited member is picked like any other', () => {
+    const source = { form: { constructor: { label: 'Label' } } }
+    expect(pickNested(['form.constructor.label'], source)).toEqual(source)
+    expect(Object).not.toHaveProperty('label')
+    expect(pickNested(['toString', 'form.valueOf'], source)).toEqual({})
+  })
+
   test('skips keys missing from the source', () => {
     expect(pickNested(['nav.missing', 'nope'], messages)).toEqual({})
   })
