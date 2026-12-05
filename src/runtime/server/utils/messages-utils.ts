@@ -20,15 +20,25 @@ type NestedPick<T, K extends string> = {
  */
 export function pickNested<T extends object, K extends string>(keys: K[], obj: T): Partial<NestedPick<T, K>> {
   const result: Partial<NestedPick<T, K>> = {}
+  const picked = new Set<string>()
 
   for (const key of keys) {
     const value = getNestedValue(obj, key)
-    if (value !== undefined) {
-      // Only include keys that exist in the object
-      setNestedValue(result, key, value)
-    }
+    // Only include keys that exist in the object
+    if (value === undefined) { continue }
+    // a picked parent holds this key already, by reference - setting it would write into `obj`
+    if (hasParentIn(picked, key)) { continue }
+    setNestedValue(result, key, value)
+    picked.add(key)
   }
   return result
+}
+
+function hasParentIn(keys: Set<string>, key: string) {
+  for (let dot = key.indexOf('.'); dot !== -1; dot = key.indexOf('.', dot + 1)) {
+    if (keys.has(key.slice(0, dot))) { return true }
+  }
+  return false
 }
 
 /**
@@ -39,7 +49,8 @@ export function getNestedValue<T extends object, K extends string>(obj: T, key: 
   let current: any = obj
 
   for (const part of parts) {
-    if (current && typeof current === 'object' && part in current) {
+    // own properties only - `in` would also find `constructor` and other inherited members
+    if (current && typeof current === 'object' && Object.hasOwn(current, part)) {
       current = current[part as keyof typeof current]
     } else {
       return undefined // Key not found
@@ -59,7 +70,8 @@ export function setNestedValue<T extends object, K extends string, V = any>(obj:
   // Iterate over all parts except the last one
   for (let i = 0; i < parts.length - 1; i++) {
     const part = parts[i]!
-    current[part] ||= {} // Create nested object if it doesn't exist
+    // Create nested object if it doesn't exist - an inherited member is not one, it would lead into a built-in
+    if (!Object.hasOwn(current, part) || !current[part]) { current[part] = {} }
     current = current[part]
   }
 
