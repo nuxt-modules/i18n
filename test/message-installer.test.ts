@@ -3,7 +3,7 @@ import { deepCopy } from '@intlify/shared'
 import { createI18n } from 'vue-i18n'
 import { createMessageInstaller } from '../src/runtime/context'
 import { getComposer } from '../src/runtime/compatibility'
-import { cloneDeep, fillMissing, hasMessageFunction } from '../src/runtime/shared/messages'
+import { cloneDeep, containsMessages, fillMissing, hasMessageFunction } from '../src/runtime/shared/messages'
 
 import type { Composer } from 'vue-i18n'
 
@@ -181,6 +181,46 @@ describe('createMessageInstaller', () => {
 
     expect(i18n.global.t('flat.key')).toBe('Flat value')
     expect(cached).toEqual({ 'flat.key': 'Flat value' })
+  })
+})
+
+describe('containsMessages', () => {
+  const list = ['a', 'b']
+  const fn = () => 'from a function'
+  const holed = ['a']
+  holed.length = 2
+
+  test.each([
+    ['the same messages', { a: '1', nested: { deep: 'x' }, list, fn }, { a: '1', nested: { deep: 'x' }, list, fn }, true],
+    ['messages the target has more of', { a: '1', nested: { deep: 'x', extra: 'y' }, b: '2' }, { nested: { deep: 'x' } }, true],
+    ['another value', { a: '1' }, { a: '2' }, false],
+    ['a key the target lacks', { nested: {} }, { nested: { deep: 'x' } }, false],
+    ['a message where the target has a tree', { a: { deep: 'x' } }, { a: 'x' }, false],
+    // `mergeLocaleMessage` replaces an array, nothing the target has there survives a merge
+    ['an equal array', { list: ['a', { deep: 'x' }] }, { list: ['a', { deep: 'x' }] }, true],
+    ['a shorter array', { list: ['a', 'b'] }, { list: ['a'] }, false],
+    ['an array holding more than the message', { list: [{ deep: 'x', extra: 'y' }] }, { list: [{ deep: 'x' }] }, false],
+    ['an array where the target has a tree', { list: { 0: 'a' } }, { list: ['a'] }, false],
+    ['a tree where the target has an array', { list: ['a'] }, { list: { 0: 'a' } }, false],
+    ['an array without the hole of the target', { list: holed }, { list: ['a'] }, false],
+    ['a message named `length` in an array', { list: [{ length: { deep: 'x' } }] }, { list: [{ length: { deep: 'x' } }] }, true],
+    ['a key without a value the target lacks', {}, { a: undefined }, false],
+    ['a negative zero', { n: 0 }, { n: -0 }, false],
+    ['a locale that has no messages yet', undefined, {}, false],
+  ])('%s', (_, target, message, expected) => {
+    expect(containsMessages(target, message)).toBe(expected)
+  })
+
+  test('holds once the messages are merged, whatever was there before', () => {
+    const i18n = createI18n({ legacy: false, locale: 'en', messages: { en: { fromConfig: 'keep', a: 'old' } } }).global
+    const message = { a: '1', nested: { deep: 'x' }, list, fn }
+    expect(containsMessages(i18n.getLocaleMessage('en'), message)).toBe(false)
+
+    i18n.mergeLocaleMessage('en', message)
+    expect(containsMessages(i18n.getLocaleMessage('en'), message)).toBe(true)
+
+    i18n.mergeLocaleMessage('en', { a: 'from the app' })
+    expect(containsMessages(i18n.getLocaleMessage('en'), message)).toBe(false)
   })
 })
 
