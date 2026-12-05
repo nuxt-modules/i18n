@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { deepCopy } from '@intlify/shared'
 import { createI18n } from 'vue-i18n'
-import { createMessageInstaller } from '../src/runtime/context'
+import { createMergedMessageTracker, createMessageInstaller } from '../src/runtime/context'
 import { getComposer } from '../src/runtime/compatibility'
 import { cloneDeep, fillMissing, hasMessageFunction } from '../src/runtime/shared/messages'
 
@@ -181,6 +181,51 @@ describe('createMessageInstaller', () => {
 
     expect(i18n.global.t('flat.key')).toBe('Flat value')
     expect(cached).toEqual({ 'flat.key': 'Flat value' })
+  })
+})
+
+describe('createMergedMessageTracker', () => {
+  function setup(legacy = false) {
+    const i18n = createI18n({ legacy, locale: 'en' }).global
+    const tracker = createMergedMessageTracker(i18n)
+    const merge = (locale: string, parts: Record<string, unknown>[]) => {
+      for (const part of parts) { i18n.mergeLocaleMessage(locale, part) }
+      tracker.add(locale, parts)
+    }
+    return { i18n, tracker, merge }
+  }
+
+  test.each([false, true])('recognizes the loader results it merged (legacy: %s)', (legacy) => {
+    const { tracker, merge } = setup(legacy)
+    const parts = [{ greeting: 'hello' }, { farewell: 'bye' }]
+
+    expect(tracker.has('en', parts)).toBe(false)
+    merge('en', parts)
+
+    expect(tracker.has('en', [...parts])).toBe(true)
+    expect(tracker.has('fr', parts)).toBe(false)
+  })
+
+  // a function loader returns a new object on each call, a locale file edited in dev a new module
+  test('a loader resolving to another object is merged again', () => {
+    const { tracker, merge } = setup()
+    const parts = [{ greeting: 'hello' }, { farewell: 'bye' }]
+    merge('en', parts)
+
+    expect(tracker.has('en', [parts[0]!, { farewell: 'bye' }])).toBe(false)
+    expect(tracker.has('en', [parts[0]!])).toBe(false)
+  })
+
+  test('replacing the messages of a locale merges its loaders again', () => {
+    const { i18n, tracker, merge } = setup()
+    const parts = [{ greeting: 'hello' }]
+    merge('en', parts)
+
+    i18n.mergeLocaleMessage('en', { added: 'x' })
+    expect(tracker.has('en', parts)).toBe(true)
+
+    i18n.setLocaleMessage('en', {})
+    expect(tracker.has('en', parts)).toBe(false)
   })
 })
 

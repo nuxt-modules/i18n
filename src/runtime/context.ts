@@ -2,7 +2,7 @@ import { isRef, unref } from 'vue'
 
 import { useCookie, useRequestFetch, useRequestURL, useState } from '#imports'
 import { localeLoaders } from '#build/i18n-options.mjs'
-import { cloneDeep, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
+import { cloneDeep, fillMissing, loadLocaleMessagesCached, mergeLoaderMessages, warnMissedMessageFunctions } from './shared/messages'
 import { createPrerenderablePredicate, createRuntimeLoaderPredicate } from './shared/delivery'
 import { createComposableContext } from './composable-context'
 import { getComposer, getI18nTarget } from './compatibility'
@@ -161,6 +161,31 @@ export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
   }
 }
 
+/**
+ * Remembers which loader results a locale's messages were merged from. Merging deep copies the
+ * whole catalog into the reactive store, and in dev every message is an AST carrying its source
+ * locations - loading the same results again has nothing to add (#4187).
+ *
+ * `setLocaleMessage` swaps the store entry, after which the loaders are merged again as before.
+ * @internal exported for testing
+ */
+export function createMergedMessageTracker(i18n: Pick<MessageStore, 'getLocaleMessage'>) {
+  const merged = new Map<string, { parts: unknown[], target: unknown }>()
+
+  return {
+    has(locale: string, parts: unknown[]) {
+      const last = merged.get(locale)
+      return last != null
+        && last.target === i18n.getLocaleMessage(locale)
+        && last.parts.length === parts.length
+        && last.parts.every((part, i) => part === parts[i])
+    },
+    add(locale: string, parts: unknown[]) {
+      merged.set(locale, { parts, target: i18n.getLocaleMessage(locale) })
+    },
+  }
+}
+
 export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocale: string, flatJson = false): NuxtI18nContext {
   const i18n = getI18nTarget(vueI18n)
   const installMessages = import.meta.server ? createMessageInstaller(getComposer(vueI18n), flatJson) : undefined
@@ -171,6 +196,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   // `$fetch` is a global before Nuxt 4.5 and a `#build/fetch` export after, Nuxt 5 drops the global in the app
   const $fetch = useRequestFetch()
   const loadMap = new Set<string>()
+  const mergedMessages = createMergedMessageTracker(i18n)
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
@@ -216,7 +242,10 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     // merging `{}` for a `fallbackLocale` that is not a configured locale would create it
     if (locale in localeLoaders === false) { return }
 
-    const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale]))
+    const parts = await nuxt.runWithContext(() => loadLocaleMessagesCached(locale, localeLoaders[locale]))
+    if (mergedMessages.has(locale, parts)) { return }
+
+    const loaded = mergeLoaderMessages(parts)
     // vue-i18n rewrites flat keys in place on the tree it is handed, which shares subtrees with the
     // message cache
     const msg = flatJson ? cloneDeep(loaded) : loaded
@@ -225,6 +254,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
       warnMissedMessageFunctions(locale, msg)
     }
     i18n.mergeLocaleMessage(locale, msg)
+    mergedMessages.add(locale, parts)
   }
 
   const loadMessagesFromServer = async (locale: string) => {
