@@ -20,15 +20,25 @@ type NestedPick<T, K extends string> = {
  */
 export function pickNested<T extends object, K extends string>(keys: K[], obj: T): Partial<NestedPick<T, K>> {
   const result: Partial<NestedPick<T, K>> = {}
+  const picked = new Set<string>()
 
   for (const key of keys) {
     const value = getNestedValue(obj, key)
-    if (value !== undefined) {
-      // Only include keys that exist in the object
-      setNestedValue(result, key, value)
-    }
+    // Only include keys that exist in the object
+    if (value === undefined) { continue }
+    // a picked parent holds this key already, by reference - setting it would write into `obj`
+    if (hasParentIn(picked, key)) { continue }
+    setNestedValue(result, key, value)
+    picked.add(key)
   }
   return result
+}
+
+function hasParentIn(keys: Set<string>, key: string) {
+  for (let dot = key.indexOf('.'); dot !== -1; dot = key.indexOf('.', dot + 1)) {
+    if (keys.has(key.slice(0, dot))) { return true }
+  }
+  return false
 }
 
 /**
