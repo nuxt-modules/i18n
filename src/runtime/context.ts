@@ -1,8 +1,8 @@
-import { isRef, unref } from 'vue'
+import { isRef, toRaw, unref } from 'vue'
 
 import { useCookie, useRequestFetch, useRequestURL, useState } from '#imports'
 import { localeLoaders } from '#build/i18n-options.mjs'
-import { cloneDeep, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
+import { cloneDeep, containsMessages, fillMissing, getLocaleMessagesMergedCached, warnMissedMessageFunctions } from './shared/messages'
 import { createPrerenderablePredicate, createRuntimeLoaderPredicate } from './shared/delivery'
 import { createComposableContext } from './composable-context'
 import { getComposer, getI18nTarget } from './compatibility'
@@ -216,7 +216,16 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     // merging `{}` for a `fallbackLocale` that is not a configured locale would create it
     if (locale in localeLoaders === false) { return }
 
-    const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale]))
+    // the messages are only read from here on, the server keeps its copy as its message cache is
+    // shared between requests
+    const loaded = await nuxt.runWithContext(() => getLocaleMessagesMergedCached(locale, localeLoaders[locale], import.meta.server))
+    // switching back to a locale would deep copy its whole catalog into the reactive store again,
+    // reading the raw messages to find nothing changed is far cheaper (#4187) - flat keys are
+    // expanded by the merge, so those cannot be compared
+    if (import.meta.client && !flatJson) {
+      const current = (toRaw(unref(i18n.messages)) as Record<string, unknown>)[locale]
+      if (containsMessages(current, loaded)) { return }
+    }
     // vue-i18n rewrites flat keys in place on the tree it is handed, which shares subtrees with the
     // message cache
     const msg = flatJson ? cloneDeep(loaded) : loaded
