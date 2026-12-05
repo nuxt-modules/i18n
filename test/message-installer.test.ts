@@ -187,6 +187,8 @@ describe('createMessageInstaller', () => {
 describe('containsMessages', () => {
   const list = ['a', 'b']
   const fn = () => 'from a function'
+  const holed = ['a']
+  holed.length = 2
 
   test.each([
     ['the same messages', { a: '1', nested: { deep: 'x' }, list, fn }, { a: '1', nested: { deep: 'x' }, list, fn }, true],
@@ -199,6 +201,11 @@ describe('containsMessages', () => {
     ['a shorter array', { list: ['a', 'b'] }, { list: ['a'] }, false],
     ['an array holding more than the message', { list: [{ deep: 'x', extra: 'y' }] }, { list: [{ deep: 'x' }] }, false],
     ['an array where the target has a tree', { list: { 0: 'a' } }, { list: ['a'] }, false],
+    ['a tree where the target has an array', { list: ['a'] }, { list: { 0: 'a' } }, false],
+    ['an array without the hole of the target', { list: holed }, { list: ['a'] }, false],
+    ['a message named `length` in an array', { list: [{ length: { deep: 'x' } }] }, { list: [{ length: { deep: 'x' } }] }, true],
+    ['a key without a value the target lacks', {}, { a: undefined }, false],
+    ['a negative zero', { n: 0 }, { n: -0 }, false],
     ['a locale that has no messages yet', undefined, {}, false],
   ])('%s', (_, target, message, expected) => {
     expect(containsMessages(target, message)).toBe(expected)
