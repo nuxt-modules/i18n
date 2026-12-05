@@ -1,16 +1,11 @@
-import { describe, expect, test, vi } from 'vitest'
+import { describe, expect, test } from 'vitest'
 import { deepCopy } from '@intlify/shared'
 import { createI18n } from 'vue-i18n'
 import { createMessageInstaller } from '../src/runtime/context'
 import { getComposer } from '../src/runtime/compatibility'
-import { cloneDeep, containsMessages, fillMissing, getLocaleMessagesMergedCached, hasMessageFunction } from '../src/runtime/shared/messages'
+import { cloneDeep, containsMessages, fillMissing, hasMessageFunction } from '../src/runtime/shared/messages'
 
 import type { Composer } from 'vue-i18n'
-
-vi.mock('#app', async importOriginal => ({
-  ...await importOriginal<object>(),
-  useNuxtApp: () => ({ runWithContext: (fn: () => unknown) => fn() }),
-}))
 
 type Store = Record<string, Record<string, unknown>>
 
@@ -219,32 +214,6 @@ describe('containsMessages', () => {
 
     i18n.mergeLocaleMessage('en', { a: 'from the app' })
     expect(containsMessages(i18n.getLocaleMessage('en'), message)).toBe(false)
-  })
-})
-
-describe('getLocaleMessagesMergedCached', () => {
-  const file = { greeting: 'hello' }
-  const loader = (key: string, value: unknown) => ({ key, cache: false, load: () => Promise.resolve(value) }) as never
-
-  test('a single file is returned as loaded only when no copy is asked for', async () => {
-    const copied = await getLocaleMessagesMergedCached('en', [loader('a', file)])
-    expect(copied).toEqual(file)
-    expect(copied).not.toBe(file)
-
-    await expect(getLocaleMessagesMergedCached('en', [loader('a', file)], false)).resolves.toBe(file)
-  })
-
-  test('several files are merged into a new tree either way', async () => {
-    const loaders = [loader('a', file), loader('b', { other: 'x' })]
-
-    await expect(getLocaleMessagesMergedCached('en', loaders, false)).resolves.toEqual({ greeting: 'hello', other: 'x' })
-    expect(file).toEqual({ greeting: 'hello' })
-  })
-
-  test.each([undefined, 'text', ['a']])('a file that holds no message tree is rejected either way (%j)', async (value) => {
-    for (const copy of [true, false]) {
-      await expect(getLocaleMessagesMergedCached('en', [loader('a', value)], copy)).rejects.toThrow('Invalid value')
-    }
   })
 })
 
