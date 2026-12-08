@@ -6,6 +6,7 @@ import {
   addServerHandler,
   addServerImports,
   addServerTemplate,
+  isNuxtMajorVersion,
   resolveModule,
   resolvePath,
   resolveServerVariant,
@@ -29,6 +30,8 @@ const moduleURL = new URL(import.meta.url)
 export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
   const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3' } as const)
   if (!serverApi) { return }
+  // `experimental.nitroViteEnvironment` is deprecated, a nuxt 4 host keeps nitro's own build (nuxt/nuxt#37395)
+  const viteEnvironment = serverApi === 'nitro3' && nuxt.options.builder === '@nuxt/vite-builder' && !isNuxtMajorVersion(4, nuxt)
 
   const serverRuntime = ctx.resolver.resolve(`./runtime/server/runtime/${serverApi}`)
   nuxt.options.alias['#i18n-server-runtime'] = serverRuntime
@@ -75,7 +78,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       // nothing imports the locale files in the server anymore, so they are watched here. The server
       // reads the rewritten asset by itself (see `readI18nAsset`), reloading it as an edit did before
       // is for what only runs when it starts, like the `typedOptionsAndMessages` type generation
-      if (serverApi === 'nitro3' && nuxt.options.experimental.nitroViteEnvironment) {
+      if (viteEnvironment) {
         nuxt.options.vite.plugins ||= []
         nuxt.options.vite.plugins.push({
           name: 'nuxt-i18n:dev-assets',
@@ -148,7 +151,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
   })
 
   const serverComposables = ctx.resolver.resolve('./runtime/composables/index-server')
-  if (serverApi === 'nitro3' && nuxt.options.experimental.nitroViteEnvironment) {
+  if (viteEnvironment) {
     // aliases are shared by every vite environment, so `#i18n` is redirected for the nitro one only
     const appComposables = nuxt.options.alias['#i18n']!
     nuxt.options.vite.plugins ||= []
@@ -175,7 +178,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       nitroConfig.externals.inline!.push('@intlify/h3', '@intlify/utils')
       nitroConfig.alias!['@intlify/h3'] = resolveModule('@intlify/h3', { url: moduleURL })
     }
-    if (serverApi === 'nitro2' || !nuxt.options.experimental.nitroViteEnvironment) {
+    if (!viteEnvironment) {
       nitroConfig.alias!['#i18n'] = serverComposables
     }
 
