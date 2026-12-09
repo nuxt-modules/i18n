@@ -39,6 +39,7 @@ function createHostRules(routes: readonly RouteRecordRaw[], defaultLocale: strin
   const unprefix = (path: string) => path.replace(prefix, '/')
 
   function moveRoute(route: RouteRecordRaw): RouteRecordRaw {
+    if (route.meta?.i18n === false) { return route }
     const record = { ...route, path: unprefix(route.path) } as RouteRecordRaw
     if (route.alias != null) {
       record.alias = Array.isArray(route.alias) ? route.alias.map(unprefix) : unprefix(route.alias)

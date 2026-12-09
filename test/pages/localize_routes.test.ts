@@ -408,6 +408,37 @@ describe('localizeRoutes', function () {
         expect(routes).toEqual(original)
       })
 
+      it.each(['table', 'fallback'])('preserves absolute descendants with i18n disabled in the %s without changing the source', (mode) => {
+        const routes: RouteRecordRaw[] = [{
+          name: 'group___fr', path: '/fr/group', component: {},
+          children: [
+            {
+              name: 'legal', path: '/fr/legal', alias: '/fr/terms', meta: { i18n: false }, component: {},
+              children: [{ name: 'privacy', path: '/fr/legal/privacy', component: {} }],
+            },
+            { name: 'help___fr', path: '/fr/help', component: {} },
+          ],
+        }]
+        const original = structuredClone(routes)
+        const router = createRouter({
+          routes: mode === 'table' ? resolveDomainRoutes(routes, 'fr', 'prefix_except_default') : routes,
+          history: createMemoryHistory(),
+        })
+        if (mode === 'fallback') { setupMultiDomainLocales('fr', 'prefix_except_default', router) }
+
+        for (const path of ['/fr/legal', '/fr/terms']) {
+          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'legal'])
+        }
+        expect(router.resolve('/fr/legal/privacy').matched.map(r => r.name)).toEqual(['group___fr', 'legal', 'privacy'])
+        expect(router.resolve('/help').matched.map(r => r.name)).toEqual(['group___fr', 'help___fr'])
+
+        const paths = router.getRoutes().map(r => r.path)
+        for (const path of ['/legal', '/terms', '/legal/privacy', '/fr/help']) {
+          expect(paths).not.toContain(path)
+        }
+        expect(routes).toEqual(original)
+      })
+
       it('matches locale codes containing regex metacharacters literally', () => {
         const routes: RouteRecordRaw[] = [{ name: 'page___fr.ca', path: '/fr.ca/page', alias: '/frXca/page', component: {} }]
         expect(resolveDomainRoutes(routes, 'fr.ca', 'prefix_except_default')[0]).toMatchObject({
