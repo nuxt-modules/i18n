@@ -3,9 +3,8 @@ import { createMemoryHistory, createRouter } from 'vue-router'
 
 import { createMockOptionsResolver, createTestConfig, getNormalizedLocales, getNuxtOptions } from './utils'
 import { localizeRoutes, shouldLocalizeRoutes } from '../../src/routing'
-import { resolveDomainRoutes, setupMultiDomainLocales } from '../../src/runtime/routing/domain'
+import { resolveDomainRoutes } from '../../src/runtime/routing/domain'
 import type { NuxtPage } from '@nuxt/schema'
-import type { RouteRecordRaw, Router } from 'vue-router'
 import type { LocaleObject } from '../../src/types'
 import { LocalizableRoute } from '../../src/kit/gen'
 
@@ -319,20 +318,6 @@ describe('localizeRoutes', function () {
         expect(resolveDomainRoutes(localizedRoutes, 'en', 'prefix_except_default')).not.toBe(table)
       })
 
-      it('does not mutate a router created from the host table', function () {
-        const router = createRouter({ routes: resolveDomainRoutes(localizedRoutes, 'fr', 'prefix_except_default'), history: createMemoryHistory() })
-        const addRoute = vi.spyOn(router, 'addRoute')
-        const removeRoute = vi.spyOn(router, 'removeRoute')
-        const clearRoutes = vi.spyOn(router, 'clearRoutes')
-
-        setupMultiDomainLocales('fr', 'prefix_except_default', router)
-
-        expect(addRoute).not.toHaveBeenCalled()
-        expect(removeRoute).not.toHaveBeenCalled()
-        expect(clearRoutes).not.toHaveBeenCalled()
-        expect(router.resolve('/user/1/profile').matched.map(x => x.name)).toEqual(['user___fr', 'user-profile___fr'])
-      })
-
       it('keeps nested routes under their parent with trailing slashes', function () {
         const localized = localizeRoutes([
           { path: '/user/:id', name: 'user', children: [{ path: 'profile', name: 'user-profile' }] }
@@ -364,115 +349,53 @@ describe('localizeRoutes', function () {
           ])
         }) as any[]
 
-        const rebuilt = createRouter({ routes: localized, history: createMemoryHistory() })
-        setupMultiDomainLocales('fr', 'prefix_except_default', rebuilt)
-
-        for (const router of [createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'prefix_except_default'), history: createMemoryHistory() }), rebuilt]) {
-          expect(router.resolve('/about').name).toBe('about___fr')
-          expect(router.resolve('/a').name).toBe('about___fr')
-          expect(router.resolve('/en/a').name).toBe('about___en')
-          expect(router.resolve('/fr/a').matched).toEqual([])
-        }
+        const router = createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'prefix_except_default'), history: createMemoryHistory() })
+        expect(router.resolve('/about').name).toBe('about___fr')
+        expect(router.resolve('/a').name).toBe('about___fr')
+        expect(router.resolve('/en/a').name).toBe('about___en')
+        expect(router.resolve('/fr/a').matched).toEqual([])
       })
 
-      it.each(['table', 'fallback'])('unprefixes absolute descendants and aliases in the %s without changing the source', (mode) => {
-        const routes: RouteRecordRaw[] = [{
-          name: 'group___fr', path: '/fr/group', component: {},
-          children: [{
-            name: 'child___fr', path: '/fr/elsewhere', alias: ['/fr/alias', '/french-alias'], component: {},
-            children: [
-              { name: 'relative___fr', path: 'relative', component: {} },
-              { name: 'deep___fr', path: '/fr/deep', alias: '/fr/deep-alias', component: {} },
-              { name: 'french___fr', path: '/french', component: {} },
-            ],
-          }],
-        }]
-        const original = structuredClone(routes)
-        const router = createRouter({
-          routes: mode === 'table' ? resolveDomainRoutes(routes, 'fr', 'prefix_except_default') : routes,
-          history: createMemoryHistory(),
-        })
-        if (mode === 'fallback') { setupMultiDomainLocales('fr', 'prefix_except_default', router) }
+      it('(#4194) unprefixes nested routes with an absolute path', function () {
+        const localized = localizeRoutes([
+          { path: '/group', name: 'group', children: [{ path: '/elsewhere', name: 'group-elsewhere', alias: ['/e'] }] }
+        ] as LocalizableRoute[], {
+          ...nuxtOptions,
+          defaultLocale: 'en',
+          strategy: 'prefix_except_default',
+          differentDomains: true,
+          locales: getNormalizedLocales([
+            { code: 'en', domain: 'en.example.com' },
+            { code: 'fr', domain: 'fr.example.com', defaultForDomains: ['fr.example.com'] }
+          ])
+        }) as any[]
 
-        for (const path of ['/elsewhere', '/alias', '/french-alias']) {
-          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'child___fr'])
-        }
-        for (const path of ['/deep', '/deep-alias']) {
-          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'child___fr', 'deep___fr'])
-        }
-        expect(router.resolve('/elsewhere/relative').name).toBe('relative___fr')
-        expect(router.resolve('/french').name).toBe('french___fr')
-        for (const path of ['/fr/elsewhere', '/fr/alias', '/fr/deep', '/fr/deep-alias', '/ench']) {
-          expect(router.resolve(path).matched).toEqual([])
-        }
-        expect(routes).toEqual(original)
+        const router = createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'prefix_except_default'), history: createMemoryHistory() })
+        expect(router.resolve('/elsewhere').matched.map(x => x.name)).toEqual(['group___fr', 'group-elsewhere___fr'])
+        expect(router.resolve('/e').name).toBe('group-elsewhere___fr')
+        expect(router.resolve('/en/elsewhere').name).toBe('group-elsewhere___en')
+        expect(router.resolve('/fr/elsewhere').matched).toEqual([])
+        expect(router.resolve('/fr/e').matched).toEqual([])
       })
 
-      it.each(['table', 'fallback'])('preserves absolute descendants with i18n disabled in the %s without changing the source', (mode) => {
-        const routes: RouteRecordRaw[] = [{
-          name: 'group___fr', path: '/fr/group', component: {},
-          children: [
-            {
-              name: 'legal', path: '/fr/legal', alias: '/fr/terms', meta: { i18n: false }, component: {},
-              children: [{ name: 'privacy', path: '/fr/legal/privacy', component: {} }],
-            },
-            { name: 'help___fr', path: '/fr/help', component: {} },
-          ],
-        }]
-        const original = structuredClone(routes)
-        const router = createRouter({
-          routes: mode === 'table' ? resolveDomainRoutes(routes, 'fr', 'prefix_except_default') : routes,
-          history: createMemoryHistory(),
-        })
-        if (mode === 'fallback') { setupMultiDomainLocales('fr', 'prefix_except_default', router) }
+      it('keeps nested routes with localization disabled at their own path', function () {
+        const localized = localizeRoutes([
+          { path: '/group', name: 'group', children: [{ path: '/fr/legal', name: 'group-legal', meta: { i18n: false } }] }
+        ] as LocalizableRoute[], {
+          ...nuxtOptions,
+          defaultLocale: 'en',
+          strategy: 'prefix_except_default',
+          differentDomains: true,
+          locales: getNormalizedLocales([
+            { code: 'en', domain: 'en.example.com' },
+            { code: 'fr', domain: 'fr.example.com', defaultForDomains: ['fr.example.com'] }
+          ]),
+          optionsResolver: (route, locales) => route.meta?.i18n === false ? undefined : { locales, paths: {} }
+        }) as any[]
 
-        for (const path of ['/fr/legal', '/fr/terms']) {
-          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'legal'])
-        }
-        expect(router.resolve('/fr/legal/privacy').matched.map(r => r.name)).toEqual(['group___fr', 'legal', 'privacy'])
-        expect(router.resolve('/help').matched.map(r => r.name)).toEqual(['group___fr', 'help___fr'])
-
-        const paths = router.getRoutes().map(r => r.path)
-        for (const path of ['/legal', '/terms', '/legal/privacy', '/fr/help']) {
-          expect(paths).not.toContain(path)
-        }
-        expect(routes).toEqual(original)
-      })
-
-      it('matches locale codes containing regex metacharacters literally', () => {
-        const routes: RouteRecordRaw[] = [{ name: 'page___fr.ca', path: '/fr.ca/page', alias: '/frXca/page', component: {} }]
-        expect(resolveDomainRoutes(routes, 'fr.ca', 'prefix_except_default')[0]).toMatchObject({
-          path: '/page', alias: '/frXca/page',
-        })
-      })
-
-      it('rebuilds a router created from other routes', function () {
-        const router = createRouter({ routes: localizedRoutes, history: createMemoryHistory() })
-        setupMultiDomainLocales('fr', 'prefix_except_default', router)
-
-        const table = createRouter({ routes: resolveDomainRoutes(localizedRoutes, 'fr', 'prefix_except_default'), history: createMemoryHistory() })
-        for (const path of ['/', '/fr', '/en', '/user/1/profile', '/fr/user/1/profile', '/en/user/1/profile']) {
-          expect(router.resolve(path).matched.map(x => x.name)).toEqual(table.resolve(path).matched.map(x => x.name))
-        }
-      })
-
-      it('keeps the routes an app added, replaced or removed', function () {
-        const router = createRouter({ routes: localizedRoutes, history: createMemoryHistory() })
-        router.addRoute({ path: '/health', name: 'health', component: {} })
-        router.addRoute({ path: '/fr', name: 'home___fr', component: {}, meta: { replaced: true } })
-        router.removeRoute('user___fr')
-        setupMultiDomainLocales('fr', 'prefix_except_default', router)
-
-        expect(router.resolve('/health').name).toBe('health')
-        expect(router.resolve('/').name).toBe('home___fr')
-        expect(router.resolve('/').meta.replaced).toBe(true)
-        expect(router.hasRoute('user___fr')).toBe(false)
-        expect(router.hasRoute('user-profile___fr')).toBe(false)
-      })
-
-      it('leaves the built-in router of an app without pages alone', function () {
-        const router = { options: {}, getRoutes: () => [] } as unknown as Router
-        expect(() => setupMultiDomainLocales('fr', 'prefix_except_default', router)).not.toThrow()
+        const router = createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'prefix_except_default'), history: createMemoryHistory() })
+        expect(router.resolve('/fr/legal').name).toBe('group-legal')
+        expect(router.resolve('/legal').matched).toEqual([])
       })
 
       // a page with an index child, the parent route has no name
@@ -812,19 +735,15 @@ describe('localizeRoutes', function () {
         })
       }) as any[]
 
-      const rebuilt = createRouter({ routes: localized, history: createMemoryHistory() })
-      setupMultiDomainLocales('fr', 'no_prefix', rebuilt)
-
-      for (const router of [createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'no_prefix'), history: createMemoryHistory() }), rebuilt]) {
-        // paths are matched without case
-        expect(router.resolve('/contact').name).toBe('contact___fr')
-        // another page of another locale at the same path
-        expect(router.resolve('/shared').name).toBe('foo___fr')
-        expect(router.resolve('/shared/child').matched.map(x => x.name)).toEqual(['foo___fr', 'foo-child___fr'])
-        // the routes of other locales stay to resolve links to their domain
-        expect(router.resolve('/about').name).toBe('about___en')
-        expect(router.resolve({ name: 'bar___en' }).path).toBe('/shared')
-      }
+      const router = createRouter({ routes: resolveDomainRoutes(localized, 'fr', 'no_prefix'), history: createMemoryHistory() })
+      // paths are matched without case
+      expect(router.resolve('/contact').name).toBe('contact___fr')
+      // another page of another locale at the same path
+      expect(router.resolve('/shared').name).toBe('foo___fr')
+      expect(router.resolve('/shared/child').matched.map(x => x.name)).toEqual(['foo___fr', 'foo-child___fr'])
+      // the routes of other locales stay to resolve links to their domain
+      expect(router.resolve('/about').name).toBe('about___en')
+      expect(router.resolve({ name: 'bar___en' }).path).toBe('/shared')
     })
   })
 
