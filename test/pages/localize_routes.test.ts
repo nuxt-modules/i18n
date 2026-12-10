@@ -5,7 +5,7 @@ import { createMockOptionsResolver, createTestConfig, getNormalizedLocales, getN
 import { localizeRoutes, shouldLocalizeRoutes } from '../../src/routing'
 import { resolveDomainRoutes, setupMultiDomainLocales } from '../../src/runtime/routing/domain'
 import type { NuxtPage } from '@nuxt/schema'
-import type { Router } from 'vue-router'
+import type { RouteRecordRaw, Router } from 'vue-router'
 import type { LocaleObject } from '../../src/types'
 import { LocalizableRoute } from '../../src/kit/gen'
 
@@ -373,6 +373,77 @@ describe('localizeRoutes', function () {
           expect(router.resolve('/en/a').name).toBe('about___en')
           expect(router.resolve('/fr/a').matched).toEqual([])
         }
+      })
+
+      it.each(['table', 'fallback'])('unprefixes absolute descendants and aliases in the %s without changing the source', (mode) => {
+        const routes: RouteRecordRaw[] = [{
+          name: 'group___fr', path: '/fr/group', component: {},
+          children: [{
+            name: 'child___fr', path: '/fr/elsewhere', alias: ['/fr/alias', '/french-alias'], component: {},
+            children: [
+              { name: 'relative___fr', path: 'relative', component: {} },
+              { name: 'deep___fr', path: '/fr/deep', alias: '/fr/deep-alias', component: {} },
+              { name: 'french___fr', path: '/french', component: {} },
+            ],
+          }],
+        }]
+        const original = structuredClone(routes)
+        const router = createRouter({
+          routes: mode === 'table' ? resolveDomainRoutes(routes, 'fr', 'prefix_except_default') : routes,
+          history: createMemoryHistory(),
+        })
+        if (mode === 'fallback') { setupMultiDomainLocales('fr', 'prefix_except_default', router) }
+
+        for (const path of ['/elsewhere', '/alias', '/french-alias']) {
+          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'child___fr'])
+        }
+        for (const path of ['/deep', '/deep-alias']) {
+          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'child___fr', 'deep___fr'])
+        }
+        expect(router.resolve('/elsewhere/relative').name).toBe('relative___fr')
+        expect(router.resolve('/french').name).toBe('french___fr')
+        for (const path of ['/fr/elsewhere', '/fr/alias', '/fr/deep', '/fr/deep-alias', '/ench']) {
+          expect(router.resolve(path).matched).toEqual([])
+        }
+        expect(routes).toEqual(original)
+      })
+
+      it.each(['table', 'fallback'])('preserves absolute descendants with i18n disabled in the %s without changing the source', (mode) => {
+        const routes: RouteRecordRaw[] = [{
+          name: 'group___fr', path: '/fr/group', component: {},
+          children: [
+            {
+              name: 'legal', path: '/fr/legal', alias: '/fr/terms', meta: { i18n: false }, component: {},
+              children: [{ name: 'privacy', path: '/fr/legal/privacy', component: {} }],
+            },
+            { name: 'help___fr', path: '/fr/help', component: {} },
+          ],
+        }]
+        const original = structuredClone(routes)
+        const router = createRouter({
+          routes: mode === 'table' ? resolveDomainRoutes(routes, 'fr', 'prefix_except_default') : routes,
+          history: createMemoryHistory(),
+        })
+        if (mode === 'fallback') { setupMultiDomainLocales('fr', 'prefix_except_default', router) }
+
+        for (const path of ['/fr/legal', '/fr/terms']) {
+          expect(router.resolve(path).matched.map(r => r.name)).toEqual(['group___fr', 'legal'])
+        }
+        expect(router.resolve('/fr/legal/privacy').matched.map(r => r.name)).toEqual(['group___fr', 'legal', 'privacy'])
+        expect(router.resolve('/help').matched.map(r => r.name)).toEqual(['group___fr', 'help___fr'])
+
+        const paths = router.getRoutes().map(r => r.path)
+        for (const path of ['/legal', '/terms', '/legal/privacy', '/fr/help']) {
+          expect(paths).not.toContain(path)
+        }
+        expect(routes).toEqual(original)
+      })
+
+      it('matches locale codes containing regex metacharacters literally', () => {
+        const routes: RouteRecordRaw[] = [{ name: 'page___fr.ca', path: '/fr.ca/page', alias: '/frXca/page', component: {} }]
+        expect(resolveDomainRoutes(routes, 'fr.ca', 'prefix_except_default')[0]).toMatchObject({
+          path: '/page', alias: '/frXca/page',
+        })
       })
 
       it('rebuilds a router created from other routes', function () {

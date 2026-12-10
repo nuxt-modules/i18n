@@ -34,21 +34,26 @@ function createHostRules(routes: readonly RouteRecordRaw[], defaultLocale: strin
   // own variant is kept. The build only emits variants for locales that are a domain default
   // somewhere, so when the host default has none the prefixed route is unprefixed instead
   const keepsDefaultVariant = strategy === 'prefix_and_default' && hasDefaultVariant(routes, defaultLocale)
-  const prefix = new RegExp(`^/${defaultLocale}/?`)
+  const escapedLocale = defaultLocale.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const prefix = new RegExp(`^/${escapedLocale}(?:/|$)`)
   const unprefix = (path: string) => path.replace(prefix, '/')
+
+  function moveRoute(route: RouteRecordRaw): RouteRecordRaw {
+    if (route.meta?.i18n === false) { return route }
+    const record = { ...route, path: unprefix(route.path) } as RouteRecordRaw
+    if (route.alias != null) {
+      record.alias = Array.isArray(route.alias) ? route.alias.map(unprefix) : unprefix(route.alias)
+    }
+    if (route.children) { record.children = route.children.map(moveRoute) }
+    return record
+  }
 
   return {
     /** A `___default` variant this host does not serve */
     prunes: (name: unknown) => isDefaultVariant(name) && !(keepsDefaultVariant && isHostLocale(name)),
     /** A route added after the others - a prefixed route of the host's own locale, served unprefixed here */
     moves: (name: unknown) => !keepsDefaultVariant && !isDefaultVariant(name) && isHostLocale(name),
-    moveRoute(route: RouteRecordRaw): RouteRecordRaw {
-      const record = { ...route, path: unprefix(route.path) } as RouteRecordRaw
-      if (route.alias != null) {
-        record.alias = Array.isArray(route.alias) ? route.alias.map(unprefix) : unprefix(route.alias)
-      }
-      return record
-    },
+    moveRoute,
   }
 }
 

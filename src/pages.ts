@@ -1,5 +1,7 @@
 import { addTemplate, resolveAlias, resolvePath, updateTemplates } from '@nuxt/kit'
-import { existsSync, readFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { genImport } from 'knitwork'
 import { isString } from '@intlify/shared'
 import { parse as parseSFC } from '@vue/compiler-sfc'
 import { parseAndWalk } from 'oxc-walker'
@@ -72,8 +74,33 @@ export const disabledPaths = ${JSON.stringify(routeResources.disabledPaths, null
 
   if ((options.differentDomains || options.multiDomainLocales) && options.strategy !== 'prefix') {
     const domainRouterOptions = await resolvePath(resolve(runtimeDir, 'router.options'))
+    const wrapperPath = resolve(nuxt.options.buildDir, 'i18n-router-options.mjs')
     nuxt.hook('pages:routerOptions', ({ files }) => {
-      files.unshift({ path: domainRouterOptions })
+      const baseFiles = files.filter(file => file.path !== domainRouterOptions && file.path !== wrapperPath)
+      if (baseFiles.length !== files.length) { files.splice(0, files.length, ...baseFiles) }
+      if (!baseFiles.length) {
+        files.push({ path: domainRouterOptions })
+        return
+      }
+
+      // Nuxt spreads these files in order. Override only `routes` so it can still inspect every other option.
+      const imports = baseFiles.map((_, index) => `routerOptions${index}`)
+      const contents = [
+        ...baseFiles.map((file, index) => genImport(file.path, imports[index]!)),
+        genImport(domainRouterOptions, [{ name: 'wrapDomainRoutes' }]),
+        `export default { routes: wrapDomainRoutes(${imports.join(', ')}) }`,
+      ].join('\n')
+      if (!existsSync(wrapperPath) || readFileSync(wrapperPath, 'utf8') !== contents) {
+        mkdirSync(dirname(wrapperPath), { recursive: true })
+        const tempPath = `${wrapperPath}.${randomUUID()}.tmp`
+        try {
+          writeFileSync(tempPath, contents)
+          renameSync(tempPath, wrapperPath)
+        } finally {
+          rmSync(tempPath, { force: true })
+        }
+      }
+      files.push({ path: wrapperPath })
     })
   }
 
