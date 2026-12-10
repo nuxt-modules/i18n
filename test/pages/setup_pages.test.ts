@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { link, mkdtemp, readFile, rm, stat, unlink, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { resolve } from 'node:path'
+import { resolve } from 'pathe'
 import { describe, expect, it, vi, beforeEach, onTestFinished } from 'vitest'
 import { setupPages } from '../../src/pages'
 import { logger } from '../../src/utils'
