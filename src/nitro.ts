@@ -1,6 +1,6 @@
-import { resolveModuleExportNames } from 'mlly'
+import { parseNodeModulePath, resolveModuleExportNames } from 'mlly'
 import { defu } from 'defu'
-import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import {
   addNitroPlugin,
   addServerHandler,
@@ -16,7 +16,7 @@ import yamlPlugin from '@rollup/plugin-yaml'
 import json5Plugin from '@miyaneee/rollup-plugin-json5'
 import { getDefineConfig } from './bundler'
 import { readStaticResource } from './resources'
-import { join, normalize, relative } from 'pathe'
+import { isAbsolute, join, normalize, relative } from 'pathe'
 import { logger, toArray } from './utils'
 import { EXECUTABLE_EXTENSIONS } from './constants'
 
@@ -178,6 +178,14 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), ...ctx.localeFilePaths] })
     nitroConfig.alias!['#i18n-server-runtime'] = serverRuntime
     if (serverApi === 'nitro2') {
+      // With tracing disabled (dev and prerender), Nitro can externalize local imports
+      // as paths that no longer resolve from the generated server bundle (#3890).
+      nitroConfig.externals.inline!.push(createLocaleInlineMatcher([
+        ...ctx.localeFilePaths,
+        ...ctx.vueI18nConfigPaths.map(x => x.path),
+        ...(localeDetector.exists ? [localeDetector.path] : []),
+      ]))
+
       // as an external `@intlify/h3` loads a traced `@intlify/utils/h3`, which imports `h3` without declaring it,
       // bundled both use the `h3` of nitro (`@intlify/utils` is listed to not rely on `build.transpile` inlining it).
       // The alias lets server code of the app resolve the auto-imports.
@@ -213,6 +221,56 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     // reads what derives from it (`__IS_SSG__`, `__I18N_CDN__`) from the app graph instead.
     nitroConfig.replace = Object.assign({}, nitroConfig.replace, getDefineConfig(ctx, true, nuxt))
   })
+}
+
+function normalizeModuleId(id: string) {
+  const path = id.replace(/\?.*$/, '')
+  if (!path.startsWith('file:')) { return normalize(path) }
+  try {
+    // Nitro can collapse file:/// to file:/. Decode both independently of the host OS.
+    const url = new URL(path)
+    if (url.protocol !== 'file:' || (url.hostname && url.hostname !== 'localhost') || /%2f|%5c/i.test(url.pathname)) {
+      return ''
+    }
+    return normalize(decodeURIComponent(url.pathname).replace(/^\/(?=[a-z]:\/)/i, ''))
+  } catch {
+    return ''
+  }
+}
+
+export function createLocaleInlineMatcher(entryPaths: string[]) {
+  const inlined = new Set<string>()
+  for (const entry of entryPaths) {
+    const clean = normalizeModuleId(entry)
+    if (!clean) { continue }
+    inlined.add(clean)
+    // Rollup can resolve symlinks before passing the entry back as an importer.
+    try {
+      inlined.add(normalize(realpathSync(clean)))
+    } catch {
+      // Keep the configured path for files that don't exist yet.
+    }
+  }
+
+  return (id: string, importer?: string) => {
+    const cleanId = normalizeModuleId(id)
+    if (inlined.has(cleanId)) { return true }
+    if (!importer || !isAbsolute(cleanId)) { return false }
+
+    const cleanImporter = normalizeModuleId(importer)
+    if (!inlined.has(cleanImporter)) { return false }
+
+    // Locales registered via i18n:registerModule can live in node_modules.
+    // Only follow imports there within the same installed package.
+    const targetPkg = parseNodeModulePath(cleanId)
+    if (targetPkg.name) {
+      const importerPkg = parseNodeModulePath(cleanImporter)
+      if (targetPkg.dir !== importerPkg.dir || targetPkg.name !== importerPkg.name) { return false }
+    }
+
+    inlined.add(cleanId)
+    return true
+  }
 }
 
 async function resolveLocaleDetectorPath(ctx: ResolvedI18nContext, nuxt: Nuxt) {

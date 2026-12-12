@@ -248,13 +248,27 @@ describe('intlify aliases', () => {
 })
 
 describe('nitro config', () => {
-  test('bundles `@intlify/h3` and `@intlify/utils` into the nitro v2 server', async () => {
-    const nuxt = await loadNuxt({ rootDir, configFile: 'empty.config', dev: false, overrides: { pages: false } })
+  async function getNitroConfig(configFile: string) {
+    const nuxt = await loadNuxt({ rootDir, configFile, dev: false, overrides: { pages: false } })
     onTestFinished(() => nuxt.close())
 
     const nitroConfig = { alias: {}, virtual: {}, rollupConfig: { plugins: [] } } as Parameters<NuxtHooks['nitro:config']>[0]
     await nuxt.callHook('nitro:config', nitroConfig)
+    return nitroConfig
+  }
 
+  test('registers an inline matcher for imports from locale files and Vue I18n configs', async () => {
+    const config = await getNitroConfig('nuxt.config')
+    const inline = config.externals?.inline?.find(matcher => typeof matcher === 'function')
+    const dir = join(rootDir, 'i18n')
+
+    expect(inline).toBeTypeOf('function')
+    expect(inline!(join(dir, 'lang/common.js'), join(dir, 'lang/en.json'))).toBe(true)
+    expect(inline!(join(dir, 'helper.js'), join(dir, 'i18n.config.ts'))).toBe(true)
+  })
+
+  test('bundles `@intlify/h3` and `@intlify/utils` into the nitro v2 server', async () => {
+    const nitroConfig = await getNitroConfig('empty.config')
     expect(nitroConfig.externals?.inline).toEqual(expect.arrayContaining(['@intlify/h3', '@intlify/utils']))
     expect(normalize(nitroConfig.alias!['@intlify/h3']!)).toMatch(/\/@intlify\/h3\/dist\/index\.mjs$/)
   })
