@@ -1,6 +1,7 @@
 import { parseNodeModulePath, resolveModuleExportNames } from 'mlly'
 import { defu } from 'defu'
-import { existsSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
+import { parseSync } from 'oxc-parser'
 import {
   addNitroPlugin,
   addServerHandler,
@@ -21,6 +22,7 @@ import { logger, toArray } from './utils'
 import { EXECUTABLE_EXTENSIONS } from './constants'
 
 import type { Nuxt } from '@nuxt/schema'
+import type { RollupPlugin } from 'unplugin'
 import type { FileMeta } from './types'
 import type { ResolvedI18nContext } from './context'
 import { generateTemplateNuxtI18nOptions } from './template'
@@ -177,14 +179,17 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     // inline module runtime in Nitro bundle
     nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), ...ctx.localeFilePaths] })
     nitroConfig.alias!['#i18n-server-runtime'] = serverRuntime
+    nitroConfig.rollupConfig!.plugins = toArray(await nitroConfig.rollupConfig!.plugins || [])
     if (serverApi === 'nitro2') {
       // With tracing disabled (dev and prerender), Nitro can externalize local imports
       // as paths that no longer resolve from the generated server bundle (#3890).
-      nitroConfig.externals.inline!.push(createLocaleInlineMatcher([
+      const localeImports = createLocaleInline([
         ...ctx.localeFilePaths,
         ...ctx.vueI18nConfigPaths.map(x => x.path),
         ...(localeDetector.exists ? [localeDetector.path] : []),
-      ]))
+      ])
+      nitroConfig.externals.inline!.push(localeImports.inline)
+      nitroConfig.rollupConfig!.plugins.push(localeImports.plugin)
 
       // as an external `@intlify/h3` loads a traced `@intlify/utils/h3`, which imports `h3` without declaring it,
       // bundled both use the `h3` of nitro (`@intlify/utils` is listed to not rely on `build.transpile` inlining it).
@@ -203,9 +208,6 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       nuxt.options.typescript.tsConfig.exclude.push(relativeDetectorPath)
       nitroConfig.typescript = defu(nitroConfig.typescript ?? {}, { tsConfig: { include: [relativeDetectorPath] } })
     }
-
-    nitroConfig.rollupConfig!.plugins = (await nitroConfig.rollupConfig!.plugins) || []
-    nitroConfig.rollupConfig!.plugins = toArray(nitroConfig.rollupConfig!.plugins)
 
     const localePathsByType = getResourcePathsGrouped(ctx.localeFileMetas)
     // install server resource transform plugin for yaml / json5 format
@@ -238,39 +240,136 @@ function normalizeModuleId(id: string) {
   }
 }
 
-export function createLocaleInlineMatcher(entryPaths: string[]) {
-  const inlined = new Set<string>()
-  for (const entry of entryPaths) {
-    const clean = normalizeModuleId(entry)
-    if (!clean) { continue }
-    inlined.add(clean)
-    // Rollup can resolve symlinks before passing the entry back as an importer.
-    try {
-      inlined.add(normalize(realpathSync(clean)))
-    } catch {
-      // Keep the configured path for files that don't exist yet.
+function getLocaleImports(file: string) {
+  if (!/\.[cm]?[jt]sx?$/.test(file)) { return [] }
+  try {
+    const code = readFileSync(file, 'utf8')
+    const { module, errors } = parseSync(file, code)
+    if (errors.length) { return [] }
+
+    const imports = new Set<string>()
+    for (const { entries, moduleRequest } of module.staticImports) {
+      if (entries.length && entries.every(entry => entry.isType)) { continue }
+      imports.add(moduleRequest.value)
     }
+    for (const { entries } of module.staticExports) {
+      for (const entry of entries) {
+        if (!entry.isType && entry.moduleRequest) { imports.add(entry.moduleRequest.value) }
+      }
+    }
+    for (const { moduleRequest } of module.dynamicImports) {
+      // Oxc only provides a span here. Decode escapes without evaluating expressions.
+      const source = code.slice(moduleRequest.start, moduleRequest.end)
+      if (!/^['"`]/.test(source)) { continue }
+      const parsed = parseSync('specifier.js', source)
+      if (parsed.errors.length) { continue }
+      const statement = parsed.program.body[0]
+      if (statement?.type !== 'ExpressionStatement') { continue }
+      const { expression } = statement
+      if (expression.type === 'Literal' && typeof expression.value === 'string') {
+        imports.add(expression.value)
+      } else if (expression.type === 'TemplateLiteral' && !expression.expressions.length) {
+        const cooked = expression.quasis[0]?.value.cooked
+        if (typeof cooked === 'string') { imports.add(cooked) }
+      }
+    }
+    return imports
+  } catch {
+    // Virtual or unreadable files are left to Rollup.
+    return []
+  }
+}
+
+function realModulePath(path: string) {
+  try {
+    return normalize(realpathSync(path))
+  } catch {
+    // Keep the configured path for files that don't exist yet.
+    return path
+  }
+}
+
+function isLocalImport(id: string, importer: string) {
+  if (!isAbsolute(id)) { return false }
+  // Locales registered via i18n:registerModule can live in node_modules.
+  // Only follow imports there within the same installed package.
+  const targetPkg = parseNodeModulePath(id)
+  if (!targetPkg.name) { return true }
+  const importerPkg = parseNodeModulePath(importer)
+  return targetPkg.dir === importerPkg.dir && targetPkg.name === importerPkg.name
+}
+
+export function createLocaleInline(entryPaths: string[]) {
+  function seed() {
+    const paths = new Set<string>()
+    for (const entry of entryPaths) {
+      const path = normalizeModuleId(entry)
+      // Rollup can resolve symlinks before passing the file back as an importer.
+      if (path) { paths.add(path).add(realModulePath(path)) }
+    }
+    return paths
   }
 
-  return (id: string, importer?: string) => {
+  let inlined = seed()
+  let flipped = new Set<string>()
+  let activeScan: { inlined: Set<string>, candidates: Set<string> } | null = null
+  function inline(id: string, importer?: string) {
     const cleanId = normalizeModuleId(id)
-    if (inlined.has(cleanId)) { return true }
-    if (!importer || !isAbsolute(cleanId)) { return false }
+    // Rollup requires a single decision per id, even if a server handler imports it first.
+    if (!activeScan) { return inlined.has(cleanId) }
+    if (activeScan.inlined.has(cleanId)) { return true }
+    if (!importer) { return false }
 
     const cleanImporter = normalizeModuleId(importer)
-    if (!inlined.has(cleanImporter)) { return false }
-
-    // Locales registered via i18n:registerModule can live in node_modules.
-    // Only follow imports there within the same installed package.
-    const targetPkg = parseNodeModulePath(cleanId)
-    if (targetPkg.name) {
-      const importerPkg = parseNodeModulePath(cleanImporter)
-      if (targetPkg.dir !== importerPkg.dir || targetPkg.name !== importerPkg.name) { return false }
-    }
-
-    inlined.add(cleanId)
+    if (!activeScan.inlined.has(cleanImporter) || !isLocalImport(cleanId, cleanImporter)) { return false }
+    activeScan.candidates.add(cleanId)
     return true
   }
+
+  const plugin = {
+    name: 'nuxt-i18n:locale-imports',
+    buildStart: {
+      order: 'post',
+      async handler() {
+        const files = seed()
+        const paths = new Set<string>()
+        const candidates = new Set<string>()
+        activeScan = { inlined: files, candidates }
+        try {
+          // Traverse resolved files in insertion order. Intermediate ids are only used for matching.
+          for (const file of files) {
+            paths.add(file)
+            for (const specifier of getLocaleImports(file)) {
+              if (!specifier || specifier.startsWith('node:')) { continue }
+              // Legacy externals can see an extensionless alias before the final id.
+              // Keep those intermediate ids only if this resolution stays internal.
+              candidates.clear()
+              const resolved = await this.resolve(specifier, file)
+              if (!resolved || resolved.external) { continue }
+              const id = normalizeModuleId(resolved.id)
+              if (!isLocalImport(id, file)) { continue }
+              const realId = realModulePath(id)
+              if (realId !== id && !isLocalImport(realId, realModulePath(file))) { continue }
+              files.add(id).add(realId)
+              for (const candidate of candidates) { paths.add(candidate) }
+            }
+          }
+          flipped = new Set([...inlined, ...paths].filter(id => inlined.has(id) !== paths.has(id)))
+          inlined = paths
+        } finally {
+          activeScan = null
+        }
+      },
+    },
+    // In watch mode an unchanged handler can reuse an old external decision after a locale edit.
+    shouldTransformCachedModule({ resolvedSources }) {
+      // Returning false would prevent subsequent plugins from checking their own caches.
+      if (flipped.size && Object.values(resolvedSources).some(resolved => flipped.has(normalizeModuleId(resolved.id)))) {
+        return true
+      }
+    },
+  } satisfies RollupPlugin
+  return { inline, plugin }
 }
 
 async function resolveLocaleDetectorPath(ctx: ResolvedI18nContext, nuxt: Nuxt) {
