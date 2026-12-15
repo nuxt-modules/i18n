@@ -25,6 +25,7 @@ async function buildAndServe(buildArgs: string[] = []) {
   server.process?.stderr?.on('data', chunk => (serverOutput += chunk))
   // same budget as `startServer`, a loaded runner needs more than a few seconds to start the server
   await waitForPort(port, { host, retries: process.env.CI ? 50 : 200, delay: process.env.CI ? 500 : 100 }).catch(err => {
+    server.kill()
     throw new Error(`${err.message}\n${serverOutput}`, { cause: err })
   })
   return { buildOutput, baseURL: `http://${host}:${port}`, server }
