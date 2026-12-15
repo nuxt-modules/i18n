@@ -16,7 +16,10 @@ export default defineNuxtConfig({
   },
 
   $env: {
-    'vite-server': { server: { builder: '@nuxt/vite-server' } }
+    'vite-server': {
+      server: { builder: '@nuxt/vite-server' },
+      i18n: { vueI18n: 'i18n.fallback.config.ts' }
+    }
   },
 
   compatibilityDate: '2025-02-04'

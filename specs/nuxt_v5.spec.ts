@@ -111,6 +111,10 @@ describe('nuxt v5 with a server builder without nitro', () => {
     expect(await fetch(`${baseURL}/fr`).then(r => r.text())).toContain('Bienvenue')
   })
 
+  test('renders messages of the fallback locale', async () => {
+    expect(await fetch(`${baseURL}/ja`).then(r => r.text())).toContain('Fallback message')
+  })
+
   test('redirects to the detected locale', async () => {
     const res = await fetch(`${baseURL}/?foo=bar`, { headers: { 'accept-language': 'ja' }, redirect: 'manual' })
     expect(res.status).toBe(302)

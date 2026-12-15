@@ -39,7 +39,7 @@ export default defineNuxtPlugin({
       // can differ between the server and the browser - a prerendered page has no request to read
       localeConfigs.value = createLocaleConfigs(optionsI18n.fallbackLocale)
     } else if (import.meta.server) {
-      localeConfigs.value = event!.context.nuxtI18n?.localeConfigs || {}
+      localeConfigs.value = event!.context.nuxtI18n?.localeConfigs || createLocaleConfigs(optionsI18n.fallbackLocale)
     } else {
       // fallback when server is disabled
       localeConfigs.value ??= createLocaleConfigs(optionsI18n.fallbackLocale)
