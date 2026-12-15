@@ -29,7 +29,12 @@ const moduleURL = new URL(import.meta.url)
 
 export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
   const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3' } as const)
-  if (!serverApi) { return }
+  if (!serverApi) {
+    // without the i18n server runtime, the app loads every locale and redirects by itself
+    ctx.undeliverableLocales = [...ctx.localeCodes]
+    ctx.options.experimental.nitroContextDetection = false
+    return
+  }
   // `experimental.nitroViteEnvironment` is deprecated, a nuxt 4 host keeps nitro's own build (nuxt/nuxt#37395)
   const viteEnvironment = serverApi === 'nitro3' && nuxt.options.builder === '@nuxt/vite-builder' && !isNuxtMajorVersion(4, nuxt)
 

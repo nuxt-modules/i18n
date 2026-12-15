@@ -9,6 +9,27 @@ import type { Browser } from 'playwright-core'
 const rootDir = fileURLToPath(new URL('../playground-v5', import.meta.url))
 const host = '127.0.0.1'
 
+async function buildAndServe(buildArgs: string[] = []) {
+  const build = await x('nuxt', ['build', ...buildArgs], { nodeOptions: { cwd: rootDir } })
+  const buildOutput = build.stdout + build.stderr
+  if (build.exitCode !== 0) {
+    throw new Error(`\`nuxt build\` exited with code ${build.exitCode}\n${buildOutput}`)
+  }
+
+  const port = await getRandomPort(host)
+  const server = x('node', ['.output/server/index.mjs'], {
+    nodeOptions: { cwd: rootDir, env: { ...process.env, HOST: host, PORT: String(port) } },
+  })
+  let serverOutput = ''
+  server.process?.stdout?.on('data', chunk => (serverOutput += chunk))
+  server.process?.stderr?.on('data', chunk => (serverOutput += chunk))
+  // same budget as `startServer`, a loaded runner needs more than a few seconds to start the server
+  await waitForPort(port, { host, retries: process.env.CI ? 50 : 200, delay: process.env.CI ? 500 : 100 }).catch(err => {
+    throw new Error(`${err.message}\n${serverOutput}`, { cause: err })
+  })
+  return { buildOutput, baseURL: `http://${host}:${port}`, server }
+}
+
 describe('nuxt v5', () => {
   let buildOutput = ''
   let baseURL = ''
@@ -16,24 +37,7 @@ describe('nuxt v5', () => {
   let browser: Browser | undefined
 
   beforeAll(async () => {
-    const build = await x('nuxt', ['build'], { nodeOptions: { cwd: rootDir } })
-    buildOutput = build.stdout + build.stderr
-    if (build.exitCode !== 0) {
-      throw new Error(`\`nuxt build\` exited with code ${build.exitCode}\n${buildOutput}`)
-    }
-
-    const port = await getRandomPort(host)
-    baseURL = `http://${host}:${port}`
-    server = x('node', ['.output/server/index.mjs'], {
-      nodeOptions: { cwd: rootDir, env: { ...process.env, HOST: host, PORT: String(port) } },
-    })
-    let serverOutput = ''
-    server.process?.stdout?.on('data', chunk => (serverOutput += chunk))
-    server.process?.stderr?.on('data', chunk => (serverOutput += chunk))
-    // same budget as `startServer`, a loaded runner needs more than a few seconds to start the server
-    await waitForPort(port, { host, retries: process.env.CI ? 50 : 200, delay: process.env.CI ? 500 : 100 }).catch(err => {
-      throw new Error(`${err.message}\n${serverOutput}`, { cause: err })
-    })
+    ({ buildOutput, baseURL, server } = await buildAndServe())
   })
 
   afterAll(async () => {
@@ -86,5 +90,30 @@ describe('nuxt v5', () => {
     await page.getByText('English').click()
     await expect.poll(() => page.url()).toBe(`${baseURL}/`)
     await expect.poll(() => page.locator('h1').innerText()).toBe('Welcome')
+  })
+})
+
+describe('nuxt v5 with a server builder without nitro', () => {
+  let baseURL = ''
+  let server: ReturnType<typeof x> | undefined
+
+  beforeAll(async () => {
+    ({ baseURL, server } = await buildAndServe(['--envName', 'vite-server']))
+  })
+
+  afterAll(() => {
+    server?.kill()
+  })
+
+  test('renders the locale of the route', async () => {
+    expect(await fetch(`${baseURL}/`).then(r => r.text())).toContain('Welcome')
+    expect(await fetch(`${baseURL}/ja`).then(r => r.text())).toContain('ようこそ')
+    expect(await fetch(`${baseURL}/fr`).then(r => r.text())).toContain('Bienvenue')
+  })
+
+  test('redirects to the detected locale', async () => {
+    const res = await fetch(`${baseURL}/?foo=bar`, { headers: { 'accept-language': 'ja' }, redirect: 'manual' })
+    expect(res.status).toBe(302)
+    expect(res.headers.get('location')).toBe('/ja?foo=bar')
   })
 })

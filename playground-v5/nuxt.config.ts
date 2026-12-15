@@ -15,5 +15,9 @@ export default defineNuxtConfig({
     }
   },
 
+  $env: {
+    'vite-server': { server: { builder: '@nuxt/vite-server' } }
+  },
+
   compatibilityDate: '2025-02-04'
 })

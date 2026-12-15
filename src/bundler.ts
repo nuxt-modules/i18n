@@ -74,19 +74,15 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     addBuildPlugin(TransformI18nFunctionPlugin(pluginOptions))
   }
 
-  // `staticDeploy` is only known once nitro has applied its preset, which is still before the
-  // bundlers read their config - registering now would freeze the defines that depend on it
-  nuxt.hook('nitro:init', () => {
-    const define = getDefineConfig(ctx)
-    extendViteConfig((config) => {
-      config.define = Object.assign({}, config.define, define)
-    })
-    const definePlugin = {
-      apply: (compiler: DefinePluginCompiler) => new compiler.webpack.DefinePlugin(define).apply(compiler),
-    }
-    addWebpackPlugin(definePlugin)
-    addRspackPlugin(definePlugin)
+  // computed when the bundlers read their config, once nitro (if any) has settled `staticDeploy`
+  extendViteConfig((config) => {
+    config.define = Object.assign({}, config.define, getDefineConfig(ctx, false, nuxt))
   })
+  const definePlugin = {
+    apply: (compiler: DefinePluginCompiler) => new compiler.webpack.DefinePlugin(getDefineConfig(ctx, false, nuxt)).apply(compiler),
+  }
+  addWebpackPlugin(definePlugin)
+  addRspackPlugin(definePlugin)
 }
 
 interface DefinePluginCompiler {
