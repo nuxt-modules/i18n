@@ -38,7 +38,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 
   addServerTemplate({
     filename: '#internal/i18n-options.mjs',
-    getContents: () => generateTemplateNuxtI18nOptions(ctx, true),
+    getContents: () => generateTemplateNuxtI18nOptions(ctx, true, nuxt),
   })
 
   // resources with an `assetKey` ship as server assets read lazily at runtime (see
