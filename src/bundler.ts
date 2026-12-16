@@ -1,4 +1,4 @@
-import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig, useNuxt } from '@nuxt/kit'
+import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig } from '@nuxt/kit'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n'
 import { toArray } from './utils'
 import { TransformMacroPlugin } from './transform/macros'
@@ -92,8 +92,8 @@ interface DefinePluginCompiler {
 
 export function getDefineConfig(
   ctx: ResolvedI18nContext,
-  server = false,
-  nuxt = useNuxt(),
+  server: boolean,
+  nuxt: Nuxt,
 ) {
   const { options, rawOptions, dynamicLocales, undeliverableLocales, localeFileMetas, localeHashes } = ctx
   // every cache site is guarded per loader (`cache`) or per locale (`isLocaleCacheable`), so this

@@ -1,7 +1,7 @@
-import { useNuxt } from '@nuxt/kit'
 import { STUB_LOADER } from './gen'
 import type { generateLoaderOptions } from './gen'
 import { genArrayFromRaw, genObjectFromRaw, genObjectFromValues, genString } from 'knitwork'
+import type { Nuxt } from '@nuxt/schema'
 import type { ResolvedI18nContext } from './context'
 
 type TemplateNuxtI18nOptions = ReturnType<typeof generateLoaderOptions>
@@ -62,8 +62,8 @@ function genVueI18nConfigHMR(configs: TemplateNuxtI18nOptions['vueI18nConfigs'])
 
 export function generateTemplateNuxtI18nOptions(
   ctx: ResolvedI18nContext,
-  server: boolean = false,
-  nuxt = useNuxt(),
+  server: boolean,
+  nuxt: Nuxt,
 ): string {
   const opts = ctx.loaderOptions
   const codeHMR
