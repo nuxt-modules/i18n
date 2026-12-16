@@ -40,6 +40,48 @@ export function pickNested<T extends object, K extends string>(keys: K[], obj: T
   return result
 }
 
+const isAST = (value: object) => ('type' in value && value.type === 0) || ('t' in value && value.t === 0)
+const LINK_RE = /@(?:\.\w+)?:(?:\{'([^']+)'\}|([^\s{}@|()]+))/g
+
+/** The keys a message links to, from its source or its compiled form */
+function* getLinkedKeys(value: any): Generator<string> {
+  if (typeof value === 'string') {
+    for (const [, quoted, key] of value.matchAll(LINK_RE)) { yield (quoted ?? key)! }
+    return
+  }
+  if (!value || typeof value !== 'object') { return }
+  // compiled linked message, its key is a literal unless it is interpolated
+  if ((value.type ?? value.t) === 6) {
+    const key = value.key ?? value.k
+    const literal = key?.value ?? key?.v
+    if (typeof literal === 'string') { yield literal }
+  }
+  for (const child of Object.values(value)) { yield* getLinkedKeys(child) }
+}
+
+/**
+ * Track keys which have not been looked up in the locales these resolve in, including the messages these link to
+ */
+export function trackKeys(keys: Iterable<string>, chain: string[], messages: Record<string, any>, track: (key: string, locale: string) => void) {
+  const seen = new Set<string>()
+  const visit = (key: string, locales: string[]) => {
+    const id = `${locales[0]}:${key}`
+    if (seen.has(id)) { return }
+    seen.add(id)
+    for (const locale of locales) {
+      const source = messages[locale] ?? {}
+      const value = getNestedValue(source, key.split('[', 1)[0]!) ?? (Object.hasOwn(source, key) ? source[key] : undefined)
+      if (value == null) { continue }
+      track(key, locale)
+      // links resolve in the locale of the message first
+      for (const link of getLinkedKeys(value)) { visit(link, [locale, ...chain]) }
+      // a fallback can have messages which are missing from an object
+      if (typeof value !== 'object' || isAST(value)) { return }
+    }
+  }
+  for (const key of keys) { visit(key, chain) }
+}
+
 function hasParentIn(keys: Set<string>, key: string) {
   for (let dot = key.indexOf('.'); dot !== -1; dot = key.indexOf('.', dot + 1)) {
     if (keys.has(key.slice(0, dot))) { return true }

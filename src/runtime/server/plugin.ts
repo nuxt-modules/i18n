@@ -12,7 +12,7 @@ import {
 } from '#i18n-server-runtime'
 import { initializeI18nContext, tryUseI18nContext } from './context'
 import { createUserLocaleDetector } from './utils/locale-detector'
-import { pickNested } from './utils/messages-utils'
+import { pickNested, trackKeys } from './utils/messages-utils'
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
 import { joinURL, parsePath } from 'ufo'
@@ -141,11 +141,13 @@ export default definePlugin(async (hooks) => {
 
   hooks.onRenderHTML((htmlContext, event) => {
     const ctx = tryUseI18nContext(event)
-    if (__I18N_PRELOAD__) {
-      if (ctx == null || Object.keys(ctx.messages ?? {}).length == 0) { return }
-
+    if (__I18N_PRELOAD__ && ctx && Object.keys(ctx.messages).length) {
       // only the messages used in the current page
       if (__I18N_STRIP_UNUSED__) {
+        if (ctx.preloadedLocale) {
+          const chain = [ctx.preloadedLocale, ...(ctx.localeConfigs?.[ctx.preloadedLocale]?.fallbacks ?? [])]
+          trackKeys(ctx.registeredKeys, chain, ctx.messages, (key, locale) => ctx.trackKey(key, locale))
+        }
         const used: typeof ctx.messages = {}
         for (const locale of Object.keys(ctx.trackMap)) {
           if (!ctx.messages[locale]) { continue }
@@ -154,10 +156,11 @@ export default definePlugin(async (hooks) => {
         ctx.messages = used
       }
 
-      const payload = stringifyMessages(ctx.messages)
+      const { payload, dropped } = stringifyMessages(ctx.messages)
       if (payload != null) {
+        const covered = ctx.preloadedLocale && !dropped ? ` data-locale="${ctx.preloadedLocale}"` : ''
         htmlContext.bodyAppend.unshift(
-          `<script type="application/json" data-nuxt-i18n="${appId}" data-locale="${ctx.preloadedLocale}">${payload}</script>`,
+          `<script type="application/json" data-nuxt-i18n="${appId}"${covered}>${payload}</script>`,
         )
       }
     }
@@ -205,9 +208,9 @@ async function clearHandlerCache() {
  * Drops only the locales `devalue` cannot carry - a message function the build missed (#3880) would
  * otherwise cost every locale its payload. The whole tree is tried first, so it usually costs one pass.
  */
-function stringifyMessages(messages: Record<string, unknown>) {
+function stringifyMessages(messages: Record<string, unknown>): { payload?: string, dropped: boolean } {
   try {
-    return stringify(messages)
+    return { payload: stringify(messages), dropped: false }
   } catch {
     const safe: Record<string, unknown> = {}
     for (const locale of Object.keys(messages)) {
@@ -219,9 +222,10 @@ function stringifyMessages(messages: Record<string, unknown>) {
       }
     }
     try {
-      return stringify(safe)
+      return { payload: stringify(safe), dropped: true }
     } catch (e) {
       console.warn('[nuxt-i18n] Could not serialize the preload payload', e)
+      return { dropped: true }
     }
   }
 }

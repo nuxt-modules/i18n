@@ -35,6 +35,7 @@ export function createI18nContext(): I18nServerContext {
     slp: {},
     localeConfigs: {},
     trackMap: {},
+    registeredKeys: new Set(),
     vueI18nOptions: undefined,
     trackKey(key, locale) {
       this.trackMap[locale] ??= new Set<string>()
@@ -75,7 +76,7 @@ export interface I18nServerContext {
    */
   messages: LocaleMessages<DefineLocaleMessage>
   /**
-   * The locale which can hydrate from `messages`, unset when these may lack messages used by the page
+   * The locale which can hydrate from `messages`, unset when these may lack messages used by the page, the client then requests messages while hydrating
    * @internal
    */
   preloadedLocale?: string
@@ -84,6 +85,11 @@ export interface I18nServerContext {
    * @internal
    */
   trackMap: Record<string, Set<string>>
+  /**
+   * Keys to include which may not be looked up while rendering
+   * @internal
+   */
+  registeredKeys: Set<string>
   /**
    * Track message key for the current request
    * @internal

@@ -130,12 +130,13 @@ export const isPrerenderable = createPrerenderablePredicate({
 export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
   const byRef = new Map<string, object>()
   const merge = i18n.mergeLocaleMessage.bind(i18n) as (locale: string, message: object) => void
+  const get = i18n.getLocaleMessage.bind(i18n)
   const set = i18n.setLocaleMessage.bind(i18n) as (locale: string, message: object) => void
 
   i18n.mergeLocaleMessage = ((locale: string, message: object) => {
     // `deepCopy` shares arrays, which would leave the copy aliased into the cache
     if (byRef.delete(locale)) {
-      set(locale, cloneDeep(i18n.getLocaleMessage(locale)))
+      set(locale, cloneDeep(get(locale)))
     }
     merge(locale, message)
   }) as typeof i18n.mergeLocaleMessage
@@ -158,7 +159,7 @@ export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
     }
     // whatever is present before anything is loaded comes from the vue-i18n config, and filling it
     // in underneath keeps the loaded tree shared instead of deep copying it into the config's
-    set(locale, fillMissing(message, i18n.getLocaleMessage(locale)))
+    set(locale, fillMissing(message, get(locale)))
     byRef.set(locale, message)
   }
 }

@@ -1,12 +1,9 @@
 import { tryUseNuxtApp, useCookie, useNuxtApp, useRequestEvent, useRoute } from '#imports'
 import { getCurrentInstance, ref, watch } from 'vue'
 import { withoutFragment } from 'ufo'
-import { isMessageAST } from '@intlify/core-base'
-import { isObject } from '@intlify/shared'
 import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
-import { getComposer } from '../compatibility'
 import { localePath, localeRoute, switchLocalePath } from '../routing/routing'
 import type { Ref } from 'vue'
 import type { Locale } from 'vue-i18n'
@@ -337,30 +334,6 @@ export function useI18nPreloadKeys(keys: string[]): void {
       return
     }
 
-    const locale = useComposableContext(useNuxtApp()).getLocale()
-    if (!locale) {
-      console.warn('useI18nPreloadKeys(): Could not resolve locale during server-side render.')
-      return
-    }
-
-    const composer = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
-    const postTranslation = composer.getPostTranslationHandler()
-    // translating tracks the messages a message links to
-    const trackLinked = (message: unknown) => {
-      if (isObject(message) && !isMessageAST(message)) {
-        Object.values(message).forEach(trackLinked)
-        return
-      }
-      try {
-        composer.rt(message as string, {}, { missingWarn: false, fallbackWarn: false })
-      } catch {
-        // a message function can expect parameters which are only known when it is rendered
-      }
-    }
-
-    composer.setPostTranslationHandler(null)
-    // looking a key up tracks it in every locale it can fall back to
-    keys.forEach(key => trackLinked(composer.tm(key)))
-    composer.setPostTranslationHandler(postTranslation)
+    for (const key of keys) { ctx.registeredKeys.add(key) }
   }
 }
