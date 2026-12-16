@@ -12,6 +12,7 @@ export default defineNuxtConfig({
     ]
   ],
   i18n: {
+    experimental: { localeDetector: '../locale-detector.ts' },
     locales: [{ code: 'ja', language: 'ja-JP', file: 'ja.json', name: 'Japanese' }]
   }
 })
