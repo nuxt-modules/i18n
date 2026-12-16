@@ -8,6 +8,9 @@ await setup({
   rootDir: fileURLToPath(new URL(`../fixtures/lazy`, import.meta.url)),
   browser: true,
   nuxtConfig: {
+    nitro: {
+      prerender: { routes: ['/about', '/nl/about', '/preload-empty'] }
+    },
     i18n: {
       // enables `stripMessagesPayload`
       experimental: { preload: true },
@@ -56,6 +59,9 @@ describe('experimental.preload', () => {
     expect(await page.locator('#linked-key').innerText()).toEqual('Linked target')
     expect(await page.locator('#array-key').innerText()).toEqual('First item')
     expect(await page.locator('#link-home').innerText()).toEqual(about)
+
+    // locales behind runtime loaders are only loaded on the pages using these
+    expect(requests.some(x => x.endsWith('lazy-locale-de.js'))).toEqual(path === '/de/preload')
 
     await page.click('#show-registered')
     expect(await page.locator('#registered-key').innerText()).toEqual('Registered link')
@@ -137,6 +143,30 @@ describe('experimental.preload', () => {
 
     expect(html).toContain('Local Deeply nested')
     expect(payloadOf(html as string)).toContain('"Deeply nested"')
+  })
+
+  describe('prerendered pages', () => {
+    test('attaches the messages used by the page', async () => {
+      const payload = payloadOf(await $fetch('/about'))
+      expect(payload).toContain('About us')
+      expect(payload).not.toContain('Welcome!')
+    })
+
+    test.each([
+      ['/about', '#about-header', 'About us'],
+      ['/preload-empty', '#empty', 'No messages']
+    ])('%s hydrates from the payload without requesting messages', async (path, selector, text) => {
+      const { page, requests, consoleLogs } = await renderPage(path)
+      expect(await page.locator(selector).innerText()).toEqual(text)
+      expect(messageRequests(requests)).toEqual([])
+      expect(consoleLogs.filter(x => x.type === 'error')).toEqual([])
+    })
+
+    test('requests the messages of a dynamic locale, the payload holds those of the build', async () => {
+      const { page, requests } = await renderPage('/nl/about')
+      expect(await page.locator('#about-header').innerText()).toEqual('Unstable about')
+      expect(messageRequests(requests)).toEqual([expect.stringContaining('/nl/messages.json')])
+    })
   })
 
   describe('requests messages during hydration when the payload can be incomplete', () => {

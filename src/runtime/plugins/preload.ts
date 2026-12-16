@@ -26,7 +26,7 @@ export default defineNuxtPlugin({
       if (!serverI18n) { return }
 
       let tracked = true
-      if (__I18N_STRIP_UNUSED__ && !import.meta.prerender) {
+      if (__I18N_STRIP_UNUSED__) {
         // keys looked up before switching are not tracked for the new locale
         nuxt.hook('i18n:localeSwitched', () => { tracked &&= !Object.keys(serverI18n.trackMap).length })
         // neither are messages read without a key
@@ -36,8 +36,9 @@ export default defineNuxtPlugin({
       nuxt.hook('app:rendered', () => {
         // the page an error recovers to needs other messages than the error page, the client loads
         // messages while hydrating when these are left out
-        if (!tracked || nuxt.payload.error) { return }
-        serverI18n.preloadedLocale = ctx.getLocale()
+        const locale = ctx.getLocale()
+        if (!tracked || nuxt.payload.error || failed.has(locale)) { return }
+        serverI18n.preloadedLocale = locale
         const messages = unref(ctx.vueI18n.global.messages) as LocaleMessages<DefineLocaleMessage>
         for (const k in messages) {
           if (failed.has(k)) { continue }
@@ -71,17 +72,16 @@ function onMessagesRead(composer: Composer, callback: () => void) {
  */
 async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI18n, nuxt: NuxtApp) {
   const script = document.querySelector<HTMLElement>(`[data-nuxt-i18n="${nuxt._id}"]`)
-  const content = script?.textContent
+  if (!script?.textContent) { return }
 
-  const preloadedMessages: LocaleMessages<DefineLocaleMessage> = content && parse(content)
-  const preloadedKeys = Object.keys(preloadedMessages || {})
-
-  if (!preloadedKeys.length) { return }
+  const preloadedMessages: LocaleMessages<DefineLocaleMessage> = parse(script.textContent)
+  // empty when the page does not use messages
+  const preloadedKeys = Object.keys(preloadedMessages)
 
   const prerendered = !!nuxt.payload.prerenderedAt
   const localeConfigs = useLocaleConfigs().value
   // a stripped payload only covers the locale the server rendered, a cached page can resolve another one here
-  const covered = __I18N_STRIP_UNUSED__ && !prerendered ? [script!.dataset.locale!] : preloadedKeys
+  const covered = __I18N_STRIP_UNUSED__ ? [script.dataset.locale!] : preloadedKeys
   const merged = new Set<string>()
   for (const locale of preloadedKeys) {
     if (ctx.usesRuntimeLoaders(locale)) { continue }
@@ -108,7 +108,8 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
 
   for (const locale of covered) {
     const chain = [locale, ...(localeConfigs?.[locale]?.fallbacks ?? [])]
-    if (chain.every(x => merged.has(x) || !localeCodes.includes(x))) {
+    // the server leaves out the locales it did not use
+    if (chain.every(x => merged.has(x) || !preloadedKeys.includes(x))) {
       ctx.preloaded.add(locale)
     }
   }

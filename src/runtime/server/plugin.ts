@@ -144,19 +144,14 @@ export default definePlugin(async (hooks) => {
     if (__I18N_PRELOAD__) {
       if (ctx == null || Object.keys(ctx.messages ?? {}).length == 0) { return }
 
-      // only the messages used in the current page - a prerendered one is served to every visitor,
-      // so it keeps the whole set instead of the first render's keys
-      if (__I18N_STRIP_UNUSED__ && !import.meta.prerender) {
-        const trackedLocales = Object.keys(ctx.trackMap)
-        for (const locale of Object.keys(ctx.messages)) {
-          if (!trackedLocales.includes(locale)) {
-            ctx.messages[locale] = {}
-            continue
-          }
-
-          const usedKeys = Array.from(ctx.trackMap[locale]!)
-          ctx.messages[locale] = pickNested(usedKeys, ctx.messages[locale]!) as unknown as Record<string, string>
+      // only the messages used in the current page
+      if (__I18N_STRIP_UNUSED__) {
+        const used: typeof ctx.messages = {}
+        for (const locale of Object.keys(ctx.trackMap)) {
+          if (!ctx.messages[locale]) { continue }
+          used[locale] = pickNested(Array.from(ctx.trackMap[locale]!), ctx.messages[locale]) as unknown as Record<string, string>
         }
+        ctx.messages = used
       }
 
       const payload = stringifyMessages(ctx.messages)
