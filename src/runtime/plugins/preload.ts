@@ -44,8 +44,7 @@ export default defineNuxtPlugin({
       if (hasPayload && __I18N_STRIP_UNUSED__) {
         const unsub = nuxt.$router.beforeResolve(async (to, from) => {
           if (to.path === from.path) { return }
-          await ctx.loadMessages(ctx.getLocale())
-          unsub()
+          if (await ctx.loadMessages(ctx.getLocale())) { unsub() }
         })
       }
     }

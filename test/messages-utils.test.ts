@@ -58,6 +58,10 @@ describe('pickNested', () => {
     expect(pickNested(['A sentence. With dots.', 'x.y'], source)).toEqual({ 'A sentence. With dots.': 'Text', 'x.y': 'Flat' })
     expect(pickNested(['missing[0]', '[0]'], source)).toEqual({})
 
+    // the path wins over the literal key when it resolves, which is left to vue-i18n on the client
+    expect(pickNested(['list[0]'], { 'list': ['First'], 'list[0]': 'Literal' })).toEqual({ 'list': ['First'], 'list[0]': 'Literal' })
+    expect(pickNested(['list[0]'], { 'list[0]': 'Literal' })).toEqual({ 'list[0]': 'Literal' })
+
     const unresolved = { 'nav': { home: null, about: 'Nested' }, 'nav.home': 'Home', 'nav.about': 'About' }
     expect(pickNested(['nav.home', 'nav.about'], unresolved)).toEqual({ 'nav': { about: 'Nested' }, 'nav.home': 'Home' })
   })

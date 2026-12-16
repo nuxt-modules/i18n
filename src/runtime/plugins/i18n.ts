@@ -92,7 +92,7 @@ export default defineNuxtPlugin({
           await loadAndSetLocale(nuxt, locale)
           await nuxt.runWithContext(() => navigate(nuxt, nuxt.$router.currentRoute.value, locale))
         }
-        composer.loadLocaleMessages = ctx.loadMessages
+        composer.loadLocaleMessages = async (locale) => { await ctx.loadMessages(locale) }
 
         composer.differentDomains = __I18N_DOMAINS__
         composer.defaultLocale = optionsI18n.defaultLocale

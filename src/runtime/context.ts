@@ -61,8 +61,8 @@ export interface NuxtI18nContext {
   getBaseUrl: (locale?: string) => string
   /** Base URL for a locale, ignoring the current host (alternate links) */
   getCanonicalBaseUrl: (locale: string) => string
-  /** Load locale messages */
-  loadMessages: (locale: Locale) => Promise<void>
+  /** Load locale messages, resolves to whether all of them loaded */
+  loadMessages: (locale: Locale) => Promise<boolean>
   composableCtx: ComposableContext
 }
 
@@ -170,7 +170,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const localeCookie = useI18nCookie(detectConfig)
   // `$fetch` is a global before Nuxt 4.5 and a `#build/fetch` export after, Nuxt 5 drops the global in the app
   const $fetch = useRequestFetch()
-  const loadMap = new Set<string>()
+  const loadMap = new Map<string, boolean>()
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
@@ -323,15 +323,17 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     getCanonicalBaseUrl,
     loadMessages: async (locale: string) => {
       // prevent multiple loads during hydration
-      if (nuxt.isHydrating && loadMap.has(locale)) { return }
+      if (nuxt.isHydrating && loadMap.has(locale)) { return loadMap.get(locale)! }
 
+      let loaded = true
       try {
         const fallbacks = getLocaleConfig(locale)?.fallbacks ?? []
         const chain = fallbacks.includes(locale) ? fallbacks : [...fallbacks, locale]
         // the endpoint merges a locale with its fallbacks, so one request covers a chain of them -
         // except for fallbacks an app-context config declares, which nitro never gets to read (#4150)
         if (!__I18N_APP_CONTEXT_CONFIG__ && !chain.some(x => ctx.usesRuntimeLoaders(x))) {
-          return await loadMessagesFromServer(locale)
+          await loadMessagesFromServer(locale)
+          return loaded
         }
         // a mixed chain has to take each locale from whichever source holds it, and one failing
         // fallback should not keep the rest from loading
@@ -339,14 +341,17 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
           try {
             await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k) : loadMessagesFromServer(k))
           } catch (e) {
+            loaded = false
             console.warn(`Failed to load messages for locale "${k}"`, e)
           }
         }))
       } catch (e) {
+        loaded = false
         console.warn(`Failed to load messages for locale "${locale}"`, e)
       } finally {
-        loadMap.add(locale)
+        loadMap.set(locale, loaded)
       }
+      return loaded
     },
     composableCtx: undefined!,
   }

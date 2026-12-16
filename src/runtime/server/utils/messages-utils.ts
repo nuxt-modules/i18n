@@ -22,24 +22,21 @@ export function pickNested<T extends object, K extends string>(keys: K[], obj: T
   const result: Partial<NestedPick<T, K>> = {}
   const picked = new Set<string>()
 
-  for (let key of keys) {
-    let value = getNestedValue(obj, key)
-    // vue-i18n falls back to the key itself when its path leads nowhere
-    if (value == null && Object.hasOwn(obj, key)) {
-      result[key as keyof typeof result] = obj[key as unknown as keyof T] as never
-      continue
-    }
+  for (const key of keys) {
     // `list[0]` - keep everything the brackets select from
-    if (value === undefined && key.includes('[')) {
-      key = key.slice(0, key.indexOf('[')) as K
-      value = getNestedValue(obj, key)
+    const path = key.split('[', 1)[0]!
+    const value = getNestedValue(obj, path)
+    // vue-i18n falls back to the key itself when its path leads nowhere, which is unknown for brackets
+    if ((value == null || path !== key) && Object.hasOwn(obj, key)) {
+      result[key as keyof typeof result] = obj[key as unknown as keyof T] as never
+      if (value == null) { continue }
     }
     // Only include keys that exist in the object
     if (value === undefined) { continue }
     // a picked parent holds this key already, by reference - setting it would write into `obj`
-    if (hasParentIn(picked, key)) { continue }
-    setNestedValue(result, key, value)
-    picked.add(key)
+    if (hasParentIn(picked, path)) { continue }
+    setNestedValue(result, path, value)
+    picked.add(path)
   }
   return result
 }

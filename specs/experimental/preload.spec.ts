@@ -86,6 +86,29 @@ describe('experimental.preload', () => {
     await expect.poll(() => page.locator('#home-header').innerText()).toEqual('Startseite')
   })
 
+  test.each([
+    ['/fr/preload', '**/fr/messages.json', 'Accueil', 'À propos'],
+    // only one locale of the fallback chain fails
+    ['/de/preload', '**/_nuxt/lazy-locale-de.js', 'Startseite', 'Über uns']
+  ])('%s retries messages on every navigation until they are loaded', async (path, failing, home, about) => {
+    const { page, requests } = await renderPage('')
+    await page.route(failing, route => route.abort())
+    await page.goto(url(path))
+    await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
+    await page.locator('#link-home').clickNavigate()
+    await page.locator('#home-header').waitFor()
+    expect(await page.locator('#home-header').innerText()).not.toEqual(home)
+
+    await page.unroute(failing)
+    await page.locator('#link-about').clickNavigate()
+    await expect.poll(() => page.locator('#about-header').innerText()).toEqual(about)
+
+    const loaded = messageRequests(requests).length
+    await page.locator('#link-home').clickNavigate()
+    await expect.poll(() => page.locator('#home-header').innerText()).toEqual(home)
+    expect(messageRequests(requests)).toHaveLength(loaded)
+  })
+
   test('loads the messages of a locale other than the server rendered', async () => {
     const { page, requests } = await renderPage('')
     // what a cache does when it serves the page of one locale to a visitor of another, nuxt navigates
