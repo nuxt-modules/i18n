@@ -1,4 +1,4 @@
-import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig, useNuxt } from '@nuxt/kit'
+import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig } from '@nuxt/kit'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n'
 import { toArray } from './utils'
 import { TransformMacroPlugin } from './transform/macros'
@@ -74,19 +74,15 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     addBuildPlugin(TransformI18nFunctionPlugin(pluginOptions))
   }
 
-  // `staticDeploy` is only known once nitro has applied its preset, which is still before the
-  // bundlers read their config - registering now would freeze the defines that depend on it
-  nuxt.hook('nitro:init', () => {
-    const define = getDefineConfig(ctx)
-    extendViteConfig((config) => {
-      config.define = Object.assign({}, config.define, define)
-    })
-    const definePlugin = {
-      apply: (compiler: DefinePluginCompiler) => new compiler.webpack.DefinePlugin(define).apply(compiler),
-    }
-    addWebpackPlugin(definePlugin)
-    addRspackPlugin(definePlugin)
+  // computed when the bundlers read their config, once nitro (if any) has settled `staticDeploy`
+  extendViteConfig((config) => {
+    config.define = Object.assign({}, config.define, getDefineConfig(ctx, false, nuxt))
   })
+  const definePlugin = {
+    apply: (compiler: DefinePluginCompiler) => new compiler.webpack.DefinePlugin(getDefineConfig(ctx, false, nuxt)).apply(compiler),
+  }
+  addWebpackPlugin(definePlugin)
+  addRspackPlugin(definePlugin)
 }
 
 interface DefinePluginCompiler {
@@ -96,8 +92,8 @@ interface DefinePluginCompiler {
 
 export function getDefineConfig(
   ctx: ResolvedI18nContext,
-  server = false,
-  nuxt = useNuxt(),
+  server: boolean,
+  nuxt: Nuxt,
 ) {
   const { options, rawOptions, dynamicLocales, undeliverableLocales, localeFileMetas, localeHashes } = ctx
   // every cache site is guarded per loader (`cache`) or per locale (`isLocaleCacheable`), so this

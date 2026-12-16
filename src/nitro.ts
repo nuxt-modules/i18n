@@ -28,8 +28,14 @@ import { generateTemplateNuxtI18nOptions } from './template'
 const moduleURL = new URL(import.meta.url)
 
 export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
-  const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3' } as const)
-  if (!serverApi) { return }
+  // `nuxt` is declared to prevent a warning, there is no i18n server runtime for it
+  const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3', nuxt: undefined } as const)
+  if (!serverApi) {
+    // without the i18n server runtime, the app loads every locale and redirects by itself
+    ctx.undeliverableLocales = [...ctx.localeCodes]
+    ctx.options.experimental.nitroContextDetection = false
+    return
+  }
   // `experimental.nitroViteEnvironment` is deprecated, a nuxt 4 host keeps nitro's own build (nuxt/nuxt#37395)
   const viteEnvironment = serverApi === 'nitro3' && nuxt.options.builder === '@nuxt/vite-builder' && !isNuxtMajorVersion(4, nuxt)
 
@@ -38,7 +44,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 
   addServerTemplate({
     filename: '#internal/i18n-options.mjs',
-    getContents: () => generateTemplateNuxtI18nOptions(ctx, true),
+    getContents: () => generateTemplateNuxtI18nOptions(ctx, true, nuxt),
   })
 
   // resources with an `assetKey` ship as server assets read lazily at runtime (see
@@ -205,7 +211,7 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     // the prerender pass builds its own nitro from this config, so this is the only place reaching
     // it - but it runs before the preset is applied, so `staticDeploy` is stale here. Server code
     // reads what derives from it (`__IS_SSG__`, `__I18N_CDN__`) from the app graph instead.
-    nitroConfig.replace = Object.assign({}, nitroConfig.replace, getDefineConfig(ctx, true))
+    nitroConfig.replace = Object.assign({}, nitroConfig.replace, getDefineConfig(ctx, true, nuxt))
   })
 }
 

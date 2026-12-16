@@ -9,6 +9,7 @@
     "preview": "nuxt preview"
   },
   "devDependencies": {
+    "@nuxt/vite-server": "npm:@nuxt/vite-server-nightly@5x",
     "@nuxtjs/i18n": "latest",
     "nuxt": "npm:nuxt-nightly@5x"
   }
