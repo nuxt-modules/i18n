@@ -25,7 +25,7 @@ export function pickNested<T extends object, K extends string>(keys: K[], obj: T
   for (let key of keys) {
     let value = getNestedValue(obj, key)
     // vue-i18n falls back to the key itself when its path leads nowhere
-    if (value === undefined && Object.hasOwn(obj, key)) {
+    if (value == null && Object.hasOwn(obj, key)) {
       result[key as keyof typeof result] = obj[key as unknown as keyof T] as never
       continue
     }

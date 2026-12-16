@@ -57,6 +57,9 @@ describe('pickNested', () => {
     expect(pickNested(['list.items[1]'], source)).toEqual({ list: { items: ['a', 'b'] } })
     expect(pickNested(['A sentence. With dots.', 'x.y'], source)).toEqual({ 'A sentence. With dots.': 'Text', 'x.y': 'Flat' })
     expect(pickNested(['missing[0]', '[0]'], source)).toEqual({})
+
+    const unresolved = { 'nav': { home: null, about: 'Nested' }, 'nav.home': 'Home', 'nav.about': 'About' }
+    expect(pickNested(['nav.home', 'nav.about'], unresolved)).toEqual({ 'nav': { about: 'Nested' }, 'nav.home': 'Home' })
   })
 
   test('skips keys missing from the source', () => {

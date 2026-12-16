@@ -54,6 +54,9 @@ describe('experimental.preload', () => {
     expect(await page.locator('#array-key').innerText()).toEqual('First item')
     expect(await page.locator('#link-home').innerText()).toEqual(about)
 
+    await page.click('#show-registered')
+    expect(await page.locator('#registered-key').innerText()).toEqual('Registered link')
+
     expect(messageRequests(requests)).toEqual([])
     expect(consoleLogs.filter(x => x.type === 'error')).toEqual([])
     expect(pageErrors).toEqual([])
@@ -67,6 +70,20 @@ describe('experimental.preload', () => {
 
     await expect.poll(() => page.locator('#home-header').innerText()).toEqual('Accueil')
     expect(messageRequests(requests)).toEqual([expect.stringContaining('/fr/messages.json')])
+  })
+
+  test('retries messages which failed to load on the first navigation', async () => {
+    const { page } = await renderPage('')
+    const chunk = '**/_nuxt/lazy-locale-de.js'
+    await page.route(chunk, route => route.abort())
+    await page.goto(url('/de/preload'))
+    await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
+    expect(await page.locator('#link-home').innerText()).not.toEqual('Über uns')
+
+    await page.unroute(chunk)
+    await page.locator('#link-home').clickNavigate()
+
+    await expect.poll(() => page.locator('#home-header').innerText()).toEqual('Startseite')
   })
 
   test('loads the messages of a locale other than the server rendered', async () => {

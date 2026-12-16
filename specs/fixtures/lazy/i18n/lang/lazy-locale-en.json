@@ -12,6 +12,8 @@
     "directive": "Directive",
     "linked": "Linked @:nested.target",
     "target": "target",
-    "list": ["First item"]
+    "list": ["First item"],
+    "registered": "Registered @:nested.unrendered",
+    "unrendered": "link"
   }
 }

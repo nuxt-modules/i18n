@@ -342,7 +342,15 @@ export function useI18nPreloadKeys(keys: string[]): void {
     }
 
     // looking a key up tracks it in every locale it can fall back to
-    const { te } = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
-    for (const k of keys) { te(k) }
+    const { t, te } = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
+    for (const k of keys) {
+      if (!te(k)) { continue }
+      try {
+        // translating also tracks the messages it links to
+        t(k, {}, { missingWarn: false, fallbackWarn: false })
+      } catch {
+        // a message function can expect parameters which are only known when it is rendered
+      }
+    }
   }
 }

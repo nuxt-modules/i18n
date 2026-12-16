@@ -35,13 +35,13 @@ export default defineNuxtPlugin({
     }
 
     if (import.meta.client) {
-      await mergePayloadMessages(ctx, ctx.vueI18n.global, nuxt)
+      const hasPayload = await mergePayloadMessages(ctx, ctx.vueI18n.global, nuxt)
 
       /**
        * Ensure complete messages are loaded before switching page for the first time
        * in case preloaded messages are a subset due to unused key stripping
        */
-      if (ctx.preloaded.size && __I18N_STRIP_UNUSED__) {
+      if (hasPayload && __I18N_STRIP_UNUSED__) {
         const unsub = nuxt.$router.beforeResolve(async (to, from) => {
           if (to.path === from.path) { return }
           await ctx.loadMessages(ctx.getLocale())
@@ -53,7 +53,7 @@ export default defineNuxtPlugin({
 })
 
 /**
- * Merge preloaded messages from serialized messages payload
+ * Merge preloaded messages from serialized messages payload, returns whether there was one
  */
 async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI18n, nuxt: NuxtApp) {
   const content = document.querySelector(`[data-nuxt-i18n="${nuxt._id}"]`)?.textContent
@@ -61,7 +61,7 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
   const preloadedMessages: LocaleMessages<DefineLocaleMessage> = content && parse(content)
   const preloadedKeys = Object.keys(preloadedMessages || {})
 
-  if (!preloadedKeys.length) { return }
+  if (!preloadedKeys.length) { return false }
 
   const prerendered = !!nuxt.payload.prerenderedAt
   const localeConfigs = useLocaleConfigs().value
@@ -97,4 +97,6 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
       ctx.preloaded.add(locale)
     }
   }
+
+  return true
 }
