@@ -63,6 +63,8 @@ export interface NuxtI18nContext {
   getCanonicalBaseUrl: (locale: string) => string
   /** Load locale messages, resolves to whether all of them loaded */
   loadMessages: (locale: Locale) => Promise<boolean>
+  /** Load locale messages unless all of them loaded before */
+  completeMessages: (locale: Locale) => Promise<void>
   composableCtx: ComposableContext
 }
 
@@ -352,6 +354,9 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
         loadMap.set(locale, loaded)
       }
       return loaded
+    },
+    completeMessages: async (locale: string) => {
+      if (!loadMap.get(locale)) { await ctx.loadMessages(locale) }
     },
     composableCtx: undefined!,
   }

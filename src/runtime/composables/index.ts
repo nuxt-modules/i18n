@@ -1,6 +1,8 @@
 import { tryUseNuxtApp, useCookie, useNuxtApp, useRequestEvent, useRoute } from '#imports'
 import { getCurrentInstance, ref, watch } from 'vue'
 import { withoutFragment } from 'ufo'
+import { isMessageAST } from '@intlify/core-base'
+import { isObject } from '@intlify/shared'
 import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
@@ -328,7 +330,7 @@ export function defineI18nRoute(route: I18nRoute | false): void {
  * ```
  */
 export function useI18nPreloadKeys(keys: string[]): void {
-  if (import.meta.server) {
+  if (import.meta.server && __I18N_STRIP_UNUSED__) {
     const ctx = useRequestEvent()?.context?.nuxtI18n
     if (ctx == null) {
       console.warn('useI18nPreloadKeys(): `nuxtI18n` server context is accessible.')
@@ -341,16 +343,24 @@ export function useI18nPreloadKeys(keys: string[]): void {
       return
     }
 
-    // looking a key up tracks it in every locale it can fall back to
-    const { t, te } = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
-    for (const k of keys) {
-      if (!te(k)) { continue }
+    const composer = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
+    const postTranslation = composer.getPostTranslationHandler()
+    // translating tracks the messages a message links to
+    const trackLinked = (message: unknown) => {
+      if (isObject(message) && !isMessageAST(message)) {
+        Object.values(message).forEach(trackLinked)
+        return
+      }
       try {
-        // translating also tracks the messages it links to
-        t(k, {}, { missingWarn: false, fallbackWarn: false })
+        composer.rt(message as string, {}, { missingWarn: false, fallbackWarn: false })
       } catch {
         // a message function can expect parameters which are only known when it is rendered
       }
     }
+
+    composer.setPostTranslationHandler(null)
+    // looking a key up tracks it in every locale it can fall back to
+    keys.forEach(key => trackLinked(composer.tm(key)))
+    composer.setPostTranslationHandler(postTranslation)
   }
 }

@@ -14,6 +14,9 @@
     "target": "target",
     "list": ["First item"],
     "registered": "Registered @:nested.unrendered",
-    "unrendered": "link"
+    "unrendered": "link",
+    "group": { "first": "Grouped @:nested.unrendered" },
+    "guarded": "Guarded",
+    "recovered": "Recovered"
   }
 }

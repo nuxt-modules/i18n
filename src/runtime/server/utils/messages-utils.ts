@@ -26,13 +26,12 @@ export function pickNested<T extends object, K extends string>(keys: K[], obj: T
     // `list[0]` - keep everything the brackets select from
     const path = key.split('[', 1)[0]!
     const value = getNestedValue(obj, path)
-    // vue-i18n falls back to the key itself when its path leads nowhere, which is unknown for brackets
-    if ((value == null || path !== key) && Object.hasOwn(obj, key)) {
+    // vue-i18n falls back to the key itself when its path leads nowhere, keeping both leaves that to the client
+    if (Object.hasOwn(obj, key)) {
       result[key as keyof typeof result] = obj[key as unknown as keyof T] as never
-      if (value == null) { continue }
     }
     // Only include keys that exist in the object
-    if (value === undefined) { continue }
+    if (value == null) { continue }
     // a picked parent holds this key already, by reference - setting it would write into `obj`
     if (hasParentIn(picked, path)) { continue }
     setNestedValue(result, path, value)

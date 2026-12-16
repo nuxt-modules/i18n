@@ -162,7 +162,7 @@ export default definePlugin(async (hooks) => {
       const payload = stringifyMessages(ctx.messages)
       if (payload != null) {
         htmlContext.bodyAppend.unshift(
-          `<script type="application/json" data-nuxt-i18n="${appId}">${payload}</script>`,
+          `<script type="application/json" data-nuxt-i18n="${appId}" data-locale="${ctx.preloadedLocale}">${payload}</script>`,
         )
       }
     }

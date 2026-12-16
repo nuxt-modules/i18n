@@ -62,8 +62,12 @@ describe('pickNested', () => {
     expect(pickNested(['list[0]'], { 'list': ['First'], 'list[0]': 'Literal' })).toEqual({ 'list': ['First'], 'list[0]': 'Literal' })
     expect(pickNested(['list[0]'], { 'list[0]': 'Literal' })).toEqual({ 'list[0]': 'Literal' })
 
+    // vue-i18n does not parse this path
+    const quoted = { 'Don\'t': { stop: 'Nested' }, 'Don\'t.stop': 'Literal' }
+    expect(pickNested(['Don\'t.stop'], quoted)).toEqual(quoted)
+
     const unresolved = { 'nav': { home: null, about: 'Nested' }, 'nav.home': 'Home', 'nav.about': 'About' }
-    expect(pickNested(['nav.home', 'nav.about'], unresolved)).toEqual({ 'nav': { about: 'Nested' }, 'nav.home': 'Home' })
+    expect(pickNested(['nav.home', 'nav.about'], unresolved)).toEqual({ 'nav': { about: 'Nested' }, 'nav.home': 'Home', 'nav.about': 'About' })
   })
 
   test('skips keys missing from the source', () => {

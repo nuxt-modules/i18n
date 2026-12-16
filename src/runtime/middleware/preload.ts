@@ -1,0 +1,19 @@
+import { defineNuxtRouteMiddleware, useNuxtApp } from '#imports'
+import { useNuxtI18nContext } from '../context'
+import { detectLocale } from '../utils'
+
+/**
+ * Loads the complete messages before navigating away from a page with a subset of these, registered
+ * ahead of the middleware of the app since that can translate as well
+ */
+export default defineNuxtRouteMiddleware((to, from) => {
+  if (import.meta.server || !__I18N_STRIP_UNUSED__ || to.path === from.path) { return }
+
+  const nuxt = useNuxtApp()
+  const ctx = useNuxtI18nContext(nuxt)
+  const locale = ctx.getLocale()
+  // switching to another locale loads its messages
+  if (detectLocale(nuxt, to) === locale) {
+    return ctx.completeMessages(locale)
+  }
+})

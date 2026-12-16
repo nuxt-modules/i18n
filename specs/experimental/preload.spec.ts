@@ -12,12 +12,15 @@ await setup({
       // enables `stripMessagesPayload`
       experimental: { preload: true },
       // `de` holds message functions, which `devalue` cannot carry
-      locales: [{ code: 'de', language: 'de-DE', file: 'lazy-locale-de.ts', name: 'Deutsch' }]
+      locales: [
+        { code: 'de', language: 'de-DE', file: 'lazy-locale-de.ts', name: 'Deutsch' },
+        { code: 'nl', language: 'nl-NL', file: { path: 'lazy-locale-unstable.ts', cache: false }, name: 'Nederlands' }
+      ]
     }
   }
 })
 
-const payloadOf = (html: string) => /data-nuxt-i18n="[^"]*">([\s\S]*?)<\/script>/.exec(html)?.[1]
+const payloadOf = (html: string) => /data-nuxt-i18n="[^"]*"[^>]*>([\s\S]*?)<\/script>/.exec(html)?.[1]
 const messageRequests = (requests: string[]) => requests.filter(x => x.endsWith('/messages.json'))
 
 describe('experimental.preload', () => {
@@ -56,6 +59,9 @@ describe('experimental.preload', () => {
 
     await page.click('#show-registered')
     expect(await page.locator('#registered-key').innerText()).toEqual('Registered link')
+    expect(await page.locator('#registered-group-key').innerText()).toEqual('Grouped link')
+    // a server rendered count which differs would be logged as a hydration mismatch
+    expect(await page.locator('#handled').innerText()).toEqual('0')
 
     expect(messageRequests(requests)).toEqual([])
     expect(consoleLogs.filter(x => x.type === 'error')).toEqual([])
@@ -107,6 +113,61 @@ describe('experimental.preload', () => {
     await page.locator('#link-home').clickNavigate()
     await expect.poll(() => page.locator('#home-header').innerText()).toEqual(home)
     expect(messageRequests(requests)).toHaveLength(loaded)
+  })
+
+  test('loads the complete messages before the middleware of the first navigation', async () => {
+    const { page, requests } = await renderPage('/preload')
+    await page.locator('#link-guarded').click()
+
+    await expect.poll(() => page.locator('#guarded').innerText()).toEqual('Guarded')
+    expect(messageRequests(requests)).toHaveLength(1)
+  })
+
+  test('loads the complete messages when the client shows an error', async () => {
+    const { page, requests } = await renderPage('/preload')
+    await page.evaluate(() => window.useNuxtApp?.().hooks.callHook('app:error', new Error('client error')))
+
+    expect(messageRequests(requests)).toHaveLength(1)
+  })
+
+  test('keeps global messages linked by local messages during concurrent requests', async () => {
+    const local = $fetch('/preload-local')
+    await new Promise(resolve => setTimeout(resolve, 100))
+    const [html] = await Promise.all([local, $fetch('/preload')])
+
+    expect(html).toContain('Local Deeply nested')
+    expect(payloadOf(html as string)).toContain('"Deeply nested"')
+  })
+
+  describe('requests messages during hydration when the payload can be incomplete', () => {
+    test('messages read without a key', async () => {
+      const { page, requests, pageErrors } = await renderPage('/preload-raw')
+      expect(await page.locator('#raw-message').innerText()).toEqual('Homepage')
+      expect(messageRequests(requests)).toHaveLength(1)
+      expect(pageErrors).toEqual([])
+    })
+
+    test('a page recovering from a server error', async () => {
+      const { page } = await renderPage('/preload-error')
+      await page.evaluate(() => {
+        window.useNuxtApp!().payload.error = undefined
+      })
+      await page.locator('#recovered').waitFor()
+      expect(await page.locator('#recovered').innerText()).toEqual('Recovered')
+    })
+
+    test('messages which failed to load on the server', async () => {
+      await $fetch('/api/fail-locale?fail=true')
+      const html = await $fetch('/nl/preload') as string
+      await $fetch('/api/fail-locale?fail=false')
+
+      const { page, requests } = await renderPage('')
+      await page.route(url('/nl/preload'), route => route.fulfill({ contentType: 'text/html', body: html }))
+      await page.goto(url('/nl/preload'))
+
+      await expect.poll(() => page.locator('#link-home').innerText()).toEqual('Unstable about')
+      expect(messageRequests(requests)).toEqual([expect.stringContaining('/nl/messages.json')])
+    })
   })
 
   test('loads the messages of a locale other than the server rendered', async () => {

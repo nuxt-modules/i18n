@@ -1,7 +1,7 @@
 import { computed, ref, toRaw, watch } from 'vue'
 import { createI18n } from 'vue-i18n'
 import { resolveValue } from '@intlify/core-base'
-import { defineNuxtPlugin, prerenderRoutes, useRequestEvent, useRequestURL } from '#imports'
+import { defineNuxtPlugin, prerenderRoutes, tryUseNuxtApp, useRequestEvent, useRequestURL } from '#imports'
 import { localeCodes, normalizedLocales } from '#build/i18n-options.mjs'
 import { loadAndSetLocale, navigate } from '../utils'
 import { extendI18n } from '../routing/i18n'
@@ -176,18 +176,25 @@ export default defineNuxtPlugin({
  */
 function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerContext) {
   const resolve = options.messageResolver ?? resolveValue
+  const localesOf = new WeakMap<object, string[]>()
   const i18n = createI18n({
     ...options,
     messageResolver(message, key) {
-      const target = toRaw(message)
-      const messages = toRaw(composer.messages.value) as Record<string, unknown>
-      for (const locale of Object.keys(messages)) {
-        if (toRaw(messages[locale]) === target) { serverI18n.trackKey(key, locale) }
+      const target = toRaw(message) as object
+      let locales = localesOf.get(target)
+      if (!locales) {
+        const all = toRaw(messages.value) as Record<string, unknown>
+        locales = Object.keys(all).filter(locale => toRaw(all[locale]) === target)
+        locales.length && localesOf.set(target, locales)
       }
+      // local composers resolve linked messages through the app vue-i18n created last, which can be that of another request
+      const ctx = tryUseNuxtApp()?.ssrContext?.event.context.nuxtI18n ?? serverI18n
+      for (const locale of locales) { ctx.trackKey(key, locale) }
       return resolve(message, key)
     },
   })
   const composer = getComposer(i18n)
+  const messages = composer.messages
 
   // vue-i18n leaves the flat keys of its initial messages alone when given a resolver
   if (options.flatJson && !options.messageResolver) {

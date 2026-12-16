@@ -1,12 +1,21 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useI18nPreloadKeys, useLocalePath } from '#i18n'
+import { useState } from '#imports'
+import { useI18n, useI18nPreloadKeys, useLocalePath } from '#i18n'
 
 const localePath = useLocalePath()
 const show = ref(false)
+const guarded = useState('guarded', () => '')
+const { setPostTranslationHandler } = useI18n()
 
 // `greeting` is a message function in `de` which throws without its parameters, and missing elsewhere
-useI18nPreloadKeys(['nested.registered', 'greeting'])
+let handled = 0
+setPostTranslationHandler((message) => {
+  handled++
+  return message
+})
+useI18nPreloadKeys(['nested.registered', 'nested.group', 'greeting'])
+setPostTranslationHandler(null)
 </script>
 
 <template>
@@ -20,7 +29,13 @@ useI18nPreloadKeys(['nested.registered', 'greeting'])
     <i18n-n id="number" :value="1234" tag="p" />
     <i18n-d id="date" :value="new Date(Date.UTC(2020, 0, 15, 12))" tag="p" />
     <button id="show-registered" @click="show = true">show</button>
-    <p v-if="show" id="registered-key">{{ $t('nested.registered') }}</p>
+    <template v-if="show">
+      <p id="registered-key">{{ $t('nested.registered') }}</p>
+      <p id="registered-group-key">{{ $t('nested.group.first') }}</p>
+    </template>
+    <p id="handled">{{ handled }}</p>
+    <p id="guarded">{{ guarded }}</p>
+    <NuxtLink id="link-guarded" :to="localePath('/preload-guarded')">guarded</NuxtLink>
     <NuxtLink id="link-home" :to="localePath('/')">{{ $t('about') }}</NuxtLink>
   </div>
 </template>

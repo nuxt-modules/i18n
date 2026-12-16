@@ -103,7 +103,7 @@ export function getDefineConfig(
   const isCacheEnabled = cacheLifetime >= 0 && (!nuxt.options.dev || !!options.experimental.devCache)
 
   // `stripMessagesPayload` is enabled by default when `experimental.preload` is set to true
-  const stripMessagesPayload = rawOptions.experimental?.stripMessagesPayload ?? !!options.experimental.preload
+  const stripMessagesPayload = !!options.experimental.preload && (rawOptions.experimental?.stripMessagesPayload ?? true)
 
   const common = {
     __IS_SSR__: String(ctx.ssr),
