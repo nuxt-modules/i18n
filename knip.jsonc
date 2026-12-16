@@ -22,7 +22,9 @@
       ],
       "ignoreDependencies": [
         // auto imports
-        "@intlify/utils"
+        "@intlify/utils",
+        // aliased in `src/module.ts`
+        "@intlify/core-base"
       ],
       "ignore": [
         "{specs,test}/{fixtures,mocks}/**"

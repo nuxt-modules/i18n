@@ -3,7 +3,7 @@ import { unref } from 'vue'
 import { defineNuxtPlugin } from '#app'
 import { localeCodes, localeLoaders } from '#build/i18n-options.mjs'
 import { getLocaleMessagesMergedCached } from '../shared/messages'
-import { type NuxtI18nContext, useNuxtI18nContext } from '../context'
+import { type NuxtI18nContext, isPrerenderable, useLocaleConfigs, useNuxtI18nContext, useResolvedLocale } from '../context'
 
 import type { Composer, DefineLocaleMessage, LocaleMessages, VueI18n } from 'vue-i18n'
 import type { NuxtApp } from '#app'
@@ -20,8 +20,6 @@ export default defineNuxtPlugin({
       for (const locale of localeCodes) {
         await ctx.loadMessages(locale)
       }
-
-      ctx.preloaded = true
 
       const serverI18n = nuxt.ssrContext?.event.context.nuxtI18n
       // set server context messages
@@ -43,7 +41,7 @@ export default defineNuxtPlugin({
        * Ensure complete messages are loaded before switching page for the first time
        * in case preloaded messages are a subset due to unused key stripping
        */
-      if (ctx.preloaded && __I18N_STRIP_UNUSED__) {
+      if (ctx.preloaded.size && __I18N_STRIP_UNUSED__) {
         const unsub = nuxt.$router.beforeResolve(async (to, from) => {
           if (to.path === from.path) { return }
           await ctx.loadMessages(ctx.getLocale())
@@ -65,11 +63,18 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
 
   if (!preloadedKeys.length) { return }
 
+  const prerendered = !!nuxt.payload.prerenderedAt
+  const localeConfigs = useLocaleConfigs().value
+  // a stripped payload only covers the locale the server rendered, a cached page can resolve another one here
+  const covered = __I18N_STRIP_UNUSED__ && !prerendered ? [useResolvedLocale().value || ctx.getLocale()] : preloadedKeys
+  const merged = new Set<string>()
   for (const locale of preloadedKeys) {
     if (ctx.usesRuntimeLoaders(locale)) { continue }
     const messages = preloadedMessages[locale]
     if (messages) {
       i18n.mergeLocaleMessage(locale, messages)
+      // a prerendered page holds a build-time snapshot of a dynamic locale, the live messages replace it
+      if (!prerendered || isPrerenderable(locale)) { merged.add(locale) }
     }
   }
 
@@ -80,10 +85,16 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
   results.forEach((result, i) => {
     if (result.status === 'fulfilled') {
       i18n.mergeLocaleMessage(reloaded[i]!, result.value)
+      merged.add(reloaded[i]!)
     } else {
       console.warn(`Failed to load messages for locale "${reloaded[i]}"`, result.reason)
     }
   })
 
-  ctx.preloaded = true
+  for (const locale of covered) {
+    const chain = [locale, ...(localeConfigs?.[locale]?.fallbacks ?? [])]
+    if (chain.every(x => merged.has(x) || !localeCodes.includes(x))) {
+      ctx.preloaded.add(locale)
+    }
+  }
 }

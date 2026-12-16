@@ -4,6 +4,7 @@ import { withoutFragment } from 'ufo'
 import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
+import { getComposer } from '../compatibility'
 import { localePath, localeRoute, switchLocalePath } from '../routing/routing'
 import type { Ref } from 'vue'
 import type { Locale } from 'vue-i18n'
@@ -340,8 +341,8 @@ export function useI18nPreloadKeys(keys: string[]): void {
       return
     }
 
-    for (const k of keys) {
-      ctx?.trackKey(k, locale)
-    }
+    // looking a key up tracks it in every locale it can fall back to
+    const { te } = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
+    for (const k of keys) { te(k) }
   }
 }

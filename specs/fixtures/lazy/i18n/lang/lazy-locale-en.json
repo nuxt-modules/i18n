@@ -7,6 +7,11 @@
   "dynamicTime": "Not dynamic",
   "welcome": "Welcome!",
   "nested": {
-    "deep": "Deeply nested"
+    "deep": "Deeply nested",
+    "component": "Component {0}",
+    "directive": "Directive",
+    "linked": "Linked @:nested.target",
+    "target": "target",
+    "list": ["First item"]
   }
 }

@@ -38,8 +38,8 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Initial request/visit */
   initial: boolean
-  /** Locale messages attached during SSR and loaded during hydration */
-  preloaded: boolean
+  /** Locales which can hydrate from the messages attached during SSR, these may be a subset of their messages */
+  preloaded: Set<string>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
   redirectStatusCode: number
@@ -264,7 +264,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
-    preloaded: false,
+    preloaded: new Set(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
     redirectStatusCode: runtimeI18n.redirectStatusCode ?? 302,

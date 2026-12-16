@@ -52,6 +52,13 @@ describe('pickNested', () => {
     expect(pickNested(['toString', 'form.valueOf'], source)).toEqual({})
   })
 
+  test('picks the keys vue-i18n resolves in other ways than a dot path', () => {
+    const source = { 'list': { items: ['a', 'b'], other: 'c' }, 'A sentence. With dots.': 'Text', 'x.y': 'Flat' }
+    expect(pickNested(['list.items[1]'], source)).toEqual({ list: { items: ['a', 'b'] } })
+    expect(pickNested(['A sentence. With dots.', 'x.y'], source)).toEqual({ 'A sentence. With dots.': 'Text', 'x.y': 'Flat' })
+    expect(pickNested(['missing[0]', '[0]'], source)).toEqual({})
+  })
+
   test('skips keys missing from the source', () => {
     expect(pickNested(['nav.missing', 'nope'], messages)).toEqual({})
   })

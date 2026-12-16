@@ -1,14 +1,16 @@
 import { fileURLToPath } from 'node:url'
 import { describe, expect, test } from 'vitest'
 
-import { $fetch, setup } from '../utils'
+import { renderPage } from '../helper'
+import { $fetch, setup, url } from '../utils'
 
 await setup({
   rootDir: fileURLToPath(new URL(`../fixtures/lazy`, import.meta.url)),
+  browser: true,
   nuxtConfig: {
     i18n: {
-      // stripping would blank every locale the rendered page did not use, hiding what is asserted
-      experimental: { preload: true, stripMessagesPayload: false },
+      // enables `stripMessagesPayload`
+      experimental: { preload: true },
       // `de` holds message functions, which `devalue` cannot carry
       locales: [{ code: 'de', language: 'de-DE', file: 'lazy-locale-de.ts', name: 'Deutsch' }]
     }
@@ -16,23 +18,66 @@ await setup({
 })
 
 const payloadOf = (html: string) => /data-nuxt-i18n="[^"]*">([\s\S]*?)<\/script>/.exec(html)?.[1]
+const messageRequests = (requests: string[]) => requests.filter(x => x.endsWith('/messages.json'))
 
 describe('experimental.preload', () => {
-  test('attaches the messages payload during SSR', async () => {
+  test('attaches the messages used by the page during SSR', async () => {
     const payload = payloadOf(await $fetch('/'))
     expect(payload).toContain('Homepage')
-    expect(payload).toContain('Accueil')
+    expect(payload).not.toContain('Deeply nested')
+    expect(payload).not.toContain('Accueil')
   })
 
   test('(#3880) a locale holding message functions does not cost the others their payload', async () => {
     // serializing `de` used to throw and drop the whole script, not just that locale - it is left
     // out deliberately instead, since the client loads it from its own chunk
     const payload = payloadOf(await $fetch('/de'))
-    expect(payload).toContain('Homepage')
+    expect(payload).toContain('This is the danger')
     expect(payload).not.toContain('Startseite')
   })
 
   test('the locale behind message functions still renders', async () => {
     expect(await $fetch('/de')).toContain('Startseite')
+  })
+
+  test.each([
+    ['/preload', 'About us'],
+    // the `nested` messages only exist in the fallback locale
+    ['/fr/preload', 'À propos'],
+    ['/de/preload', 'Über uns']
+  ])('%s hydrates from the payload without requesting messages', async (path, about) => {
+    const { page, requests, consoleLogs, pageErrors } = await renderPage(path)
+
+    expect(await page.locator('#component-key').innerText()).toEqual('Component slot')
+    expect(await page.locator('#directive-key').innerText()).toEqual('Directive')
+    expect(await page.locator('#linked-key').innerText()).toEqual('Linked target')
+    expect(await page.locator('#array-key').innerText()).toEqual('First item')
+    expect(await page.locator('#link-home').innerText()).toEqual(about)
+
+    expect(messageRequests(requests)).toEqual([])
+    expect(consoleLogs.filter(x => x.type === 'error')).toEqual([])
+    expect(pageErrors).toEqual([])
+  })
+
+  test('loads the complete messages on the first navigation', async () => {
+    const { page, requests } = await renderPage('/fr/preload')
+    expect(messageRequests(requests)).toEqual([])
+
+    await page.locator('#link-home').clickNavigate()
+
+    await expect.poll(() => page.locator('#home-header').innerText()).toEqual('Accueil')
+    expect(messageRequests(requests)).toEqual([expect.stringContaining('/fr/messages.json')])
+  })
+
+  test('loads the messages of a locale other than the server rendered', async () => {
+    const { page, requests } = await renderPage('')
+    // what a cache does when it serves the page of one locale to a visitor of another, nuxt navigates
+    // to the path in its payload
+    const html = (await $fetch('/preload')).replace('"\\u002Fpreload"', '"\\u002Ffr\\u002Fpreload"')
+    await page.route(url('/fr/preload'), route => route.fulfill({ contentType: 'text/html', body: html }))
+    await page.goto(url('/fr/preload'))
+
+    await expect.poll(() => page.locator('#link-home').innerText()).toEqual('À propos')
+    expect(messageRequests(requests)).toEqual([expect.stringContaining('/fr/messages.json')])
   })
 })
