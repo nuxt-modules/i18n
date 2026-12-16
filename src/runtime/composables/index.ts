@@ -314,10 +314,8 @@ export function defineI18nRoute(route: I18nRoute | false): void {
 /**
  * Register translation keys for preloading
  *
- * This is used to track keys to include in the preloaded messages which
- * otherwise would not be included during SSR.
- *
- * Examples of keys to register are dynamically or conditionally rendered translations (e.g. inside `v-if` or using computed keys).
+ * The keys a page can use are collected while building and rendering. Only keys which are put together at
+ * runtime and not rendered on the server have to be registered, otherwise looking these up loads the complete messages.
  *
  * @param keys - The translation keys to preload
  *

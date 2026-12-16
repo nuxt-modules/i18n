@@ -43,6 +43,13 @@ export function pickNested<T extends object, K extends string>(keys: K[], obj: T
 const isAST = (value: object) => ('type' in value && value.type === 0) || ('t' in value && value.t === 0)
 const LINK_RE = /@(?:\.\w+)?:(?:\{'([^']+)'\}|([^\s{}@|()]+))/g
 
+function getMessage(source: any, key: string) {
+  if (!source) { return }
+  return getNestedValue(source, key.split('[', 1)[0]!) ?? (Object.hasOwn(source, key) ? source[key] : undefined)
+}
+
+export const hasMessage = (source: unknown, key: string) => getMessage(source, key) != null
+
 /** The keys a message links to, from its source or its compiled form */
 function* getLinkedKeys(value: any): Generator<string> {
   if (typeof value === 'string') {
@@ -69,8 +76,7 @@ export function trackKeys(keys: Iterable<string>, chain: string[], messages: Rec
     if (seen.has(id)) { return }
     seen.add(id)
     for (const locale of locales) {
-      const source = messages[locale] ?? {}
-      const value = getNestedValue(source, key.split('[', 1)[0]!) ?? (Object.hasOwn(source, key) ? source[key] : undefined)
+      const value = getMessage(messages[locale], key)
       if (value == null) { continue }
       track(key, locale)
       // links resolve in the locale of the message first

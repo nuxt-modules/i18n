@@ -34,6 +34,7 @@ export default defineNuxtPlugin({
       }
 
       nuxt.hook('app:rendered', () => {
+        serverI18n.renderedModules = [...((nuxt.ssrContext as { modules?: Set<string> }).modules ?? [])]
         // the page an error recovers to needs other messages than the error page
         const locale = ctx.getLocale()
         if (tracked && !nuxt.payload.error && !failed.has(locale)) { serverI18n.preloadedLocale = locale }
@@ -75,6 +76,7 @@ async function mergePayloadMessages(ctx: NuxtI18nContext, i18n: Composer | VueI1
   if (!script?.textContent) { return }
 
   const preloadedMessages: LocaleMessages<DefineLocaleMessage> = parse(script.textContent)
+  for (const key of JSON.parse(script.dataset.missing || '[]')) { ctx.missingKeys.add(key) }
   // empty when the page does not use messages
   const preloadedKeys = Object.keys(preloadedMessages)
 

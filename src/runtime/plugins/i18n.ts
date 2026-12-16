@@ -18,6 +18,7 @@ import { getRouter } from '../composable-context'
 import { getDomainLocales, withRuntimeDomain } from '../shared/domain'
 
 import type { Composer } from 'vue-i18n'
+import type { NuxtApp } from '#app'
 import type { I18nHeadOptions } from '#internal-i18n-types'
 import type { I18nServerContext } from '../server/context'
 
@@ -59,7 +60,9 @@ export default defineNuxtPlugin({
     // create i18n instance
     const i18n = __I18N_STRIP_UNUSED__ && import.meta.server && event?.context.nuxtI18n
       ? createTrackedI18n(optionsI18n, event.context.nuxtI18n)
-      : createI18n(optionsI18n)
+      : __I18N_STRIP_UNUSED__ && import.meta.client
+        ? createCompletingI18n(optionsI18n, nuxt as NuxtApp)
+        : createI18n(optionsI18n)
     const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host)
 
     const ctx = createNuxtI18nContext(nuxt, i18n, optionsI18n.defaultLocale, !!optionsI18n.flatJson)
@@ -170,27 +173,15 @@ export default defineNuxtPlugin({
   },
 })
 
-/**
- * Track the message keys resolved during SSR. The resolver sees every lookup, the translation functions
- * miss those of `<i18n-t>`, linked messages and fallback locales.
- */
-function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerContext) {
+/** Create an instance which passes the messages and key of every lookup to `onResolve` */
+function createObservedI18n(options: ResolvedI18nOptions, onResolve: (key: string, message: unknown, value: unknown, messages: Record<string, unknown>) => void) {
   const resolve = options.messageResolver ?? resolveValue
-  const localesOf = new WeakMap<object, string[]>()
   const i18n = createI18n({
     ...options,
     messageResolver(message, key) {
-      const target = toRaw(message) as object
-      let locales = localesOf.get(target)
-      if (!locales) {
-        const all = toRaw(messages.value) as Record<string, unknown>
-        locales = Object.keys(all).filter(locale => toRaw(all[locale]) === target)
-        locales.length && localesOf.set(target, locales)
-      }
-      // local composers resolve linked messages through the app vue-i18n created last, which can be that of another request
-      const ctx = tryUseNuxtApp()?.ssrContext?.event.context.nuxtI18n ?? serverI18n
-      for (const locale of locales) { ctx.trackKey(key, locale) }
-      return resolve(message, key)
+      const value = resolve(message, key)
+      onResolve(key, message, value, toRaw(messages.value))
+      return value
     },
   })
   const composer = getComposer(i18n)
@@ -204,4 +195,38 @@ function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerC
   }
 
   return i18n
+}
+
+/**
+ * Track the message keys resolved during SSR. The resolver sees every lookup, the translation functions
+ * miss those of `<i18n-t>`, linked messages and fallback locales.
+ */
+function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerContext) {
+  const localesOf = new WeakMap<object, string[]>()
+  return createObservedI18n(options, (key, message, _, messages) => {
+    const target = toRaw(message) as object
+    let locales = localesOf.get(target)
+    if (!locales) {
+      locales = Object.keys(messages).filter(locale => toRaw(messages[locale]) === target)
+      locales.length && localesOf.set(target, locales)
+    }
+    // local composers resolve linked messages through the app vue-i18n created last, which can be that of another request
+    const ctx = tryUseNuxtApp()?.ssrContext?.event.context.nuxtI18n ?? serverI18n
+    for (const locale of locales) { ctx.trackKey(key, locale) }
+  })
+}
+
+/**
+ * Loads the complete messages when looking up a key the server did not expect, vue-i18n renders again once merged
+ */
+function createCompletingI18n(options: ResolvedI18nOptions, nuxt: NuxtApp) {
+  let pending: Promise<void> | undefined
+  return createObservedI18n(options, (key, _, value, messages) => {
+    const ctx = nuxt._nuxtI18n
+    const locale = value == null && ctx?.getLocale()
+    if (!locale || pending || !ctx.preloaded.has(locale) || ctx.missingKeys.has(key)) { return }
+    // missing from the locale but not from its fallbacks
+    if (Object.values(messages).some(x => resolveValue(toRaw(x), key) != null || (x as Record<string, unknown>)?.[key] != null)) { return }
+    pending = ctx.completeMessages(locale).finally(() => { ctx.preloaded.delete(locale); pending = undefined })
+  })
 }

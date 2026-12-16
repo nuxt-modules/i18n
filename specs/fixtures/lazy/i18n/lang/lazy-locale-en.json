@@ -17,6 +17,9 @@
     "unrendered": "link",
     "group": { "first": "Grouped @:nested.unrendered" },
     "guarded": "Guarded",
-    "recovered": "Recovered"
+    "recovered": "Recovered",
+    "state": { "open": "Open", "closed": "Closed" },
+    "label": "Label",
+    "runtime": "Runtime"
   }
 }

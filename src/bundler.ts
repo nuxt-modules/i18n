@@ -6,6 +6,7 @@ import { ResourcePlugin } from './transform/resource'
 import { JsonParseMessagesPlugin } from './transform/json-parse'
 import { TransformI18nFunctionPlugin } from './transform/i18n-function-injection'
 import { HeistPlugin } from './transform/heist'
+import { MessageKeysPlugin, getMessageKeysTemplate } from './transform/message-keys'
 
 import type { Nuxt } from '@nuxt/schema'
 import type { PluginOptions } from '@intlify/unplugin-vue-i18n'
@@ -68,6 +69,13 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       vite: () => VueI18nPlugin.vite(vueI18nPluginOptions),
       webpack: () => VueI18nPlugin.webpack(vueI18nPluginOptions),
     })
+  }
+  nuxt.hook('nitro:config', (cfg) => {
+    cfg.virtual ||= {}
+    cfg.virtual['#internal/i18n-message-keys.mjs'] = getMessageKeysTemplate(nuxt)
+  })
+  if (ctx.options.experimental.preload) {
+    addVitePlugin(() => MessageKeysPlugin(ctx, nuxt), { server: false, dev: false })
   }
   addBuildPlugin(TransformMacroPlugin(pluginOptions))
   if (ctx.options.autoDeclare && nuxt.options.imports.autoImport !== false) {

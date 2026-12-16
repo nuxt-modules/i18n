@@ -10,16 +10,17 @@ import {
   useRuntimeConfig,
   useStorage,
 } from '#i18n-server-runtime'
-import { initializeI18nContext, tryUseI18nContext } from './context'
+import { type I18nServerContext, initializeI18nContext, tryUseI18nContext } from './context'
 import { createUserLocaleDetector } from './utils/locale-detector'
-import { pickNested, trackKeys } from './utils/messages-utils'
+import messageKeys from '#internal/i18n-message-keys.mjs'
+import { escapeHtmlAttr, resolveRootRedirect, useI18nDetection } from '../shared/utils'
+import { hasMessage, pickNested, trackKeys } from './utils/messages-utils'
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
 import { joinURL, parsePath } from 'ufo'
 // @ts-expect-error virtual file
 import { appId } from '#internal/nuxt.config.mjs'
 import { localeDetector } from '#internal/i18n-locale-detector.mjs'
-import { resolveRootRedirect, useI18nDetection } from '../shared/utils'
 import { isFunction } from '@intlify/shared'
 
 import type { CoreOptions } from '@intlify/core'
@@ -142,23 +143,12 @@ export default definePlugin(async (hooks) => {
   hooks.onRenderHTML((htmlContext, event) => {
     const ctx = tryUseI18nContext(event)
     if (__I18N_PRELOAD__ && ctx && Object.keys(ctx.messages).length) {
-      // only the messages used in the current page
-      if (__I18N_STRIP_UNUSED__) {
-        if (ctx.preloadedLocale) {
-          const chain = [ctx.preloadedLocale, ...(ctx.localeConfigs?.[ctx.preloadedLocale]?.fallbacks ?? [])]
-          trackKeys(ctx.registeredKeys, chain, ctx.messages, (key, locale) => ctx.trackKey(key, locale))
-        }
-        const used: typeof ctx.messages = {}
-        for (const locale of Object.keys(ctx.trackMap)) {
-          if (!ctx.messages[locale]) { continue }
-          used[locale] = pickNested(Array.from(ctx.trackMap[locale]!), ctx.messages[locale]) as unknown as Record<string, string>
-        }
-        ctx.messages = used
-      }
-
+      const missing = __I18N_STRIP_UNUSED__ ? stripMessages(ctx) : []
       const { payload, dropped } = stringifyMessages(ctx.messages)
       if (payload != null) {
-        const covered = ctx.preloadedLocale && !dropped ? ` data-locale="${ctx.preloadedLocale}"` : ''
+        const covered = ctx.preloadedLocale && !dropped
+          ? ` data-locale="${ctx.preloadedLocale}" data-missing="${escapeHtmlAttr(JSON.stringify(missing))}"`
+          : ''
         htmlContext.bodyAppend.unshift(
           `<script type="application/json" data-nuxt-i18n="${appId}"${covered}>${payload}</script>`,
         )
@@ -202,6 +192,32 @@ async function clearHandlerCache() {
   } catch {
     // no-op
   }
+}
+
+/**
+ * Keeps only the messages the page uses or can reach, returns the keys which do not have a message -
+ * loading the complete messages would not resolve these either
+ */
+function stripMessages(ctx: I18nServerContext): string[] {
+  let missing: string[] = []
+  if (ctx.preloadedLocale) {
+    const chain = [ctx.preloadedLocale, ...(ctx.localeConfigs?.[ctx.preloadedLocale]?.fallbacks ?? [])]
+    const keys = new Set(ctx.registeredKeys)
+    for (const indexes of [messageKeys.shared, ...ctx.renderedModules.map(id => messageKeys.modules[id] ?? [])]) {
+      for (const i of indexes) { keys.add(messageKeys.keys[i]!) }
+    }
+    trackKeys(keys, chain, ctx.messages, (key, locale) => ctx.trackKey(key, locale))
+    for (const locale of chain) { ctx.trackMap[locale]?.forEach(key => keys.add(key)) }
+    missing = Array.from(keys).filter(key => !chain.some(locale => hasMessage(ctx.messages[locale], key)))
+  }
+
+  const used: typeof ctx.messages = {}
+  for (const locale of Object.keys(ctx.trackMap)) {
+    if (!ctx.messages[locale]) { continue }
+    used[locale] = pickNested(Array.from(ctx.trackMap[locale]!), ctx.messages[locale]) as unknown as Record<string, string>
+  }
+  ctx.messages = used
+  return missing
 }
 
 /**

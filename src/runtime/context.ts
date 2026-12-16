@@ -40,6 +40,8 @@ export interface NuxtI18nContext {
   initial: boolean
   /** Locales which can hydrate from the messages attached during SSR, these may be a subset of their messages */
   preloaded: Set<string>
+  /** Keys the server found no message for */
+  missingKeys: Set<string>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
   redirectStatusCode: number
@@ -268,6 +270,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     vueI18n,
     initial: true,
     preloaded: new Set(),
+    missingKeys: new Set(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
     redirectStatusCode: runtimeI18n.redirectStatusCode ?? 302,

@@ -14,7 +14,10 @@ setPostTranslationHandler((message) => {
   handled++
   return message
 })
-useI18nPreloadKeys(['nested.registered', 'nested.group', 'greeting'])
+// joined, the build finds keys written as a whole
+const registered = ['nested', 'registered'].join('.')
+const group = ['nested', 'group'].join('.')
+useI18nPreloadKeys([registered, group, 'greeting'])
 setPostTranslationHandler(null)
 </script>
 
@@ -30,8 +33,8 @@ setPostTranslationHandler(null)
     <i18n-d id="date" :value="new Date(Date.UTC(2020, 0, 15, 12))" tag="p" />
     <button id="show-registered" @click="show = true">show</button>
     <template v-if="show">
-      <p id="registered-key">{{ $t('nested.registered') }}</p>
-      <p id="registered-group-key">{{ $t('nested.group.first') }}</p>
+      <p id="registered-key">{{ $t(registered) }}</p>
+      <p id="registered-group-key">{{ $t([group, 'first'].join('.')) }}</p>
     </template>
     <p id="handled">{{ handled }}</p>
     <p id="guarded">{{ guarded }}</p>

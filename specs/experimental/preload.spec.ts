@@ -74,6 +74,26 @@ describe('experimental.preload', () => {
     expect(pageErrors).toEqual([])
   })
 
+  test('includes the messages a page can show later', async () => {
+    const { page, requests } = await renderPage('/preload-reach')
+    await page.click('#show-known')
+
+    expect(await page.locator('#literal').innerText()).toEqual('Posts')
+    expect(await page.locator('#state').innerText()).toEqual('Closed')
+    expect(await page.locator('#label').innerText()).toEqual('Label')
+    // a key without a message is not worth a request
+    expect(await page.locator('#absent').innerText()).toEqual('nested.absent')
+    expect(messageRequests(requests)).toEqual([])
+  })
+
+  test('loads the complete messages when looking up a key the build did not find', async () => {
+    const { page, requests } = await renderPage('/preload-reach')
+    await page.click('#show-runtime')
+
+    await expect.poll(() => page.locator('#runtime').innerText()).toEqual('Runtime')
+    expect(messageRequests(requests)).toHaveLength(1)
+  })
+
   test('loads the complete messages on the first navigation', async () => {
     const { page, requests } = await renderPage('/fr/preload')
     expect(messageRequests(requests)).toEqual([])

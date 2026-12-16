@@ -1,4 +1,3 @@
-import { withoutFragment } from 'ufo'
 import { defineNuxtRouteMiddleware, useNuxtApp } from '#imports'
 import { useNuxtI18nContext } from '../context'
 import { detectLocale } from '../utils'
@@ -8,7 +7,7 @@ import { detectLocale } from '../utils'
  * ahead of the middleware of the app since that can translate as well
  */
 export default defineNuxtRouteMiddleware((to, from) => {
-  if (import.meta.server || !__I18N_STRIP_UNUSED__ || withoutFragment(to.fullPath) === withoutFragment(from.fullPath)) { return }
+  if (import.meta.server || !__I18N_STRIP_UNUSED__ || to.path === from.path) { return }
 
   const nuxt = useNuxtApp()
   const ctx = useNuxtI18nContext(nuxt)

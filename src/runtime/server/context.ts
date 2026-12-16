@@ -36,6 +36,7 @@ export function createI18nContext(): I18nServerContext {
     localeConfigs: {},
     trackMap: {},
     registeredKeys: new Set(),
+    renderedModules: [],
     vueI18nOptions: undefined,
     trackKey(key, locale) {
       this.trackMap[locale] ??= new Set<string>()
@@ -90,6 +91,11 @@ export interface I18nServerContext {
    * @internal
    */
   registeredKeys: Set<string>
+  /**
+   * Components rendered for the current request
+   * @internal
+   */
+  renderedModules: string[]
   /**
    * Track message key for the current request
    * @internal
