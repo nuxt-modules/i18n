@@ -28,7 +28,8 @@ import { generateTemplateNuxtI18nOptions } from './template'
 const moduleURL = new URL(import.meta.url)
 
 export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
-  const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3' } as const)
+  // `nuxt` is declared to prevent a warning, there is no i18n server runtime for it
+  const serverApi = resolveServerVariant({ nitro2: 'nitro2', nitro3: 'nitro3', nuxt: undefined } as const)
   if (!serverApi) {
     // without the i18n server runtime, the app loads every locale and redirects by itself
     ctx.undeliverableLocales = [...ctx.localeCodes]
