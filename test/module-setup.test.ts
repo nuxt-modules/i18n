@@ -5,6 +5,7 @@ import { join, normalize, resolve } from 'pathe'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import defu from 'defu'
 import { DEFAULT_OPTIONS } from '../src/constants'
+import { brokenImportsPlugin, createPathMatcher } from '../src/nitro'
 import { prepareOptions } from '../src/prepare/options'
 import { logger, resolveVueI18nPackages } from '../src/utils'
 
@@ -257,5 +258,38 @@ describe('nitro config', () => {
 
     expect(nitroConfig.externals?.inline).toEqual(expect.arrayContaining(['@intlify/h3', '@intlify/utils']))
     expect(normalize(nitroConfig.alias!['@intlify/h3']!)).toMatch(/\/@intlify\/h3\/dist\/index\.mjs$/)
+  })
+
+  test('bundles the i18n directory, and locale directories and a locale detector outside of it (#3890)', async () => {
+    const nuxt = await loadNuxt({ rootDir, configFile: 'nuxt.config', dev: false, overrides: { pages: false } })
+    onTestFinished(() => nuxt.close())
+
+    const nitroConfig = { alias: {}, virtual: {}, rollupConfig: { plugins: [] } } as Parameters<NuxtHooks['nitro:config']>[0]
+    await nuxt.callHook('nitro:config', nitroConfig)
+
+    const isInlined = (path: string) => nitroConfig.externals!.inline!.some(x => typeof x === 'function' && x(join(rootDir, path)))
+    expect(isInlined('i18n/lang/shared/common.js')).toBe(true)
+    expect(isInlined('locale-provider/locales/common.js')).toBe(true)
+    expect(isInlined('locale-detector.ts')).toBe(true)
+    expect(isInlined('i18n-other/common.js')).toBe(false)
+    expect(isInlined('i18n/node_modules/pkg/index.js')).toBe(false)
+  })
+
+  test('warns about relative imports nitro v2 cannot resolve (#3890)', () => {
+    const warn = vi.spyOn(logger, 'warn').mockImplementation(() => {})
+    onTestFinished(() => warn.mockRestore())
+
+    const { moduleParsed } = brokenImportsPlugin(createPathMatcher(['/app/i18n'], []), '/app') as { moduleParsed: (info: object) => void }
+    const parse = (id: string, imported: string, external = true) =>
+      moduleParsed({ id, importedIdResolutions: [{ id: imported, external }] })
+
+    parse('/app/i18n/en.js', '/app/shared/bundled.ts', false)
+    parse('/app/i18n/en.js', 'file:///app/shared/alias.js')
+    parse('/app/i18n/en.js', '/app/i18n/typo.js')
+    parse('/app/server/api/x.js', '/app/shared/common.js')
+    expect(warn).not.toHaveBeenCalled()
+
+    parse('/app/i18n/en.js', '/app/shared/common.js')
+    expect(warn).toHaveBeenCalledExactlyOnceWith(expect.stringContaining('`i18n/en.js` imports `shared/common.js`'))
   })
 })

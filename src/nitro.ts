@@ -16,11 +16,12 @@ import yamlPlugin from '@rollup/plugin-yaml'
 import json5Plugin from '@miyaneee/rollup-plugin-json5'
 import { getDefineConfig } from './bundler'
 import { readStaticResource } from './resources'
-import { join, normalize, relative } from 'pathe'
+import { dirname, isAbsolute, join, normalize, relative } from 'pathe'
 import { logger, toArray } from './utils'
 import { EXECUTABLE_EXTENSIONS } from './constants'
 
 import type { Nuxt } from '@nuxt/schema'
+import type { RollupPlugin } from 'unplugin'
 import type { FileMeta } from './types'
 import type { ResolvedI18nContext } from './context'
 import { generateTemplateNuxtI18nOptions } from './template'
@@ -174,8 +175,11 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
   }
 
   nuxt.hook('nitro:config', async (nitroConfig) => {
+    // whole directories, what locale files and configs import is otherwise externalized with a broken path (#3890)
+    const i18nDirs = new Set([...ctx.i18nLayers.map(l => l.i18nDir), ...ctx.localeFilePaths.map(dirname)])
+    const isI18nPath = createPathMatcher([...i18nDirs], [localeDetector.path, ...ctx.vueI18nConfigPaths.map(x => x.path)])
     // inline module runtime in Nitro bundle
-    nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), ...ctx.localeFilePaths] })
+    nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), isI18nPath] })
     nitroConfig.alias!['#i18n-server-runtime'] = serverRuntime
     if (serverApi === 'nitro2') {
       // as an external `@intlify/h3` loads a traced `@intlify/utils/h3`, which imports `h3` without declaring it,
@@ -199,6 +203,10 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     nitroConfig.rollupConfig!.plugins = (await nitroConfig.rollupConfig!.plugins) || []
     nitroConfig.rollupConfig!.plugins = toArray(nitroConfig.rollupConfig!.plugins)
 
+    if (serverApi === 'nitro2') {
+      nitroConfig.rollupConfig!.plugins.push(brokenImportsPlugin(isI18nPath, nuxt.options.rootDir))
+    }
+
     const localePathsByType = getResourcePathsGrouped(ctx.localeFileMetas)
     // install server resource transform plugin for yaml / json5 format
     if (localePathsByType.yaml.length > 0) {
@@ -213,6 +221,36 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     // reads what derives from it (`__IS_SSG__`, `__I18N_CDN__`) from the app graph instead.
     nitroConfig.replace = Object.assign({}, nitroConfig.replace, getDefineConfig(ctx, true, nuxt))
   })
+}
+
+/**
+ * Matches the given files and everything in the given directories, except for dependencies installed in these
+ */
+export function createPathMatcher(dirs: string[], files: string[]) {
+  return (id: string) => {
+    const path = normalize(id)
+    return files.includes(path) || dirs.some(dir => path.startsWith(dir + '/') && !path.includes('/node_modules/', dir.length))
+  }
+}
+
+/**
+ * Warns about relative imports from i18n files that nitro 2 externalizes in dev and prerender (#3890)
+ */
+export function brokenImportsPlugin(isI18nPath: (id: string) => boolean, rootDir: string): RollupPlugin {
+  return {
+    name: 'nuxt-i18n:broken-imports',
+    moduleParsed({ id, importedIdResolutions }) {
+      if (!isI18nPath(id)) { return }
+      for (const imported of importedIdResolutions) {
+        // working externals are a package name or `file:` url, an absolute path gets rewritten to a broken relative one
+        if (!imported.external || !isAbsolute(imported.id) || isI18nPath(imported.id)) { continue }
+        logger.warn(
+          `\`${relative(rootDir, id)}\` imports \`${relative(rootDir, imported.id)}\` from outside the i18n directory using a relative path, this fails in development and when prerendering. `
+          + `Use an alias such as \`~~/\` or move the file into the i18n directory.`,
+        )
+      }
+    },
+  }
 }
 
 async function resolveLocaleDetectorPath(ctx: ResolvedI18nContext, nuxt: Nuxt) {
