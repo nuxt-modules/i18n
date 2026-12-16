@@ -1,4 +1,4 @@
-import { addComponent, addImportsSources, addPlugin, addTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, resolveModule, updateRuntimeConfig, useNitro } from '@nuxt/kit'
+import { addComponent, addImportsSources, addPlugin, addTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, resolveModule, tryUseNitro, updateRuntimeConfig } from '@nuxt/kit'
 import { defu } from 'defu'
 import { setupPages } from './pages'
 import { setupNitro } from './nitro'
@@ -170,9 +170,10 @@ export default defineNuxtModule<NuxtI18nOptions>({
           const reloadClient = () => server.ws.send({ type: 'full-reload' })
 
           server.ws.on('i18n:options-complex-invalidation', () => {
-            // await dev reload if type generation is enabled
-            if (ctx.options.experimental.typedOptionsAndMessages) {
-              useNitro().hooks.hookOnce('dev:reload', reloadClient)
+            // await dev reload if type generation is enabled, which only runs in nitro
+            const nitro = ctx.options.experimental.typedOptionsAndMessages && tryUseNitro()
+            if (nitro) {
+              nitro.hooks.hookOnce('dev:reload', reloadClient)
               return
             }
 
