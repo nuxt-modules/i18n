@@ -146,8 +146,8 @@ export default definePlugin(async (hooks) => {
       const missing = __I18N_STRIP_UNUSED__ ? stripMessages(ctx) : []
       const { payload, dropped } = stringifyMessages(ctx.messages)
       if (payload != null) {
-        const covered = ctx.preloadedLocale && !dropped
-          ? ` data-locale="${ctx.preloadedLocale}" data-missing="${escapeHtmlAttr(JSON.stringify(missing))}"`
+        const covered = ctx.preloadedLocales && !dropped
+          ? ` data-locale="${ctx.preloadedLocales[0]}" data-missing="${escapeHtmlAttr(JSON.stringify(missing))}"`
           : ''
         htmlContext.bodyAppend.unshift(
           `<script type="application/json" data-nuxt-i18n="${appId}"${covered}>${payload}</script>`,
@@ -200,8 +200,8 @@ async function clearHandlerCache() {
  */
 function stripMessages(ctx: I18nServerContext): string[] {
   let missing: string[] = []
-  if (ctx.preloadedLocale) {
-    const chain = [ctx.preloadedLocale, ...(ctx.localeConfigs?.[ctx.preloadedLocale]?.fallbacks ?? [])]
+  const chain = ctx.preloadedLocales
+  if (chain) {
     const keys = new Set(ctx.registeredKeys)
     for (const indexes of [messageKeys.shared, ...ctx.renderedModules.map(id => messageKeys.modules[id] ?? [])]) {
       for (const i of indexes) { keys.add(messageKeys.keys[i]!) }

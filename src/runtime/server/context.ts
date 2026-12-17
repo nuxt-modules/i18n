@@ -77,10 +77,10 @@ export interface I18nServerContext {
    */
   messages: LocaleMessages<DefineLocaleMessage>
   /**
-   * The locale which can hydrate from `messages`, unset when these may lack messages used by the page, the client then requests messages while hydrating
+   * The locale which can hydrate from `messages` followed by its fallbacks, unset when these may lack messages used by the page, the client then requests messages while hydrating
    * @internal
    */
-  preloadedLocale?: string
+  preloadedLocales?: string[]
   /**
    * The list of keys that are tracked for the current request
    * @internal

@@ -24,8 +24,8 @@ interface ModuleKeys {
 const TRANSLATION_FN_RE = /^\$?(?:t|te|tm|rt)$/
 // modules of packages are only scanned when these translate
 const TRANSLATES_RE = /i18n|\$t\b/
-// pages and layouts are only included when rendered
-const RENDERED_RE = /(?:routes|layouts|components\.plugin|component-chunk|components\.islands)\.(?:mjs|js|ts)(?:$|\?)/
+// templates of nuxt importing every page and layout, these are only included when rendered
+const RENDERED_RE = /(?:\/|%2F)(?:routes|layouts|components\.plugin|component-chunk|components\.islands)\.(?:mjs|js|ts)(?:$|\?)/
 const escapeRE = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
 const manifestPath = (nuxt: Nuxt) => resolve(nuxt.options.buildDir, 'i18n-message-keys.json')
@@ -36,31 +36,37 @@ export const getMessageKeysTemplate = (nuxt: Nuxt) => () => {
   return `export default ${!nuxt.options.dev && existsSync(path) ? readFileSync(path, 'utf8') : '{ "keys": [], "shared": [], "modules": {} }'}`
 }
 
+function getString(node: any): string | undefined {
+  if (node?.type === 'Literal' && typeof node.value === 'string') { return node.value }
+  if (node?.type === 'TemplateLiteral' && !node.expressions.length) { return node.quasis[0].value.cooked }
+}
+
 function getPattern(node: any): string {
-  if (node.type === 'Literal' && typeof node.value === 'string') { return escapeRE(node.value) }
+  const value = getString(node)
+  if (value != null) { return escapeRE(value) }
   if (node.type === 'TemplateLiteral') {
-    return node.quasis.map((x: any, i: number) => escapeRE(x.value.cooked ?? '') + (i < node.expressions.length ? '.+' : '')).join('')
+    return node.quasis.map((x: any) => escapeRE(x.value.cooked ?? '')).join('.*')
   }
   if (node.type === 'BinaryExpression' && node.operator === '+') { return getPattern(node.left) + getPattern(node.right) }
-  return '.+'
+  return '.*'
 }
 
 export function scanMessageKeys(code: string, id: string): ModuleKeys {
   const found: ModuleKeys = { strings: new Set(), args: new Set(), patterns: new Set() }
   parseAndWalk(code, id, (node: any) => {
-    if (node.type === 'Literal' && typeof node.value === 'string') { found.strings.add(node.value) }
-    if (node.type === 'TemplateLiteral' && !node.expressions.length) { found.strings.add(node.quasis[0].value.cooked) }
+    const value = getString(node)
+    if (value != null) { found.strings.add(value) }
     if (node.type === 'TemplateLiteral' || node.type === 'BinaryExpression') {
       const pattern = getPattern(node)
       // matching anything would include every key
-      if (pattern.includes('.+') && /\w{2}/.test(pattern)) { found.patterns.add(pattern) }
+      if (pattern.includes('.*') && /\w{2}/.test(pattern)) { found.patterns.add(pattern) }
     }
     if (node.type === 'CallExpression') {
       // templates call functions of `<script setup>` as `_unref(t)('key')`
       const callee = node.callee.type === 'CallExpression' ? node.callee.arguments[0] : node.callee
       const name = callee?.name ?? callee?.property?.name
-      const arg = node.arguments[0]
-      if (arg?.type === 'Literal' && typeof arg.value === 'string' && name && TRANSLATION_FN_RE.test(name)) { found.args.add(arg.value) }
+      const arg = getString(node.arguments[0])
+      if (arg != null && name && TRANSLATION_FN_RE.test(name)) { found.args.add(arg) }
     }
   })
   return found
@@ -88,6 +94,8 @@ function getCatalog(ctx: ResolvedI18nContext) {
 /** Collects the message keys each component can reach from the modules of the client build */
 export const MessageKeysPlugin = (ctx: ResolvedI18nContext, nuxt: Nuxt): Plugin => {
   const scanned = new Map<string, ModuleKeys>()
+  const isRenderedTemplate = (id: string) =>
+    RENDERED_RE.test(id) && (id.includes('virtual:nuxt:') || id.startsWith(nuxt.options.buildDir))
   let root = ''
   return {
     name: 'nuxtjs:i18n-message-keys',
@@ -126,7 +134,7 @@ export const MessageKeysPlugin = (ctx: ResolvedI18nContext, nuxt: Nuxt): Plugin 
         for (const id of seen) {
           for (const k of own.get(id) ?? []) { keys.add(k) }
           const info = this.getModuleInfo(id)
-          if (!info || RENDERED_RE.test(id)) { continue }
+          if (!info || isRenderedTemplate(id)) { continue }
           for (const dep of info.importedIds) { seen.add(dep) }
           for (const dep of info.dynamicallyImportedIds) { seen.add(dep) }
         }

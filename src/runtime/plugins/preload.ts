@@ -25,6 +25,8 @@ export default defineNuxtPlugin({
       }
       if (!serverI18n) { return }
 
+      // nitro does not know the fallbacks of an app-context config (#4150)
+      const localeConfigs = useLocaleConfigs()
       let tracked = true
       if (__I18N_STRIP_UNUSED__) {
         // keys looked up before switching are not tracked for the new locale
@@ -37,7 +39,9 @@ export default defineNuxtPlugin({
         serverI18n.renderedModules = [...((nuxt.ssrContext as { modules?: Set<string> }).modules ?? [])]
         // the page an error recovers to needs other messages than the error page
         const locale = ctx.getLocale()
-        if (tracked && !nuxt.payload.error && !failed.has(locale)) { serverI18n.preloadedLocale = locale }
+        if (tracked && !nuxt.payload.error && !failed.has(locale)) {
+          serverI18n.preloadedLocales = [locale, ...(localeConfigs.value?.[locale]?.fallbacks ?? [])]
+        }
         const messages = unref(ctx.vueI18n.global.messages) as LocaleMessages<DefineLocaleMessage>
         for (const k in messages) {
           if (failed.has(k)) { continue }
@@ -53,7 +57,7 @@ export default defineNuxtPlugin({
 
       // the client can replace a page with its error page without navigating
       if (__I18N_STRIP_UNUSED__) {
-        nuxt.hook('app:error', () => ctx.completeMessages(ctx.getLocale()))
+        nuxt.hook('app:error', async () => { await ctx.completeMessages(ctx.getLocale()) })
       }
     }
   },

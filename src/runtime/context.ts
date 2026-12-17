@@ -40,7 +40,7 @@ export interface NuxtI18nContext {
   initial: boolean
   /** Locales which can hydrate from the messages attached during SSR, these may be a subset of their messages */
   preloaded: Set<string>
-  /** Keys the server found no message for */
+  /** Keys to not load the complete messages for, the server found no message for these or it has been attempted */
   missingKeys: Set<string>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
@@ -65,8 +65,8 @@ export interface NuxtI18nContext {
   getCanonicalBaseUrl: (locale: string) => string
   /** Load locale messages, resolves to whether all of them loaded */
   loadMessages: (locale: Locale) => Promise<boolean>
-  /** Load locale messages unless all of them loaded before */
-  completeMessages: (locale: Locale) => Promise<void>
+  /** Load locale messages unless all of them loaded before, resolves to whether all of them loaded */
+  completeMessages: (locale: Locale) => Promise<boolean>
   composableCtx: ComposableContext
 }
 
@@ -359,9 +359,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
       }
       return loaded
     },
-    completeMessages: async (locale: string) => {
-      if (!loadMap.get(locale)) { await ctx.loadMessages(locale) }
-    },
+    completeMessages: async (locale: string) => loadMap.get(locale) || await ctx.loadMessages(locale),
     composableCtx: undefined!,
   }
   ctx.composableCtx = createComposableContext(ctx, nuxt)

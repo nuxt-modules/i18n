@@ -61,7 +61,7 @@ export default defineNuxtPlugin({
     const i18n = __I18N_STRIP_UNUSED__ && import.meta.server && event?.context.nuxtI18n
       ? createTrackedI18n(optionsI18n, event.context.nuxtI18n)
       : __I18N_STRIP_UNUSED__ && import.meta.client
-        ? createCompletingI18n(optionsI18n, nuxt as NuxtApp)
+        ? createCompletingI18n(optionsI18n, nuxt as NuxtApp, localeConfigs)
         : createI18n(optionsI18n)
     const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host)
 
@@ -219,14 +219,20 @@ function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerC
 /**
  * Loads the complete messages when looking up a key the server did not expect, vue-i18n renders again once merged
  */
-function createCompletingI18n(options: ResolvedI18nOptions, nuxt: NuxtApp) {
+function createCompletingI18n(options: ResolvedI18nOptions, nuxt: NuxtApp, localeConfigs: ReturnType<typeof useLocaleConfigs>) {
   let pending: Promise<void> | undefined
   return createObservedI18n(options, (key, _, value, messages) => {
     const ctx = nuxt._nuxtI18n
     const locale = value == null && ctx?.getLocale()
-    if (!locale || pending || !ctx.preloaded.has(locale) || ctx.missingKeys.has(key)) { return }
+    if (!locale || !ctx.preloaded.has(locale) || ctx.missingKeys.has(key)) { return }
     // missing from the locale but not from its fallbacks
-    if (Object.values(messages).some(x => resolveValue(toRaw(x), key) != null || (x as Record<string, unknown>)?.[key] != null)) { return }
-    pending = ctx.completeMessages(locale).finally(() => { ctx.preloaded.delete(locale); pending = undefined })
+    const chain = [locale, ...(localeConfigs.value?.[locale]?.fallbacks ?? [])].map(x => toRaw(messages[x]) as Record<string, unknown>)
+    if (chain.some(x => resolveValue(x, key) != null || x?.[key] != null)) { return }
+    // messages of a chain which partially loaded render this key again, that should not request them again
+    ctx.missingKeys.add(key)
+    pending ??= ctx.completeMessages(locale).then((loaded) => {
+      if (loaded) { ctx.preloaded.delete(locale) }
+      pending = undefined
+    })
   })
 }

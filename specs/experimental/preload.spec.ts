@@ -88,10 +88,27 @@ describe('experimental.preload', () => {
 
   test('loads the complete messages when looking up a key the build did not find', async () => {
     const { page, requests } = await renderPage('/preload-reach')
+    // not a fallback of the current locale
+    await page.evaluate(() => window.useNuxtApp!().$i18n.mergeLocaleMessage('fr', { nested: { runtime: 'French' } }))
     await page.click('#show-runtime')
 
     await expect.poll(() => page.locator('#runtime').innerText()).toEqual('Runtime')
     expect(messageRequests(requests)).toHaveLength(1)
+  })
+
+  test('retries when looking up another key after the complete messages failed to load', async () => {
+    const { page } = await renderPage('/preload-reach')
+    await page.route('**/en/messages.json', route => route.abort())
+    const failed = page.waitForEvent('console', x => x.text().includes('Failed to load messages'))
+    await page.click('#show-runtime')
+    await failed
+    expect(await page.locator('#runtime').innerText()).toEqual('nested.runtime')
+
+    await page.unroute('**/en/messages.json')
+    await page.click('#show-deep')
+    await expect.poll(() => page.locator('#deep').innerText()).toEqual('Deeply nested')
+    await page.click('#show-runtime')
+    expect(await page.locator('#runtime').innerText()).toEqual('Runtime')
   })
 
   test('loads the complete messages on the first navigation', async () => {

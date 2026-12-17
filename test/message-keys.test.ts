@@ -1,5 +1,8 @@
-import { describe, expect, test } from 'vitest'
-import { scanMessageKeys } from '../src/transform/message-keys'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'pathe'
+import { describe, expect, onTestFinished, test } from 'vitest'
+import { MessageKeysPlugin, scanMessageKeys } from '../src/transform/message-keys'
 import { trackKeys } from '../src/runtime/server/utils/messages-utils'
 
 describe('scanMessageKeys', () => {
@@ -11,17 +14,43 @@ describe('scanMessageKeys', () => {
   test('finds the keys passed to translation functions', () => {
     expect(scan(`t('a'); _ctx.$t("b"); i18n.global.te(\`c\`); _unref(tm)('d'); other('e')`)).toMatchObject({
       strings: ['a', 'b', 'c', 'd', 'e'],
-      args: ['a', 'b', 'd'],
+      args: ['a', 'b', 'c', 'd'],
     })
   })
 
   test('finds partially known keys', () => {
     expect(scan(`t(\`status.\${state}.text\`); t('tab.' + name); t(prefix + '.title')`).patterns).toEqual([
-      'status\\..+\\.text', 'tab\\..+', '.+\\.title',
+      'status\\..*\\.text', 'tab\\..*', '.*\\.title',
     ])
     // would match every key
     expect(scan('t(`${a}.${b}`); t(a + b)').patterns).toEqual([])
   })
+})
+
+test('MessageKeysPlugin only stops at the templates of nuxt which import every page', () => {
+  const buildDir = mkdtempSync(join(tmpdir(), 'i18n-message-keys-'))
+  onTestFinished(() => rmSync(buildDir, { recursive: true }))
+  const template = `virtual:nuxt:${encodeURIComponent('#build/routes.mjs')}`
+  const modules: Record<string, { code: string, imports: string[], isEntry?: boolean }> = {
+    '/app/entry.ts': { code: `t('entry')`, imports: [template], isEntry: true },
+    [template]: { code: '', imports: ['/app/page.vue'] },
+    '/app/page.vue': { code: `t('page')`, imports: ['/app/utils/routes.ts'] },
+    '/app/utils/routes.ts': { code: '', imports: ['/app/utils/labels.ts'] },
+    '/app/utils/labels.ts': { code: `t('label')`, imports: [] },
+  }
+
+  const plugin = MessageKeysPlugin({ localeFileMetas: [] } as never, { options: { buildDir } } as never) as any
+  plugin.configResolved({ root: '/app' })
+  for (const id in modules) { plugin.transform(modules[id]!.code, id) }
+  plugin.generateBundle.call({
+    getModuleIds: () => Object.keys(modules),
+    getModuleInfo: (id: string) => ({ isEntry: !!modules[id]!.isEntry, importedIds: modules[id]!.imports, dynamicallyImportedIds: [] }),
+  })
+
+  const manifest = JSON.parse(readFileSync(join(buildDir, 'i18n-message-keys.json'), 'utf8'))
+  const toKeys = (indexes: number[]) => indexes.map(i => manifest.keys[i])
+  expect(toKeys(manifest.shared)).toEqual(['entry'])
+  expect(toKeys(manifest.modules['page.vue'])).toEqual(['page', 'label'])
 })
 
 describe('trackKeys', () => {
