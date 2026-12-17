@@ -38,8 +38,8 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Initial request/visit */
   initial: boolean
-  /** Locales with all of their messages loaded */
-  loaded: Set<string>
+  /** Locales which finished loading, and whether all of their messages loaded */
+  loaded: Map<string, boolean>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
   redirectStatusCode: number
@@ -264,7 +264,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
-    loaded: new Set(),
+    loaded: new Map(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
     redirectStatusCode: runtimeI18n.redirectStatusCode ?? 302,
@@ -325,16 +325,14 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
       // prevent multiple loads during hydration
       if (nuxt.isHydrating && ctx.loaded.has(locale)) { return }
 
-      let failed = false
+      let complete = true
       try {
         const fallbacks = getLocaleConfig(locale)?.fallbacks ?? []
         const chain = fallbacks.includes(locale) ? fallbacks : [...fallbacks, locale]
         // the endpoint merges a locale with its fallbacks, so one request covers a chain of them -
         // except for fallbacks an app-context config declares, which nitro never gets to read (#4150)
         if (!__I18N_APP_CONTEXT_CONFIG__ && !chain.some(x => ctx.usesRuntimeLoaders(x))) {
-          await loadMessagesFromServer(locale)
-          ctx.loaded.add(locale)
-          return
+          return await loadMessagesFromServer(locale)
         }
         // a mixed chain has to take each locale from whichever source holds it, and one failing
         // fallback should not keep the rest from loading
@@ -342,13 +340,15 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
           try {
             await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k) : loadMessagesFromServer(k))
           } catch (e) {
-            failed = true
+            complete = false
             console.warn(`Failed to load messages for locale "${k}"`, e)
           }
         }))
-        if (!failed) { ctx.loaded.add(locale) }
       } catch (e) {
+        complete = false
         console.warn(`Failed to load messages for locale "${locale}"`, e)
+      } finally {
+        ctx.loaded.set(locale, complete)
       }
     },
     composableCtx: undefined!,

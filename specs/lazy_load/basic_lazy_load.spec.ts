@@ -44,6 +44,14 @@ describe('basic lazy loading', async () => {
     expect(requests.filter(x => x.includes('/en/messages.json'))).toHaveLength(1)
   })
 
+  test('messages which fail to load are not loaded again while hydrating', async () => {
+    const { page, consoleLogs } = await renderPage('')
+    await page.route('**/en/messages.json', route => route.abort())
+    await page.goto(url('/'))
+    await page.waitForFunction(() => window.useNuxtApp?.().isHydrating === false)
+    expect(consoleLogs.filter(x => x.text.includes('Failed to load messages'))).toHaveLength(1)
+  })
+
   test('locales are fetched on demand', async () => {
     const home = url('/')
     const { page } = await renderPage(home)

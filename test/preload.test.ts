@@ -10,7 +10,7 @@ test('loads the complete messages when the payload has none', () => {
   const loadMessages = vi.fn()
   const nuxt = {
     payload: { nuxtI18n: { locale: 'en', messages: '{}' } },
-    _nuxtI18n: { loaded: new Set(), getLocale: () => 'en', loadMessages },
+    _nuxtI18n: { loaded: new Map(), getLocale: () => 'en', loadMessages },
   } as unknown as NuxtApp
   const { t } = getComposer(createPreloadedI18n(nuxt, { legacy: false, locale: 'en', messages: {}, missingWarn: false } as never))
 

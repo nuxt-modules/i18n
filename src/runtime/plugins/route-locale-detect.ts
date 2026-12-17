@@ -7,7 +7,7 @@ import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddl
 
 export default defineNuxtPlugin({
   name: 'i18n:plugin:route-locale-detect',
-  dependsOn: ['i18n:plugin'],
+  dependsOn: ['i18n:plugin', 'i18n:plugin:preload'],
   async setup(nuxt) {
     const ctx = useNuxtI18nContext(nuxt)
 
