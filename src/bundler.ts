@@ -104,6 +104,10 @@ export function getDefineConfig(
     ?? (localeFileMetas.some(m => m.cache) ? DEFAULT_CACHE_LIFETIME : -1)
   const isCacheEnabled = cacheLifetime >= 0 && (!nuxt.options.dev || !!options.experimental.devCache)
 
+  // TODO: simplify to `pages.enabled` when the minimum Nuxt version is raised to v4, Nuxt <3.16 sets a boolean
+  const { pages } = nuxt.options
+  const pagesEnabled = typeof pages === 'object' ? pages.enabled !== false : pages !== false
+
   const common = {
     __IS_SSR__: String(ctx.ssr),
     __IS_SSG__: String(ctx.staticDeploy),
@@ -127,7 +131,7 @@ export function getDefineConfig(
     __I18N_APP_CONTEXT_CONFIG__: String(ctx.vueI18nConfigPaths.some(x => x.appContext)),
     __I18N_PRELOAD__: String(!!options.experimental.preload && !nuxt.options.dev),
 
-    __I18N_ROUTING__: JSON.stringify(nuxt.options.pages.toString() && options.strategy !== 'no_prefix'),
+    __I18N_ROUTING__: String(pagesEnabled && options.strategy !== 'no_prefix'),
     // mirrors the build time gate in `localizeRoutes`, an ungated flag makes the runtime take
     // compact route branches against a table that has none
     __I18N_COMPACT_ROUTES__: String(
