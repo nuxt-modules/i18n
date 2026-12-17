@@ -11,14 +11,15 @@ import type { NuxtApp } from '#app'
 import type { Composer } from 'vue-i18n'
 import type { ResolvedI18nOptions } from './shared/vue-i18n'
 
+/** The messages by locale and the key used to look these up - `null` when the locale has no message for it */
 type Messages = Record<string, Record<string, unknown>>
 /** Receives the messages of a locale with the key looked up in these, returns the resolved value */
 type Lookup = (messages: Record<string, unknown>, key: string, value: unknown) => unknown
 
 declare module '#app' {
   interface NuxtPayload {
-    /** The messages looked up while rendering, by the key used - `null` when the locale has no message for it */
-    nuxtI18n?: { locale: string, messages: Messages }
+    /** The messages looked up while rendering as JSON, nuxt checks every value of an object when serializing it */
+    nuxtI18n?: { locale: string, messages: string }
   }
 }
 
@@ -46,6 +47,8 @@ export function createPreloadedI18n(nuxt: NuxtApp, options: ResolvedI18nOptions)
 function createRecorder(nuxt: NuxtApp, composer: Composer): Lookup {
   const { messages, getLocaleMessage, te } = composer
   const recorded: Messages = {}
+  // resolvers do not receive the locale, the messages can also be those of another instance
+  const locales = new Map<object, string | undefined>()
   let complete = true
 
   // messages which are read without a key cannot be recorded, the context itself also reads these when created
@@ -59,19 +62,21 @@ function createRecorder(nuxt: NuxtApp, composer: Composer): Lookup {
     const ctx = nuxt._nuxtI18n
     const locale = ctx.getLocale()
     // what the rendered components can show later, looking up a key records it
-    for (const id of ssrContext?.modules ?? []) {
-      for (const i of messageKeys.modules[id] ?? []) { te(messageKeys.keys[i]!) }
-    }
+    const reachable = new Set(Array.from(ssrContext?.modules ?? [], id => messageKeys.modules[id] ?? []).flat())
+    for (const i of reachable) { te(messageKeys.keys[i]!) }
     const isEmbeddable = (x: string) => !ctx.usesRuntimeLoaders(x) && (!import.meta.prerender || isPrerenderable(x))
     if (complete && ctx.loaded.has(locale) && Object.keys(recorded).every(isEmbeddable) && !hasMessageFunction(recorded)) {
-      nuxt.payload.nuxtI18n = { locale, messages: recorded }
+      nuxt.payload.nuxtI18n = { locale, messages: JSON.stringify(recorded) }
     }
   })
 
   return (message, key, value) => {
-    // resolvers do not receive the locale, the messages can also be those of another instance
-    const all = toRaw(messages.value) as Messages
-    const locale = Object.keys(all).find(x => toRaw(all[x]) === toRaw(message))
+    const raw = toRaw(message)
+    if (!locales.has(raw)) {
+      const all = toRaw(messages.value) as Messages
+      locales.set(raw, Object.keys(all).find(x => toRaw(all[x]) === raw))
+    }
+    const locale = locales.get(raw)
     if (locale) { (recorded[locale] ??= {})[key] = value ?? getOwn(message, key) ?? null }
     return value
   }
@@ -79,7 +84,7 @@ function createRecorder(nuxt: NuxtApp, composer: Composer): Lookup {
 
 function createCompleter(nuxt: NuxtApp, composer: Composer): Lookup {
   const { locale, messages: recorded } = nuxt.payload.nuxtI18n!
-  const embedded: Messages = { [locale]: {}, ...recorded }
+  const embedded: Messages = { [locale]: {}, ...JSON.parse(recorded) }
   const messages = toRaw(composer.messages.value) as Messages
   let requested = false
 
