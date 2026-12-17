@@ -55,6 +55,29 @@ test('does not memoize failures, reads succeed after a transient error', async (
   expect(getItemRaw).toHaveBeenCalledTimes(2)
 })
 
+// a short timeout: regressing to a cached pending read makes this test wait forever
+test('a read that is still pending is not handed to later reads', { timeout: 1000 }, async () => {
+  const readI18nAsset = await importReadI18nAsset()
+  let settleFirst!: (value: string) => void
+  getItemRaw.mockImplementationOnce(
+    () =>
+      new Promise<string>(resolve => {
+        settleFirst = resolve
+      })
+  )
+
+  // the first read is still pending, e.g. its request ended before the storage read settled
+  const first = readI18nAsset('x.json')
+  getItemRaw.mockResolvedValueOnce('{"a":1}')
+  // a later request reads the key itself instead of waiting on that read
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 1 })
+  expect(getItemRaw).toHaveBeenCalledTimes(2)
+
+  // the abandoned read still settles for its own caller
+  settleFirst('{"a":2}')
+  await expect(first).resolves.toEqual({ a: 2 })
+})
+
 test('dev re-reads an asset once it is rewritten', async () => {
   const { createAssetReader } = await import('../src/runtime/server/utils/assets')
   const readI18nAsset = createAssetReader(true)
