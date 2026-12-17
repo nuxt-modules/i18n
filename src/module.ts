@@ -158,6 +158,7 @@ export default defineNuxtModule<NuxtI18nOptions>({
     if (ctx.options.experimental.preload) {
       addRouteMiddleware({ name: 'i18n-preload', path: ctx.resolver.resolve('./runtime/middleware/preload'), global: true }, { prepend: true })
     }
+    addPlugin(ctx.resolver.resolve('./runtime/plugins/preload'))
     addPlugin(ctx.resolver.resolve('./runtime/plugins/route-locale-detect'))
     addPlugin(ctx.resolver.resolve('./runtime/plugins/ssg-detect'))
     addPlugin(ctx.resolver.resolve('./runtime/plugins/switch-locale-path-ssr'))
