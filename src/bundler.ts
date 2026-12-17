@@ -105,6 +105,10 @@ export function getDefineConfig(
   // `stripMessagesPayload` is enabled by default when `experimental.preload` is set to true
   const stripMessagesPayload = rawOptions.experimental?.stripMessagesPayload ?? !!options.experimental.preload
 
+  // TODO: simplify to `pages.enabled` when the minimum Nuxt version is raised to v4, Nuxt <3.16 sets a boolean
+  const { pages } = nuxt.options
+  const pagesEnabled = typeof pages === 'object' ? pages.enabled !== false : pages !== false
+
   const common = {
     __IS_SSR__: String(ctx.ssr),
     __IS_SSG__: String(ctx.staticDeploy),
@@ -129,7 +133,7 @@ export function getDefineConfig(
     __I18N_STRIP_UNUSED__: JSON.stringify(stripMessagesPayload),
     __I18N_PRELOAD__: JSON.stringify(!!options.experimental.preload),
 
-    __I18N_ROUTING__: JSON.stringify(nuxt.options.pages.toString() && options.strategy !== 'no_prefix'),
+    __I18N_ROUTING__: String(pagesEnabled && options.strategy !== 'no_prefix'),
     // mirrors the build time gate in `localizeRoutes`, an ungated flag makes the runtime take
     // compact route branches against a table that has none
     __I18N_COMPACT_ROUTES__: String(
