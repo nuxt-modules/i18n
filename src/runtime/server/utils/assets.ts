@@ -11,8 +11,9 @@ export function createAssetReader(dev: boolean) {
 
   return async (key: string) => {
     const storage = useStorage('assets/i18n')
+    let mtime: number | undefined
     if (dev) {
-      const mtime = (await storage.getMeta(key, { nativeOnly: true })).mtime?.getTime()
+      mtime = (await storage.getMeta(key, { nativeOnly: true })).mtime?.getTime()
       if (modified.get(key) !== mtime) {
         modified.set(key, mtime)
         parsed.delete(key)
@@ -34,7 +35,9 @@ export function createAssetReader(dev: boolean) {
     const messages: LocaleMessages<DefineLocaleMessage> = JSON.parse(
       typeof raw === 'string' ? raw : new TextDecoder().decode(raw),
     )
-    parsed.set(key, messages)
+    if (!dev || modified.get(key) === mtime) {
+      parsed.set(key, messages)
+    }
     return messages
   }
 }

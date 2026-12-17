@@ -92,3 +92,38 @@ test('dev re-reads an asset once it is rewritten', async () => {
   await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 2 })
   expect(getItemRaw).toHaveBeenCalledTimes(2)
 })
+
+test('dev does not overwrite newer cached messages with an older in-flight read', async () => {
+  const { createAssetReader } = await import('../src/runtime/server/utils/assets')
+  const readI18nAsset = createAssetReader(true)
+
+  let settleReadA!: (value: string) => void
+  let readAStarted!: () => void
+  const readAReadingRaw = new Promise<void>(resolve => {
+    readAStarted = resolve
+  })
+
+  getMeta.mockResolvedValue({ mtime: new Date(1) })
+  getItemRaw.mockImplementationOnce(
+    () =>
+      new Promise<string>(resolve => {
+        settleReadA = resolve
+        readAStarted()
+      })
+  )
+
+  const readA = readI18nAsset('x.json')
+  await readAReadingRaw
+
+  // file is rewritten before read A finishes
+  getMeta.mockResolvedValue({ mtime: new Date(2) })
+  getItemRaw.mockResolvedValueOnce('{"a":2}')
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 2 })
+
+  // slow read A resolves with stale content; caller gets it without overwriting newer cache
+  settleReadA('{"a":1}')
+  await expect(readA).resolves.toEqual({ a: 1 })
+
+  await expect(readI18nAsset('x.json')).resolves.toEqual({ a: 2 })
+  expect(getItemRaw).toHaveBeenCalledTimes(2)
+})
