@@ -48,12 +48,11 @@ function createRecorder(nuxt: NuxtApp, composer: Composer): Lookup {
   const recorded: Messages = {}
   let complete = true
 
-  nuxt.hook('app:created', () => {
-    // messages which are read without a key cannot be recorded
-    Object.defineProperties(composer, {
-      messages: { get: () => (complete = false, messages) },
-      getLocaleMessage: { get: () => (complete = false, getLocaleMessage) },
-    })
+  // messages which are read without a key cannot be recorded, the context itself also reads these when created
+  const onRead = () => { complete &&= !nuxt._nuxtI18n }
+  Object.defineProperties(composer, {
+    messages: { get: () => (onRead(), messages) },
+    getLocaleMessage: { get: () => (onRead(), getLocaleMessage) },
   })
 
   nuxt.hook('app:rendered', ({ ssrContext }) => {
@@ -79,7 +78,8 @@ function createRecorder(nuxt: NuxtApp, composer: Composer): Lookup {
 }
 
 function createCompleter(nuxt: NuxtApp, composer: Composer): Lookup {
-  const { locale, messages: embedded } = nuxt.payload.nuxtI18n!
+  const { locale, messages: recorded } = nuxt.payload.nuxtI18n!
+  const embedded: Messages = { [locale]: {}, ...recorded }
   const messages = toRaw(composer.messages.value) as Messages
   let requested = false
 
