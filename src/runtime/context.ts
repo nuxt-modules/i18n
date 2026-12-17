@@ -38,10 +38,8 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Initial request/visit */
   initial: boolean
-  /** Locales which can hydrate from the messages attached during SSR, these may be a subset of their messages */
-  preloaded: Set<string>
-  /** Keys to not load the complete messages for, the server found no message for these or it has been attempted */
-  missingKeys: Set<string>
+  /** Locales with all of their messages loaded */
+  loaded: Set<string>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
   redirectStatusCode: number
@@ -63,10 +61,8 @@ export interface NuxtI18nContext {
   getBaseUrl: (locale?: string) => string
   /** Base URL for a locale, ignoring the current host (alternate links) */
   getCanonicalBaseUrl: (locale: string) => string
-  /** Load locale messages, resolves to whether all of them loaded */
-  loadMessages: (locale: Locale) => Promise<boolean>
-  /** Load locale messages unless all of them loaded before, resolves to whether all of them loaded */
-  completeMessages: (locale: Locale) => Promise<boolean>
+  /** Load locale messages */
+  loadMessages: (locale: Locale) => Promise<void>
   composableCtx: ComposableContext
 }
 
@@ -175,7 +171,6 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const localeCookie = useI18nCookie(detectConfig)
   // `$fetch` is a global before Nuxt 4.5 and a `#build/fetch` export after, Nuxt 5 drops the global in the app
   const $fetch = useRequestFetch()
-  const loadMap = new Map<string, boolean>()
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
@@ -269,8 +264,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
-    preloaded: new Set(),
-    missingKeys: new Set(),
+    loaded: new Set(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
     redirectStatusCode: runtimeI18n.redirectStatusCode ?? 302,
@@ -329,9 +323,9 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     getCanonicalBaseUrl,
     loadMessages: async (locale: string) => {
       // prevent multiple loads during hydration
-      if (nuxt.isHydrating && loadMap.has(locale)) { return loadMap.get(locale)! }
+      if (nuxt.isHydrating && ctx.loaded.has(locale)) { return }
 
-      let loaded = true
+      let failed = false
       try {
         const fallbacks = getLocaleConfig(locale)?.fallbacks ?? []
         const chain = fallbacks.includes(locale) ? fallbacks : [...fallbacks, locale]
@@ -339,7 +333,8 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
         // except for fallbacks an app-context config declares, which nitro never gets to read (#4150)
         if (!__I18N_APP_CONTEXT_CONFIG__ && !chain.some(x => ctx.usesRuntimeLoaders(x))) {
           await loadMessagesFromServer(locale)
-          return loaded
+          ctx.loaded.add(locale)
+          return
         }
         // a mixed chain has to take each locale from whichever source holds it, and one failing
         // fallback should not keep the rest from loading
@@ -347,19 +342,15 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
           try {
             await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k) : loadMessagesFromServer(k))
           } catch (e) {
-            loaded = false
+            failed = true
             console.warn(`Failed to load messages for locale "${k}"`, e)
           }
         }))
+        if (!failed) { ctx.loaded.add(locale) }
       } catch (e) {
-        loaded = false
         console.warn(`Failed to load messages for locale "${locale}"`, e)
-      } finally {
-        loadMap.set(locale, loaded)
       }
-      return loaded
     },
-    completeMessages: async (locale: string) => loadMap.get(locale) || await ctx.loadMessages(locale),
     composableCtx: undefined!,
   }
   ctx.composableCtx = createComposableContext(ctx, nuxt)

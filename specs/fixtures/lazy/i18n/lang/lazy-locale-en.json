@@ -13,11 +13,8 @@
     "linked": "Linked @:nested.target",
     "target": "target",
     "list": ["First item"],
-    "registered": "Registered @:nested.unrendered",
-    "unrendered": "link",
-    "group": { "first": "Grouped @:nested.unrendered" },
+    "group": { "first": "Grouped" },
     "guarded": "Guarded",
-    "recovered": "Recovered",
     "state": { "open": "Open", "closed": "Closed" },
     "label": "Label",
     "runtime": "Runtime"

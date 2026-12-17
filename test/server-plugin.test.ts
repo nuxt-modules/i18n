@@ -5,7 +5,7 @@ const removeItem = vi.hoisted(() => vi.fn())
 const getKeys = vi.hoisted(() => vi.fn())
 const setupVueI18nOptions = vi.hoisted(() => vi.fn())
 const getMergedMessages = vi.hoisted(() => vi.fn())
-const detector = vi.hoisted(() => ({ localeDetector: null as unknown, appId: 'nuxt-app' }))
+const detector = vi.hoisted(() => ({ localeDetector: null as unknown }))
 
 const runtimeConfig = () => ({ public: { i18n: { defaultLocale: 'en', detectBrowserLanguage: false } } })
 
@@ -128,40 +128,4 @@ test('the server translator copies cached messages into its context once', async
   getMergedMessages.mockResolvedValue({ en: { hello: 'Hi' } })
   await event.context._i18nLocale(event)
   expect(event.context.i18n.messages).toEqual({ en: { hello: 'Hi' } })
-})
-
-test('a payload which cannot be serialized does not cover its locale, and leaves the SEO payload alone', async () => {
-  vi.stubGlobal('__I18N_PRELOAD__', true)
-  vi.stubGlobal('__I18N_STRIP_UNUSED__', true)
-  vi.stubGlobal('__I18N_STRICT_SEO__', true)
-  vi.spyOn(console, 'warn').mockImplementation(() => {})
-  const hook = await bootPlugin()
-  const { createI18nContext } = await import('../src/runtime/server/context')
-  const render = (messages: Record<string, unknown>) => {
-    const nuxtI18n = Object.assign(createI18nContext(), { messages: { en: messages }, preloadedLocales: ['en'], slp: { fr: {} } })
-    for (const key of Object.keys(messages)) { nuxtI18n.trackKey(key, 'en') }
-    const html = { head: [] as string[], bodyAppend: [] as string[] }
-    hook.mock.calls.find(([name]) => name === 'render:html')![1](html, { event: { context: { nuxtI18n } } })
-    return html
-  }
-
-  expect(render({ a: 'A' }).bodyAppend[0]).toContain('data-locale="en"')
-
-  const dropped = render({ a: 'A', fn: () => 'Function' })
-  expect(dropped.bodyAppend[0]).not.toContain('data-locale')
-  expect(dropped.head[0]).toContain('data-nuxt-i18n-slp')
-})
-
-test('registered keys are included from fallbacks which nitro does not know', async () => {
-  vi.stubGlobal('__I18N_PRELOAD__', true)
-  vi.stubGlobal('__I18N_STRIP_UNUSED__', true)
-  const hook = await bootPlugin()
-  const { createI18nContext } = await import('../src/runtime/server/context')
-  const nuxtI18n = Object.assign(createI18nContext(), { messages: { de: {}, en: { key: 'Fallback' } }, preloadedLocales: ['de', 'en'] })
-  nuxtI18n.registeredKeys.add('key')
-  const html = { head: [] as string[], bodyAppend: [] as string[] }
-  hook.mock.calls.find(([name]) => name === 'render:html')![1](html, { event: { context: { nuxtI18n } } })
-
-  expect(html.bodyAppend[0]).toContain('data-locale="de" data-missing="[]"')
-  expect(html.bodyAppend[0]).toContain('Fallback')
 })

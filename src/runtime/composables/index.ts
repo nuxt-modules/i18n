@@ -1,9 +1,10 @@
-import { tryUseNuxtApp, useCookie, useNuxtApp, useRequestEvent, useRoute } from '#imports'
+import { tryUseNuxtApp, useCookie, useNuxtApp, useRoute } from '#imports'
 import { getCurrentInstance, ref, watch } from 'vue'
 import { withoutFragment } from 'ufo'
 import { useI18n as _useI18n } from 'vue-i18n'
 import { _useLocaleHead, _useSetI18nParams } from '../routing/head'
 import { useComposableContext } from '../composable-context'
+import { getComposer } from '../compatibility'
 import { localePath, localeRoute, switchLocalePath } from '../routing/routing'
 import type { Ref } from 'vue'
 import type { Locale } from 'vue-i18n'
@@ -312,10 +313,7 @@ export function defineI18nRoute(route: I18nRoute | false): void {
 }
 
 /**
- * Register translation keys for preloading
- *
- * The keys a page can use are collected while building and rendering. Only keys which are put together at
- * runtime and not rendered on the server have to be registered, otherwise looking these up loads the complete messages.
+ * Embed messages the page uses later, keys which are put together at runtime are otherwise loaded when looked up
  *
  * @param keys - The translation keys to preload
  *
@@ -325,13 +323,8 @@ export function defineI18nRoute(route: I18nRoute | false): void {
  * ```
  */
 export function useI18nPreloadKeys(keys: string[]): void {
-  if (import.meta.server && __I18N_STRIP_UNUSED__) {
-    const ctx = useRequestEvent()?.context?.nuxtI18n
-    if (ctx == null) {
-      console.warn('useI18nPreloadKeys(): `nuxtI18n` server context is accessible.')
-      return
-    }
-
-    for (const key of keys) { ctx.registeredKeys.add(key) }
-  }
+  if (!__I18N_PRELOAD__ || import.meta.client) { return }
+  const composer = getComposer(useNuxtApp()._nuxtI18n.vueI18n)
+  // looking up a key is what embeds its message
+  for (const key of keys) { composer.te(key) }
 }

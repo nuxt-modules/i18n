@@ -1,4 +1,3 @@
-import { stringify } from 'devalue'
 import {
   I18N_HANDLER_CACHE_PREFIX,
   type ServerEvent,
@@ -10,17 +9,15 @@ import {
   useRuntimeConfig,
   useStorage,
 } from '#i18n-server-runtime'
-import { type I18nServerContext, initializeI18nContext, tryUseI18nContext } from './context'
+import { initializeI18nContext, tryUseI18nContext } from './context'
 import { createUserLocaleDetector } from './utils/locale-detector'
-import messageKeys from '#internal/i18n-message-keys.mjs'
-import { escapeHtmlAttr, resolveRootRedirect, useI18nDetection } from '../shared/utils'
-import { hasMessage, pickNested, trackKeys } from './utils/messages-utils'
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
 import { joinURL, parsePath } from 'ufo'
 // @ts-expect-error virtual file
 import { appId } from '#internal/nuxt.config.mjs'
 import { localeDetector } from '#internal/i18n-locale-detector.mjs'
+import { resolveRootRedirect, useI18nDetection } from '../shared/utils'
 import { isFunction } from '@intlify/shared'
 
 import type { CoreOptions } from '@intlify/core'
@@ -142,19 +139,6 @@ export default definePlugin(async (hooks) => {
 
   hooks.onRenderHTML((htmlContext, event) => {
     const ctx = tryUseI18nContext(event)
-    if (__I18N_PRELOAD__ && ctx && Object.keys(ctx.messages).length) {
-      const missing = __I18N_STRIP_UNUSED__ ? stripMessages(ctx) : []
-      const { payload, dropped } = stringifyMessages(ctx.messages)
-      if (payload != null) {
-        const covered = ctx.preloadedLocales && !dropped
-          ? ` data-locale="${ctx.preloadedLocales[0]}" data-missing="${escapeHtmlAttr(JSON.stringify(missing))}"`
-          : ''
-        htmlContext.bodyAppend.unshift(
-          `<script type="application/json" data-nuxt-i18n="${appId}"${covered}>${payload}</script>`,
-        )
-      }
-    }
-
     if (__I18N_STRICT_SEO__) {
       const raw = JSON.stringify(ctx?.slp ?? {})
       const safe = raw
@@ -191,57 +175,5 @@ async function clearHandlerCache() {
     await Promise.all(cachedKeys.map(key => cacheStorage.removeItem(key)))
   } catch {
     // no-op
-  }
-}
-
-/**
- * Keeps only the messages the page uses or can reach, returns the keys which do not have a message -
- * loading the complete messages would not resolve these either
- */
-function stripMessages(ctx: I18nServerContext): string[] {
-  let missing: string[] = []
-  const chain = ctx.preloadedLocales
-  if (chain) {
-    const keys = new Set(ctx.registeredKeys)
-    for (const indexes of [messageKeys.shared, ...ctx.renderedModules.map(id => messageKeys.modules[id] ?? [])]) {
-      for (const i of indexes) { keys.add(messageKeys.keys[i]!) }
-    }
-    trackKeys(keys, chain, ctx.messages, (key, locale) => ctx.trackKey(key, locale))
-    for (const locale of chain) { ctx.trackMap[locale]?.forEach(key => keys.add(key)) }
-    missing = Array.from(keys).filter(key => !chain.some(locale => hasMessage(ctx.messages[locale], key)))
-  }
-
-  const used: typeof ctx.messages = {}
-  for (const locale of Object.keys(ctx.trackMap)) {
-    if (!ctx.messages[locale]) { continue }
-    used[locale] = pickNested(Array.from(ctx.trackMap[locale]!), ctx.messages[locale]) as unknown as Record<string, string>
-  }
-  ctx.messages = used
-  return missing
-}
-
-/**
- * Drops only the locales `devalue` cannot carry - a message function the build missed (#3880) would
- * otherwise cost every locale its payload. The whole tree is tried first, so it usually costs one pass.
- */
-function stringifyMessages(messages: Record<string, unknown>): { payload?: string, dropped: boolean } {
-  try {
-    return { payload: stringify(messages), dropped: false }
-  } catch {
-    const safe: Record<string, unknown> = {}
-    for (const locale of Object.keys(messages)) {
-      try {
-        stringify(messages[locale])
-        safe[locale] = messages[locale]
-      } catch (e) {
-        console.warn(`[nuxt-i18n] Dropped locale "${locale}" from the preload payload`, e)
-      }
-    }
-    try {
-      return { payload: stringify(safe), dropped: true }
-    } catch (e) {
-      console.warn('[nuxt-i18n] Could not serialize the preload payload', e)
-      return { dropped: true }
-    }
   }
 }

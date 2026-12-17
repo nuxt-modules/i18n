@@ -1,15 +1,15 @@
-import { computed, ref, toRaw, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { createI18n } from 'vue-i18n'
-import { resolveValue } from '@intlify/core-base'
-import { defineNuxtPlugin, prerenderRoutes, tryUseNuxtApp, useRequestEvent, useRequestURL } from '#imports'
+import { defineNuxtPlugin, prerenderRoutes, useRequestEvent, useRequestURL } from '#imports'
 import { localeCodes, normalizedLocales } from '#build/i18n-options.mjs'
 import { loadAndSetLocale, navigate } from '../utils'
 import { extendI18n } from '../routing/i18n'
-import { getComposer, getI18nTarget } from '../compatibility'
+import { getI18nTarget } from '../compatibility'
 import { _useLocaleHead, localeHead } from '../routing/head'
 import { useLocalePath, useLocaleRoute, useRouteBaseName, useSwitchLocalePath } from '../composables'
 import { createLocaleConfigs, resolveDefaultLocale, resolveSupportedLocale } from '../shared/locales'
-import { type ResolvedI18nOptions, setupVueI18nOptions } from '../shared/vue-i18n'
+import { setupVueI18nOptions } from '../shared/vue-i18n'
+import { createPreloadedI18n } from '../preload'
 import { createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
 import { useI18nDetection, useRuntimeI18n, warnDeprecated } from '../shared/utils'
 import { useDetectors } from '../shared/detection'
@@ -18,9 +18,7 @@ import { getRouter } from '../composable-context'
 import { getDomainLocales, withRuntimeDomain } from '../shared/domain'
 
 import type { Composer } from 'vue-i18n'
-import type { NuxtApp } from '#app'
 import type { I18nHeadOptions } from '#internal-i18n-types'
-import type { I18nServerContext } from '../server/context'
 
 export default defineNuxtPlugin({
   name: 'i18n:plugin',
@@ -58,11 +56,7 @@ export default defineNuxtPlugin({
     )
 
     // create i18n instance
-    const i18n = __I18N_STRIP_UNUSED__ && import.meta.server && event?.context.nuxtI18n
-      ? createTrackedI18n(optionsI18n, event.context.nuxtI18n)
-      : __I18N_STRIP_UNUSED__ && import.meta.client
-        ? createCompletingI18n(optionsI18n, nuxt as NuxtApp, localeConfigs)
-        : createI18n(optionsI18n)
+    const i18n = __I18N_PRELOAD__ ? createPreloadedI18n(nuxt, optionsI18n) : createI18n(optionsI18n)
     const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host)
 
     const ctx = createNuxtI18nContext(nuxt, i18n, optionsI18n.defaultLocale, !!optionsI18n.flatJson)
@@ -95,7 +89,7 @@ export default defineNuxtPlugin({
           await loadAndSetLocale(nuxt, locale)
           await nuxt.runWithContext(() => navigate(nuxt, nuxt.$router.currentRoute.value, locale))
         }
-        composer.loadLocaleMessages = async (locale) => { await ctx.loadMessages(locale) }
+        composer.loadLocaleMessages = ctx.loadMessages
 
         composer.differentDomains = __I18N_DOMAINS__
         composer.defaultLocale = optionsI18n.defaultLocale
@@ -172,67 +166,3 @@ export default defineNuxtPlugin({
     }
   },
 })
-
-/** Create an instance which passes the messages and key of every lookup to `onResolve` */
-function createObservedI18n(options: ResolvedI18nOptions, onResolve: (key: string, message: unknown, value: unknown, messages: Record<string, unknown>) => void) {
-  const resolve = options.messageResolver ?? resolveValue
-  const i18n = createI18n({
-    ...options,
-    messageResolver(message, key) {
-      const value = resolve(message, key)
-      onResolve(key, message, value, toRaw(messages.value))
-      return value
-    },
-  })
-  const composer = getComposer(i18n)
-  const messages = composer.messages
-
-  // vue-i18n leaves the flat keys of its initial messages alone when given a resolver
-  if (options.flatJson && !options.messageResolver) {
-    for (const locale of composer.availableLocales) {
-      composer.setLocaleMessage(locale, composer.getLocaleMessage(locale))
-    }
-  }
-
-  return i18n
-}
-
-/**
- * Track the message keys resolved during SSR. The resolver sees every lookup, the translation functions
- * miss those of `<i18n-t>`, linked messages and fallback locales.
- */
-function createTrackedI18n(options: ResolvedI18nOptions, serverI18n: I18nServerContext) {
-  const localesOf = new WeakMap<object, string[]>()
-  return createObservedI18n(options, (key, message, _, messages) => {
-    const target = toRaw(message) as object
-    let locales = localesOf.get(target)
-    if (!locales) {
-      locales = Object.keys(messages).filter(locale => toRaw(messages[locale]) === target)
-      locales.length && localesOf.set(target, locales)
-    }
-    // local composers resolve linked messages through the app vue-i18n created last, which can be that of another request
-    const ctx = tryUseNuxtApp()?.ssrContext?.event.context.nuxtI18n ?? serverI18n
-    for (const locale of locales) { ctx.trackKey(key, locale) }
-  })
-}
-
-/**
- * Loads the complete messages when looking up a key the server did not expect, vue-i18n renders again once merged
- */
-function createCompletingI18n(options: ResolvedI18nOptions, nuxt: NuxtApp, localeConfigs: ReturnType<typeof useLocaleConfigs>) {
-  let pending: Promise<void> | undefined
-  return createObservedI18n(options, (key, _, value, messages) => {
-    const ctx = nuxt._nuxtI18n
-    const locale = value == null && ctx?.getLocale()
-    if (!locale || !ctx.preloaded.has(locale) || ctx.missingKeys.has(key)) { return }
-    // missing from the locale but not from its fallbacks
-    const chain = [locale, ...(localeConfigs.value?.[locale]?.fallbacks ?? [])].map(x => toRaw(messages[x]) as Record<string, unknown>)
-    if (chain.some(x => resolveValue(x, key) != null || x?.[key] != null)) { return }
-    // messages of a chain which partially loaded render this key again, that should not request them again
-    ctx.missingKeys.add(key)
-    pending ??= ctx.completeMessages(locale).then((loaded) => {
-      if (loaded) { ctx.preloaded.delete(locale) }
-      pending = undefined
-    })
-  })
-}

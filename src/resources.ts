@@ -11,7 +11,7 @@ import type { ResolvedI18nContext } from './context'
 const STATIC_RESOURCE_RE = /\.(?:json5?|ya?ml)$/
 const BOM_RE = /^\uFEFF/
 
-function parseResource(path: string) {
+export function parseResource(path: string) {
   // locale files added as unwritten templates only exist in the virtual file system
   const raw = tryUseNuxt()?.vfs?.[path] ?? readFileSync(path, 'utf8')
   // the vite/rollup JSON loaders strip a byte order mark before parsing, `JSON.parse` does not

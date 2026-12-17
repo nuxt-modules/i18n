@@ -15,20 +15,6 @@ describe('createI18nContext().loadMessages', () => {
     getMergedMessages.mockReset()
   })
 
-  test('(#4152) a load leaves the preload payload to the preload plugin', async () => {
-    const ctx = createI18nContext()
-    // the plugin stores the cached tree by reference, which is frozen
-    const preloaded = Object.freeze({ HOTELS: 'فندق' })
-    ctx.messages.ar = preloaded
-    getMergedMessages.mockResolvedValue(cachedCatalogue())
-
-    await ctx.loadMessages('ar')
-    await ctx.loadMessages('ku')
-
-    expect(ctx.messages).toEqual({ ar: preloaded })
-    expect(ctx.messages.ar).toBe(preloaded)
-  })
-
   test('the caller receives the merged messages', async () => {
     const ctx = createI18nContext()
     getMergedMessages.mockResolvedValue(cachedCatalogue())

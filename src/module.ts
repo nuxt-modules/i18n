@@ -155,7 +155,6 @@ export default defineNuxtModule<NuxtI18nOptions>({
     if (nuxt.options.dev || nuxt.options._prepare) {
       addPlugin(ctx.resolver.resolve('./runtime/plugins/dev'))
     }
-    addPlugin(ctx.resolver.resolve('./runtime/plugins/preload'))
     if (ctx.options.experimental.preload) {
       addRouteMiddleware({ name: 'i18n-preload', path: ctx.resolver.resolve('./runtime/middleware/preload'), global: true }, { prepend: true })
     }
