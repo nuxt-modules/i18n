@@ -184,6 +184,11 @@ export interface ExperimentalFeatures {
    */
   preload?: boolean
   /**
+   * This does not do anything, `experimental.preload` always strips unused messages.
+   * @deprecated will be removed in v11.
+   */
+  stripMessagesPayload?: boolean
+  /**
    * Enables strict SEO mode.
    * @default false
    */
