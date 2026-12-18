@@ -3,37 +3,37 @@
 exports[`basic 1`] = `
 {
   "importStatements": [
-    "import locale_en_46json_f7535dc0 from "#nuxt-i18n/f7535dc0";",
-    "import locale_ja_46json_5843ecf1 from "#nuxt-i18n/5843ecf1";",
-    "import locale_fr_46json_3d83f3b3 from "#nuxt-i18n/3d83f3b3";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_en_46json_6f6ea5e5 from "#nuxt-i18n/6f6ea5e5";",
+    "import locale_ja_46json_705c7e8e from "#nuxt-i18n/705c7e8e";",
+    "import locale_fr_46json_25b741cc from "#nuxt-i18n/25b741cc";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_f7535dc0"",
-        "load": "() => import("#nuxt-i18n/f7535dc0" /* webpackChunkName: "locale_en_46json_f7535dc0" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_en_46json_f7535dc0)",
-        "virtualId": "#nuxt-i18n/f7535dc0",
+        "key": ""locale_en_46json_6f6ea5e5"",
+        "load": "() => import("#nuxt-i18n/6f6ea5e5" /* webpackChunkName: "locale_en_46json_6f6ea5e5" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_en_46json_6f6ea5e5)",
+        "virtualId": "#nuxt-i18n/6f6ea5e5",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_3d83f3b3"",
-        "load": "() => import("#nuxt-i18n/3d83f3b3" /* webpackChunkName: "locale_fr_46json_3d83f3b3" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_fr_46json_3d83f3b3)",
-        "virtualId": "#nuxt-i18n/3d83f3b3",
+        "key": ""locale_fr_46json_25b741cc"",
+        "load": "() => import("#nuxt-i18n/25b741cc" /* webpackChunkName: "locale_fr_46json_25b741cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_fr_46json_25b741cc)",
+        "virtualId": "#nuxt-i18n/25b741cc",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_5843ecf1"",
-        "load": "() => import("#nuxt-i18n/5843ecf1" /* webpackChunkName: "locale_ja_46json_5843ecf1" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_ja_46json_5843ecf1)",
-        "virtualId": "#nuxt-i18n/5843ecf1",
+        "key": ""locale_ja_46json_705c7e8e"",
+        "load": "() => import("#nuxt-i18n/705c7e8e" /* webpackChunkName: "locale_ja_46json_705c7e8e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_ja_46json_705c7e8e)",
+        "virtualId": "#nuxt-i18n/705c7e8e",
       },
     ],
   },
@@ -56,9 +56,9 @@ exports[`basic 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }
@@ -67,64 +67,64 @@ exports[`basic 1`] = `
 exports[`files with cache configuration 1`] = `
 {
   "importStatements": [
-    "import locale_en_46json_7973e345 from "#nuxt-i18n/7973e345";",
-    "import locale_ja_46json_4c459061 from "#nuxt-i18n/4c459061";",
-    "import locale_fr_46json_aa45ccf4 from "#nuxt-i18n/aa45ccf4";",
-    "import locale_es_46json_cffd8a40 from "#nuxt-i18n/cffd8a40";",
-    "import locale_es_45AR_46json_d3b7c72c from "#nuxt-i18n/d3b7c72c";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_en_46json_ceca42b1 from "#nuxt-i18n/ceca42b1";",
+    "import locale_ja_46json_759e816c from "#nuxt-i18n/759e816c";",
+    "import locale_fr_46json_4ac5d018 from "#nuxt-i18n/4ac5d018";",
+    "import locale_es_46json_c13e17cc from "#nuxt-i18n/c13e17cc";",
+    "import locale_es_45AR_46json_f5275648 from "#nuxt-i18n/f5275648";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_7973e345"",
-        "load": "() => import("#nuxt-i18n/7973e345" /* webpackChunkName: "locale_en_46json_7973e345" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_en_46json_7973e345)",
-        "virtualId": "#nuxt-i18n/7973e345",
+        "key": ""locale_en_46json_ceca42b1"",
+        "load": "() => import("#nuxt-i18n/ceca42b1" /* webpackChunkName: "locale_en_46json_ceca42b1" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_en_46json_ceca42b1)",
+        "virtualId": "#nuxt-i18n/ceca42b1",
       },
     ],
     "es": [
       {
         "cache": false,
-        "key": ""locale_es_46json_cffd8a40"",
-        "load": "() => import("#nuxt-i18n/cffd8a40" /* webpackChunkName: "locale_es_46json_cffd8a40" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_46json_cffd8a40)",
-        "virtualId": "#nuxt-i18n/cffd8a40",
+        "key": ""locale_es_46json_c13e17cc"",
+        "load": "() => import("#nuxt-i18n/c13e17cc" /* webpackChunkName: "locale_es_46json_c13e17cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_46json_c13e17cc)",
+        "virtualId": "#nuxt-i18n/c13e17cc",
       },
     ],
     "es-AR": [
       {
         "cache": false,
-        "key": ""locale_es_46json_cffd8a40"",
-        "load": "() => import("#nuxt-i18n/cffd8a40" /* webpackChunkName: "locale_es_46json_cffd8a40" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_46json_cffd8a40)",
-        "virtualId": "#nuxt-i18n/cffd8a40",
+        "key": ""locale_es_46json_c13e17cc"",
+        "load": "() => import("#nuxt-i18n/c13e17cc" /* webpackChunkName: "locale_es_46json_c13e17cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_46json_c13e17cc)",
+        "virtualId": "#nuxt-i18n/c13e17cc",
       },
       {
         "cache": true,
-        "key": ""locale_es_45AR_46json_d3b7c72c"",
-        "load": "() => import("#nuxt-i18n/d3b7c72c" /* webpackChunkName: "locale_es_45AR_46json_d3b7c72c" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_45AR_46json_d3b7c72c)",
-        "virtualId": "#nuxt-i18n/d3b7c72c",
+        "key": ""locale_es_45AR_46json_f5275648"",
+        "load": "() => import("#nuxt-i18n/f5275648" /* webpackChunkName: "locale_es_45AR_46json_f5275648" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_45AR_46json_f5275648)",
+        "virtualId": "#nuxt-i18n/f5275648",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_aa45ccf4"",
-        "load": "() => import("#nuxt-i18n/aa45ccf4" /* webpackChunkName: "locale_fr_46json_aa45ccf4" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_fr_46json_aa45ccf4)",
-        "virtualId": "#nuxt-i18n/aa45ccf4",
+        "key": ""locale_fr_46json_4ac5d018"",
+        "load": "() => import("#nuxt-i18n/4ac5d018" /* webpackChunkName: "locale_fr_46json_4ac5d018" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_fr_46json_4ac5d018)",
+        "virtualId": "#nuxt-i18n/4ac5d018",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_4c459061"",
-        "load": "() => import("#nuxt-i18n/4c459061" /* webpackChunkName: "locale_ja_46json_4c459061" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_ja_46json_4c459061)",
-        "virtualId": "#nuxt-i18n/4c459061",
+        "key": ""locale_ja_46json_759e816c"",
+        "load": "() => import("#nuxt-i18n/759e816c" /* webpackChunkName: "locale_ja_46json_759e816c" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_ja_46json_759e816c)",
+        "virtualId": "#nuxt-i18n/759e816c",
       },
     ],
   },
@@ -157,9 +157,9 @@ exports[`files with cache configuration 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }
@@ -168,37 +168,37 @@ exports[`files with cache configuration 1`] = `
 exports[`lazy 1`] = `
 {
   "importStatements": [
-    "import locale_en_46json_f7535dc0 from "#nuxt-i18n/f7535dc0";",
-    "import locale_ja_46json_5843ecf1 from "#nuxt-i18n/5843ecf1";",
-    "import locale_fr_46json_3d83f3b3 from "#nuxt-i18n/3d83f3b3";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_en_46json_6f6ea5e5 from "#nuxt-i18n/6f6ea5e5";",
+    "import locale_ja_46json_705c7e8e from "#nuxt-i18n/705c7e8e";",
+    "import locale_fr_46json_25b741cc from "#nuxt-i18n/25b741cc";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_f7535dc0"",
-        "load": "() => import("#nuxt-i18n/f7535dc0" /* webpackChunkName: "locale_en_46json_f7535dc0" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_en_46json_f7535dc0)",
-        "virtualId": "#nuxt-i18n/f7535dc0",
+        "key": ""locale_en_46json_6f6ea5e5"",
+        "load": "() => import("#nuxt-i18n/6f6ea5e5" /* webpackChunkName: "locale_en_46json_6f6ea5e5" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_en_46json_6f6ea5e5)",
+        "virtualId": "#nuxt-i18n/6f6ea5e5",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_3d83f3b3"",
-        "load": "() => import("#nuxt-i18n/3d83f3b3" /* webpackChunkName: "locale_fr_46json_3d83f3b3" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_fr_46json_3d83f3b3)",
-        "virtualId": "#nuxt-i18n/3d83f3b3",
+        "key": ""locale_fr_46json_25b741cc"",
+        "load": "() => import("#nuxt-i18n/25b741cc" /* webpackChunkName: "locale_fr_46json_25b741cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_fr_46json_25b741cc)",
+        "virtualId": "#nuxt-i18n/25b741cc",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_5843ecf1"",
-        "load": "() => import("#nuxt-i18n/5843ecf1" /* webpackChunkName: "locale_ja_46json_5843ecf1" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_ja_46json_5843ecf1)",
-        "virtualId": "#nuxt-i18n/5843ecf1",
+        "key": ""locale_ja_46json_705c7e8e"",
+        "load": "() => import("#nuxt-i18n/705c7e8e" /* webpackChunkName: "locale_ja_46json_705c7e8e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_ja_46json_705c7e8e)",
+        "virtualId": "#nuxt-i18n/705c7e8e",
       },
     ],
   },
@@ -221,9 +221,9 @@ exports[`lazy 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }
@@ -232,37 +232,37 @@ exports[`lazy 1`] = `
 exports[`locale file in nested 1`] = `
 {
   "importStatements": [
-    "import locale_main_46json_291f935f from "#nuxt-i18n/291f935f";",
-    "import locale_main_46json_cfa671d1 from "#nuxt-i18n/cfa671d1";",
-    "import locale_main_46json_7ba1ed37 from "#nuxt-i18n/7ba1ed37";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_main_46json_c8dd208f from "#nuxt-i18n/c8dd208f";",
+    "import locale_main_46json_67945ff9 from "#nuxt-i18n/67945ff9";",
+    "import locale_main_46json_73e492c9 from "#nuxt-i18n/73e492c9";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_main_46json_291f935f"",
-        "load": "() => import("#nuxt-i18n/291f935f" /* webpackChunkName: "locale_main_46json_291f935f" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_main_46json_291f935f)",
-        "virtualId": "#nuxt-i18n/291f935f",
+        "key": ""locale_main_46json_c8dd208f"",
+        "load": "() => import("#nuxt-i18n/c8dd208f" /* webpackChunkName: "locale_main_46json_c8dd208f" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_main_46json_c8dd208f)",
+        "virtualId": "#nuxt-i18n/c8dd208f",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_main_46json_7ba1ed37"",
-        "load": "() => import("#nuxt-i18n/7ba1ed37" /* webpackChunkName: "locale_main_46json_7ba1ed37" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_main_46json_7ba1ed37)",
-        "virtualId": "#nuxt-i18n/7ba1ed37",
+        "key": ""locale_main_46json_73e492c9"",
+        "load": "() => import("#nuxt-i18n/73e492c9" /* webpackChunkName: "locale_main_46json_73e492c9" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_main_46json_73e492c9)",
+        "virtualId": "#nuxt-i18n/73e492c9",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_main_46json_cfa671d1"",
-        "load": "() => import("#nuxt-i18n/cfa671d1" /* webpackChunkName: "locale_main_46json_cfa671d1" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_main_46json_cfa671d1)",
-        "virtualId": "#nuxt-i18n/cfa671d1",
+        "key": ""locale_main_46json_67945ff9"",
+        "load": "() => import("#nuxt-i18n/67945ff9" /* webpackChunkName: "locale_main_46json_67945ff9" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_main_46json_67945ff9)",
+        "virtualId": "#nuxt-i18n/67945ff9",
       },
     ],
   },
@@ -285,9 +285,9 @@ exports[`locale file in nested 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }
@@ -296,64 +296,64 @@ exports[`locale file in nested 1`] = `
 exports[`multiple files 1`] = `
 {
   "importStatements": [
-    "import locale_en_46json_f7535dc0 from "#nuxt-i18n/f7535dc0";",
-    "import locale_ja_46json_5843ecf1 from "#nuxt-i18n/5843ecf1";",
-    "import locale_fr_46json_3d83f3b3 from "#nuxt-i18n/3d83f3b3";",
-    "import locale_es_46json_234aa7ad from "#nuxt-i18n/234aa7ad";",
-    "import locale_es_45AR_46json_dab30c5d from "#nuxt-i18n/dab30c5d";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_en_46json_6f6ea5e5 from "#nuxt-i18n/6f6ea5e5";",
+    "import locale_ja_46json_705c7e8e from "#nuxt-i18n/705c7e8e";",
+    "import locale_fr_46json_25b741cc from "#nuxt-i18n/25b741cc";",
+    "import locale_es_46json_a41de64e from "#nuxt-i18n/a41de64e";",
+    "import locale_es_45AR_46json_169c2798 from "#nuxt-i18n/169c2798";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_f7535dc0"",
-        "load": "() => import("#nuxt-i18n/f7535dc0" /* webpackChunkName: "locale_en_46json_f7535dc0" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_en_46json_f7535dc0)",
-        "virtualId": "#nuxt-i18n/f7535dc0",
+        "key": ""locale_en_46json_6f6ea5e5"",
+        "load": "() => import("#nuxt-i18n/6f6ea5e5" /* webpackChunkName: "locale_en_46json_6f6ea5e5" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_en_46json_6f6ea5e5)",
+        "virtualId": "#nuxt-i18n/6f6ea5e5",
       },
     ],
     "es": [
       {
         "cache": true,
-        "key": ""locale_es_46json_234aa7ad"",
-        "load": "() => import("#nuxt-i18n/234aa7ad" /* webpackChunkName: "locale_es_46json_234aa7ad" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_46json_234aa7ad)",
-        "virtualId": "#nuxt-i18n/234aa7ad",
+        "key": ""locale_es_46json_a41de64e"",
+        "load": "() => import("#nuxt-i18n/a41de64e" /* webpackChunkName: "locale_es_46json_a41de64e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_46json_a41de64e)",
+        "virtualId": "#nuxt-i18n/a41de64e",
       },
     ],
     "es-AR": [
       {
         "cache": true,
-        "key": ""locale_es_46json_234aa7ad"",
-        "load": "() => import("#nuxt-i18n/234aa7ad" /* webpackChunkName: "locale_es_46json_234aa7ad" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_46json_234aa7ad)",
-        "virtualId": "#nuxt-i18n/234aa7ad",
+        "key": ""locale_es_46json_a41de64e"",
+        "load": "() => import("#nuxt-i18n/a41de64e" /* webpackChunkName: "locale_es_46json_a41de64e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_46json_a41de64e)",
+        "virtualId": "#nuxt-i18n/a41de64e",
       },
       {
         "cache": true,
-        "key": ""locale_es_45AR_46json_dab30c5d"",
-        "load": "() => import("#nuxt-i18n/dab30c5d" /* webpackChunkName: "locale_es_45AR_46json_dab30c5d" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_es_45AR_46json_dab30c5d)",
-        "virtualId": "#nuxt-i18n/dab30c5d",
+        "key": ""locale_es_45AR_46json_169c2798"",
+        "load": "() => import("#nuxt-i18n/169c2798" /* webpackChunkName: "locale_es_45AR_46json_169c2798" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_es_45AR_46json_169c2798)",
+        "virtualId": "#nuxt-i18n/169c2798",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_3d83f3b3"",
-        "load": "() => import("#nuxt-i18n/3d83f3b3" /* webpackChunkName: "locale_fr_46json_3d83f3b3" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_fr_46json_3d83f3b3)",
-        "virtualId": "#nuxt-i18n/3d83f3b3",
+        "key": ""locale_fr_46json_25b741cc"",
+        "load": "() => import("#nuxt-i18n/25b741cc" /* webpackChunkName: "locale_fr_46json_25b741cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_fr_46json_25b741cc)",
+        "virtualId": "#nuxt-i18n/25b741cc",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_5843ecf1"",
-        "load": "() => import("#nuxt-i18n/5843ecf1" /* webpackChunkName: "locale_ja_46json_5843ecf1" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_ja_46json_5843ecf1)",
-        "virtualId": "#nuxt-i18n/5843ecf1",
+        "key": ""locale_ja_46json_705c7e8e"",
+        "load": "() => import("#nuxt-i18n/705c7e8e" /* webpackChunkName: "locale_ja_46json_705c7e8e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_ja_46json_705c7e8e)",
+        "virtualId": "#nuxt-i18n/705c7e8e",
       },
     ],
   },
@@ -386,9 +386,9 @@ exports[`multiple files 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }
@@ -403,28 +403,28 @@ exports[`server asset loaders 1`] = `
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_f7535dc0"",
-        "load": "() => import("#nuxt-i18n/f7535dc0" /* webpackChunkName: "locale_en_46json_f7535dc0" */).then(m => m.default)",
-        "loadServer": "() => readI18nAsset("f7535dc0.json")",
-        "virtualId": "#nuxt-i18n/f7535dc0",
+        "key": ""locale_en_46json_6f6ea5e5"",
+        "load": "() => import("#nuxt-i18n/6f6ea5e5" /* webpackChunkName: "locale_en_46json_6f6ea5e5" */).then(m => m.default)",
+        "loadServer": "() => readI18nAsset("6f6ea5e5.json")",
+        "virtualId": "#nuxt-i18n/6f6ea5e5",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_3d83f3b3"",
-        "load": "() => import("#nuxt-i18n/3d83f3b3" /* webpackChunkName: "locale_fr_46json_3d83f3b3" */).then(m => m.default)",
-        "loadServer": "() => readI18nAsset("3d83f3b3.json")",
-        "virtualId": "#nuxt-i18n/3d83f3b3",
+        "key": ""locale_fr_46json_25b741cc"",
+        "load": "() => import("#nuxt-i18n/25b741cc" /* webpackChunkName: "locale_fr_46json_25b741cc" */).then(m => m.default)",
+        "loadServer": "() => readI18nAsset("25b741cc.json")",
+        "virtualId": "#nuxt-i18n/25b741cc",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_5843ecf1"",
-        "load": "() => import("#nuxt-i18n/5843ecf1" /* webpackChunkName: "locale_ja_46json_5843ecf1" */).then(m => m.default)",
-        "loadServer": "() => readI18nAsset("5843ecf1.json")",
-        "virtualId": "#nuxt-i18n/5843ecf1",
+        "key": ""locale_ja_46json_705c7e8e"",
+        "load": "() => import("#nuxt-i18n/705c7e8e" /* webpackChunkName: "locale_ja_46json_705c7e8e" */).then(m => m.default)",
+        "loadServer": "() => readI18nAsset("705c7e8e.json")",
+        "virtualId": "#nuxt-i18n/705c7e8e",
       },
     ],
   },
@@ -452,37 +452,37 @@ exports[`server asset loaders 1`] = `
 exports[`vueI18n option 1`] = `
 {
   "importStatements": [
-    "import locale_en_46json_f7535dc0 from "#nuxt-i18n/f7535dc0";",
-    "import locale_ja_46json_5843ecf1 from "#nuxt-i18n/5843ecf1";",
-    "import locale_fr_46json_3d83f3b3 from "#nuxt-i18n/3d83f3b3";",
-    "import config_to_c3216fe6 from "#nuxt-i18n/c3216fe6";",
+    "import locale_en_46json_6f6ea5e5 from "#nuxt-i18n/6f6ea5e5";",
+    "import locale_ja_46json_705c7e8e from "#nuxt-i18n/705c7e8e";",
+    "import locale_fr_46json_25b741cc from "#nuxt-i18n/25b741cc";",
+    "import config_to_372dcf5d from "#nuxt-i18n/372dcf5d";",
   ],
   "localeLoaders": {
     "en": [
       {
         "cache": true,
-        "key": ""locale_en_46json_f7535dc0"",
-        "load": "() => import("#nuxt-i18n/f7535dc0" /* webpackChunkName: "locale_en_46json_f7535dc0" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_en_46json_f7535dc0)",
-        "virtualId": "#nuxt-i18n/f7535dc0",
+        "key": ""locale_en_46json_6f6ea5e5"",
+        "load": "() => import("#nuxt-i18n/6f6ea5e5" /* webpackChunkName: "locale_en_46json_6f6ea5e5" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_en_46json_6f6ea5e5)",
+        "virtualId": "#nuxt-i18n/6f6ea5e5",
       },
     ],
     "fr": [
       {
         "cache": true,
-        "key": ""locale_fr_46json_3d83f3b3"",
-        "load": "() => import("#nuxt-i18n/3d83f3b3" /* webpackChunkName: "locale_fr_46json_3d83f3b3" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_fr_46json_3d83f3b3)",
-        "virtualId": "#nuxt-i18n/3d83f3b3",
+        "key": ""locale_fr_46json_25b741cc"",
+        "load": "() => import("#nuxt-i18n/25b741cc" /* webpackChunkName: "locale_fr_46json_25b741cc" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_fr_46json_25b741cc)",
+        "virtualId": "#nuxt-i18n/25b741cc",
       },
     ],
     "ja": [
       {
         "cache": true,
-        "key": ""locale_ja_46json_5843ecf1"",
-        "load": "() => import("#nuxt-i18n/5843ecf1" /* webpackChunkName: "locale_ja_46json_5843ecf1" */).then(m => m.default)",
-        "loadServer": "() => Promise.resolve(locale_ja_46json_5843ecf1)",
-        "virtualId": "#nuxt-i18n/5843ecf1",
+        "key": ""locale_ja_46json_705c7e8e"",
+        "load": "() => import("#nuxt-i18n/705c7e8e" /* webpackChunkName: "locale_ja_46json_705c7e8e" */).then(m => m.default)",
+        "loadServer": "() => Promise.resolve(locale_ja_46json_705c7e8e)",
+        "virtualId": "#nuxt-i18n/705c7e8e",
       },
     ],
   },
@@ -505,19 +505,19 @@ exports[`vueI18n option 1`] = `
   ],
   "vueI18nConfigs": [
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
     {
-      "importer": "() => import("#nuxt-i18n/c3216fe6" /* webpackChunkName: "config_to_c3216fe6" */).then(m => m.default)",
-      "importerServer": "() => Promise.resolve(config_to_c3216fe6)",
-      "virtualId": "#nuxt-i18n/c3216fe6",
+      "importer": "() => import("#nuxt-i18n/372dcf5d" /* webpackChunkName: "config_to_372dcf5d" */).then(m => m.default)",
+      "importerServer": "() => Promise.resolve(config_to_372dcf5d)",
+      "virtualId": "#nuxt-i18n/372dcf5d",
     },
   ],
 }

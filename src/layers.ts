@@ -79,7 +79,7 @@ export async function resolveLayerVueI18nConfigInfo(ctx: I18nNuxtContext, nuxt =
     const resolved = await findPath(ctx.options.vueI18n, { extensions: EXECUTABLE_EXTENSIONS })
 
     if (resolved) {
-      res.push(resolveVueI18nConfigInfo(resolved, nuxt.vfs))
+      res.push(resolveVueI18nConfigInfo(nuxt.options.srcDir, resolved, nuxt.vfs))
     }
   }
 
@@ -93,7 +93,7 @@ export async function resolveLayerVueI18nConfigInfo(ctx: I18nNuxtContext, nuxt =
       continue
     }
 
-    res.push(resolveVueI18nConfigInfo(resolved, nuxt.vfs))
+    res.push(resolveVueI18nConfigInfo(nuxt.options.srcDir, resolved, nuxt.vfs))
   }
 
   return res

@@ -63,7 +63,7 @@ const NUXT_I18N_VUE_I18N_CONFIG = {
 test('basic', async () => {
   const locales = getMockLocales()
   const localeInfo = await resolveLocales('/test', locales, {})
-  const vueI18nConfig = resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+  const vueI18nConfig = resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
   const code = generateLoaderOptions(
     {
       vueI18nConfigPaths: [vueI18nConfig].filter((x): x is Required<FileMeta> => x != null),
@@ -80,7 +80,7 @@ test('basic', async () => {
 test('lazy', async () => {
   const locales = getMockLocales()
   const localeInfo = await resolveLocales('/test', locales, {})
-  const vueI18nConfig = resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+  const vueI18nConfig = resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
   const code = generateLoaderOptions(
     {
       vueI18nConfigPaths: [vueI18nConfig].filter((x): x is Required<FileMeta> => x != null),
@@ -112,7 +112,7 @@ test('multiple files', async () => {
   ]
 
   const localeInfo = await resolveLocales('/test', locales, {})
-  const vueI18nConfig = await resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+  const vueI18nConfig = await resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
 
   const code = generateLoaderOptions(
     {
@@ -148,7 +148,7 @@ test('files with cache configuration', async () => {
   }
 
   const localeInfo = await resolveLocales('/test', locales, {})
-  const vueI18nConfig = resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+  const vueI18nConfig = resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
 
   const code = generateLoaderOptions(
     {
@@ -180,7 +180,7 @@ test('locale file in nested', async () => {
   ]
   const localeInfo = await resolveLocales('/test', locales, {})
 
-  const vueI18nConfig = await resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+  const vueI18nConfig = await resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
   const code = generateLoaderOptions(
     {
       vueI18nConfigPaths: [vueI18nConfig].filter((x): x is Required<FileMeta> => x != null),
@@ -212,7 +212,7 @@ test('vueI18n option', async () => {
           loadPath: 'vue-i18n.options.js'
         }
       }
-    ].map(x => resolveVueI18nConfigInfo(parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
+    ].map(x => resolveVueI18nConfigInfo('/test', parse(NUXT_I18N_VUE_I18N_CONFIG.path).dir, {})
   )
   const code = generateLoaderOptions(
     {
