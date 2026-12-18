@@ -1,7 +1,6 @@
 import {
   type ServerEvent,
   createError,
-  defineCachedFunction,
   defineCachedHandler,
   defineEventHandler,
   getRouterParam,
@@ -68,17 +67,10 @@ async function shouldBypassCache(event: ServerEvent) {
   return !(await resolveLocaleConfigs(event))[locale]?.cacheable
 }
 
-const _cachedMessageLoader = defineCachedFunction(_messagesHandler, {
-  name: 'i18n:messages-internal',
-  maxAge: !__I18N_CACHE__ ? -1 : 60 * 60 * 24,
-  getKey: getCacheKey,
-  shouldBypassCache,
-})
-
 /**
  * Load messages for the specified locale event parameter (cached)
  */
-const _messagesHandlerCached = defineCachedHandler(_cachedMessageLoader, {
+const _messagesHandlerCached = defineCachedHandler(_messagesHandler, {
   name: 'i18n:messages',
   maxAge: !__I18N_CACHE__ ? -1 : __I18N_HTTP_CACHE_DURATION__,
   swr: false,
@@ -93,9 +85,15 @@ const messagesHandler = import.meta.dev ? _messagesHandler : _messagesHandlerCac
  * - uses `messagesHandler` in development
  * - uses `cachedMessagesHandler` in production
  */
-export default defineEventHandler((event: ServerEvent) => {
+export default defineEventHandler(async (event: ServerEvent) => {
   const locale = getRouterParam(event, 'locale')
   if (locale != null && getRouterParam(event, 'hash') === localeHashes[locale]) {
+    // nitro's cache hands the pending call of its handler to every request for the same key, and
+    // on Cloudflare Workers that call never settles once the request that made it has ended
+    // (#4261, nitrojs/nitro-v2#52) - loaded here first, it has nothing left to wait for in there
+    if (!import.meta.dev && !(await shouldBypassCache(event))) {
+      await _messagesHandler(event)
+    }
     return messagesHandler(event)
   }
 

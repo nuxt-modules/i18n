@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from 'vitest'
 
 type CacheOptions = { shouldBypassCache: (event: object) => Promise<boolean> }
 type Handler = (event: object) => unknown
-const cache = vi.hoisted(() => ({ options: {} as { handler: CacheOptions, function: CacheOptions }, requests: [] as object[] }))
+const cache = vi.hoisted(() => ({ options: {} as { handler: CacheOptions }, requests: [] as object[], loadsBefore: [] as number[] }))
 const useRuntimeConfig = vi.hoisted(() => vi.fn(() => ({ public: { i18n: {} } })))
 const getMergedMessages = vi.hoisted(() => vi.fn((locale: string) => ({ [locale]: {} })))
 const options = vi.hoisted(() => ({
@@ -14,9 +14,12 @@ const options = vi.hoisted(() => ({
 vi.mock('nitropack/runtime', () => ({
   defineCachedEventHandler: (handler: Handler, opts: CacheOptions) => {
     cache.options.handler = opts
-    return (event: object) => (cache.requests.push(event), handler(event))
+    return (event: object) => {
+      cache.requests.push(event)
+      cache.loadsBefore.push(getMergedMessages.mock.calls.length)
+      return handler(event)
+    }
   },
-  defineCachedFunction: (fn: Handler, opts: CacheOptions) => (cache.options.function = opts, fn),
   useRuntimeConfig,
 }))
 vi.mock('#build/i18n-options.mjs', () => options)
@@ -36,13 +39,13 @@ function request(locale: string, hash: string) {
 
 beforeEach(() => {
   cache.requests.length = 0
+  cache.loadsBefore.length = 0
   vi.clearAllMocks()
 })
 
 // `__I18N_CACHE__` is false in the test setup
 test('(#4112) the handler stays out of the nitro cache without the message cache', async () => {
   await expect(cache.options.handler.shouldBypassCache({})).resolves.toBe(true)
-  await expect(cache.options.function.shouldBypassCache({})).resolves.toBe(true)
 })
 
 test('a request with the hash of the build goes through the cache', async () => {
@@ -78,6 +81,17 @@ test('a locale is merged with its fallback locales, and cached when all of them 
   vi.stubGlobal('__I18N_CACHE__', false)
 })
 
+// #4261 - nitro shares the pending call of a cached handler between requests, which a request
+// cancelled mid-load on Cloudflare Workers never settles
+test('messages are loaded before the request enters the nitro cache', async () => {
+  vi.stubGlobal('__I18N_CACHE__', true)
+
+  await handler(request('en', 'abcd1234').event)
+  expect(cache.loadsBefore).toEqual([1])
+
+  vi.stubGlobal('__I18N_CACHE__', false)
+})
+
 // nitro runs the cache checks and the handler on separate events that share the request context
 test('a request resolves the vue-i18n options once, without the per-event runtime config', async () => {
   vi.stubGlobal('__I18N_CACHE__', true)
@@ -85,7 +99,6 @@ test('a request resolves the vue-i18n options once, without the per-event runtim
   const inner = { ...(event as object) } as never
 
   await cache.options.handler.shouldBypassCache(event)
-  await cache.options.function.shouldBypassCache(inner)
   await handler(inner)
 
   expect(options.vueI18nConfigs[0]).toHaveBeenCalledTimes(1)

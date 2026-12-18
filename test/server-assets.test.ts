@@ -55,6 +55,27 @@ test('does not memoize failures, reads succeed after a transient error', async (
   expect(getItemRaw).toHaveBeenCalledTimes(2)
 })
 
+// #4261 - on Cloudflare Workers a read stays pending forever once the request that started it ends
+test('a read that never settles does not block later reads', async () => {
+  const readI18nAsset = await importReadI18nAsset()
+  getItemRaw.mockReturnValueOnce(new Promise(() => {})).mockResolvedValueOnce('{"a":1}')
+
+  void readI18nAsset('x.json')
+  const second = readI18nAsset('x.json')
+  // asserted first - awaiting a shared pending read would hang the test instead of failing it
+  expect(getItemRaw).toHaveBeenCalledTimes(2)
+  await expect(second).resolves.toEqual({ a: 1 })
+})
+
+test('concurrent first reads share one parsed result', async () => {
+  const readI18nAsset = await importReadI18nAsset()
+  getItemRaw.mockResolvedValue('{"a":1}')
+
+  const [first, second] = await Promise.all([readI18nAsset('x.json'), readI18nAsset('x.json')])
+  expect(getItemRaw).toHaveBeenCalledTimes(2)
+  expect(second).toBe(first)
+})
+
 test('dev re-reads an asset once it is rewritten', async () => {
   const { createAssetReader } = await import('../src/runtime/server/utils/assets')
   const readI18nAsset = createAssetReader(true)
