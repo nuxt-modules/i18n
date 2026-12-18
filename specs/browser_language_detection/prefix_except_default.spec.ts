@@ -121,10 +121,13 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
       true,
     )
 
-    const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
-    expect(detected.headers.get('location')).toBe('/fr')
-    expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
-    await restore()
+    try {
+      const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
+      expect(detected.headers.get('location')).toBe('/fr')
+      expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
+    } finally {
+      await restore()
+    }
   })
 
   test('(#1888) `v-html` messages render the detected locale before and after hydration', async () => {
