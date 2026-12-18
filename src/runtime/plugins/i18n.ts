@@ -13,8 +13,6 @@ import { createPreloadedI18n } from '../preload'
 import { createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
 import { useI18nDetection, useRuntimeI18n, warnDeprecated } from '../shared/utils'
 import { useDetectors } from '../shared/detection'
-import { setupMultiDomainLocales } from '../routing/domain'
-import { getRouter } from '../composable-context'
 import { getDomainLocales, withRuntimeDomain } from '../shared/domain'
 
 import type { Composer } from 'vue-i18n'
@@ -43,10 +41,6 @@ export default defineNuxtPlugin({
     } else {
       // fallback when server is disabled
       localeConfigs.value ??= createLocaleConfigs(optionsI18n.fallbackLocale)
-    }
-
-    if (__I18N_DOMAINS__) {
-      setupMultiDomainLocales(optionsI18n.defaultLocale, __I18N_STRATEGY__, getRouter(nuxt))
     }
 
     prerenderRoutes(

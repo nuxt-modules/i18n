@@ -55,7 +55,7 @@ export function useComposableContext(nuxtApp: NuxtApp): ComposableContext {
  * The app's router, read from the app instead of the ambient `useRouter()` (#4148). This module
  * is typechecked without pages, where `$router` is typed as Nuxt's built-in router
  */
-export const getRouter = (nuxtApp: NuxtApp) => nuxtApp.$router as unknown as Router
+const getRouter = (nuxtApp: NuxtApp) => nuxtApp.$router as unknown as Router
 
 export function createComposableContext(ctx: NuxtI18nContext, nuxtApp: NuxtApp): ComposableContext {
   const localePathPayload = getLocalePathPayload(nuxtApp)
