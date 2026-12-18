@@ -21,12 +21,13 @@ declare module '#app' {
 
 /** Creates an instance which embeds the messages it looks up during SSR, the browser loads the others on demand */
 export function createPreloadedI18n(nuxt: NuxtApp, options: ResolvedI18nOptions) {
-  if (import.meta.client) {
-    return createI18n(nuxt.payload.nuxtI18n ? { ...options, messageResolver: createCompleter(nuxt, options) } : options)
-  }
   // the browser cannot tell whether a locale file replaces a message of the vue-i18n config
-  const hasConfigMessages = Object.values(options.messages).some(x => Object.keys(x).length)
-  return options.messageResolver || hasConfigMessages ? createI18n(options) : createRecordingI18n(nuxt, options)
+  if (options.messageResolver || Object.values(options.messages).some(x => Object.keys(x).length)) {
+    delete nuxt.payload.nuxtI18n
+    return createI18n(options)
+  }
+  if (import.meta.server) { return createRecordingI18n(nuxt, options) }
+  return createI18n(nuxt.payload.nuxtI18n ? { ...options, messageResolver: createCompleter(nuxt, options) } : options)
 }
 
 function createRecordingI18n(nuxt: NuxtApp, options: ResolvedI18nOptions) {
