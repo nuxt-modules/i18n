@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { directoryToURL, resolveModule, useLogger } from '@nuxt/kit'
-import { resolve } from 'pathe'
+import { relative, resolve } from 'pathe'
 import { assign, isArray, isString } from '@intlify/shared'
 import { EXECUTABLE_EXT_RE } from './constants'
 import { parseSync } from 'oxc-parser'
@@ -135,7 +135,7 @@ export function resolveLocales(srcDir: string, locales: LocaleObject[], vfs: Rec
         serializable,
         appContext,
         path,
-        hash: getHash(path),
+        hash: getHash(relative(srcDir, path)),
         // a loader reaching for the Nuxt app reads per-request state, and the message cache is
         // process-wide - caching it would serve one request's messages to the next
         cache: !appContext && (f.cache ?? type !== 'dynamic'),
@@ -423,8 +423,8 @@ function isEmittableProperty(node: Node): boolean {
   return isEmittable(value) || value.type === 'Identifier' || isMessageFunction(value)
 }
 
-export function resolveVueI18nConfigInfo(path: string, vfs: Record<string, string>) {
-  return { path, hash: getHash(path), ...analyzeResource(path, vfs) }
+export function resolveVueI18nConfigInfo(srcDir: string, path: string, vfs: Record<string, string>) {
+  return { path, hash: getHash(relative(srcDir, path)), ...analyzeResource(path, vfs) }
 }
 
 export const getLocaleFiles = (locale: LocaleObject): LocaleFile[] => {
@@ -472,6 +472,7 @@ export const mergeConfigLocales = (configs: LocaleConfig[]) => {
   return Array.from(merged.values())
 }
 
+// hashed paths are project-relative, an absolute path makes the build output depend on the checkout folder (#4266)
 function getHash(text: string): string {
   return createHash('sha256').update(text).digest('hex').substring(0, 8)
 }

@@ -93,7 +93,7 @@ test('resolveLocales', async () => {
           {
             "appContext": false,
             "cache": true,
-            "hash": "5c407b7f",
+            "hash": "6f6ea5e5",
             "path": "/path/to/project/en.json",
             "serializable": true,
             "type": "static",
@@ -106,7 +106,7 @@ test('resolveLocales', async () => {
           {
             "appContext": false,
             "cache": true,
-            "hash": "c78280fb",
+            "hash": "a41de64e",
             "path": "/path/to/project/es.json",
             "serializable": true,
             "type": "static",
@@ -114,7 +114,7 @@ test('resolveLocales', async () => {
           {
             "appContext": false,
             "cache": true,
-            "hash": "65220c0a",
+            "hash": "169c2798",
             "path": "/path/to/project/es-AR.json",
             "serializable": true,
             "type": "static",
@@ -127,7 +127,7 @@ test('resolveLocales', async () => {
           {
             "appContext": false,
             "cache": false,
-            "hash": "b7971e5b",
+            "hash": "0b3f6a9d",
             "path": "/path/to/project/nl.js",
             "serializable": true,
             "type": "dynamic",
@@ -136,6 +136,14 @@ test('resolveLocales', async () => {
       },
     ]
   `)
+})
+
+test('(#4266) file hashes do not depend on the project location', () => {
+  const hashes = (srcDir: string) =>
+    resolveLocales(srcDir, [{ code: 'en', files: ['en.json', 'shared/en.json'] }] as LocaleObject[], {})[0]!.meta.map(x => x.hash)
+
+  expect(hashes('/ci/runner-1/project')).toEqual(hashes('/home/user/project'))
+  expect(new Set(hashes('/project')).size).toBe(2)
 })
 
 describe('message source classification', () => {
