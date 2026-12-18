@@ -27,7 +27,6 @@ declare let __I18N_DYNAMIC_LOCALES__: string[]
 declare let __I18N_UNDELIVERABLE_LOCALES__: string[]
 /** Whether a vue-i18n config needs the Nuxt app, so nitro cannot resolve the options for it */
 declare let __I18N_APP_CONTEXT_CONFIG__: boolean
-declare let __I18N_STRIP_UNUSED__: boolean
 declare let __I18N_PRELOAD__: boolean
 /** Project has pages and strategy is not `no_prefix` */
 declare let __I18N_ROUTING__: boolean
@@ -41,3 +40,9 @@ declare let __I18N_CDN__: boolean
 declare let __I18N_LOCALE_HASHES__: Record<string, string>
 /** Whether compact routes are enabled */
 declare let __I18N_COMPACT_ROUTES__: boolean
+
+declare module '#build/i18n-message-keys.mjs' {
+  /** Keys which can be looked up by each component, as indexes into `keys` */
+  const messageKeys: { keys: string[], modules: Record<string, number[]> }
+  export default messageKeys
+}

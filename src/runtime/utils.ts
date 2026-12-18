@@ -41,7 +41,9 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
     locale = override
   }
 
-  await ctx.loadMessages(locale)
+  if (!__I18N_PRELOAD__ || !nuxtApp.isHydrating || nuxtApp.payload.nuxtI18n?.locale !== locale) {
+    await ctx.loadMessages(locale)
+  }
   await ctx.setLocaleSuspend(locale)
 
   return locale

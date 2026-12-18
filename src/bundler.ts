@@ -6,6 +6,7 @@ import { ResourcePlugin } from './transform/resource'
 import { JsonParseMessagesPlugin } from './transform/json-parse'
 import { TransformI18nFunctionPlugin } from './transform/i18n-function-injection'
 import { HeistPlugin } from './transform/heist'
+import { setupMessageKeys } from './transform/message-keys'
 
 import type { Nuxt } from '@nuxt/schema'
 import type { PluginOptions } from '@intlify/unplugin-vue-i18n'
@@ -69,6 +70,7 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       webpack: () => VueI18nPlugin.webpack(vueI18nPluginOptions),
     })
   }
+  setupMessageKeys(ctx, nuxt)
   addBuildPlugin(TransformMacroPlugin(pluginOptions))
   if (ctx.options.autoDeclare && nuxt.options.imports.autoImport !== false) {
     addBuildPlugin(TransformI18nFunctionPlugin(pluginOptions))
@@ -95,15 +97,12 @@ export function getDefineConfig(
   server: boolean,
   nuxt: Nuxt,
 ) {
-  const { options, rawOptions, dynamicLocales, undeliverableLocales, localeFileMetas, localeHashes } = ctx
+  const { options, dynamicLocales, undeliverableLocales, localeFileMetas, localeHashes } = ctx
   // every cache site is guarded per loader (`cache`) or per locale (`isLocaleCacheable`), so this
   // only decides whether the mechanism exists at all
   const cacheLifetime = options.experimental.cacheLifetime
     ?? (localeFileMetas.some(m => m.cache) ? DEFAULT_CACHE_LIFETIME : -1)
   const isCacheEnabled = cacheLifetime >= 0 && (!nuxt.options.dev || !!options.experimental.devCache)
-
-  // `stripMessagesPayload` is enabled by default when `experimental.preload` is set to true
-  const stripMessagesPayload = rawOptions.experimental?.stripMessagesPayload ?? !!options.experimental.preload
 
   // TODO: simplify to `pages.enabled` when the minimum Nuxt version is raised to v4, Nuxt <3.16 sets a boolean
   const { pages } = nuxt.options
@@ -130,8 +129,7 @@ export function getDefineConfig(
     __I18N_DYNAMIC_LOCALES__: JSON.stringify(dynamicLocales),
     __I18N_UNDELIVERABLE_LOCALES__: JSON.stringify(undeliverableLocales),
     __I18N_APP_CONTEXT_CONFIG__: String(ctx.vueI18nConfigPaths.some(x => x.appContext)),
-    __I18N_STRIP_UNUSED__: JSON.stringify(stripMessagesPayload),
-    __I18N_PRELOAD__: JSON.stringify(!!options.experimental.preload),
+    __I18N_PRELOAD__: String(!!options.experimental.preload && !nuxt.options.dev),
 
     __I18N_ROUTING__: String(pagesEnabled && options.strategy !== 'no_prefix'),
     // mirrors the build time gate in `localizeRoutes`, an ungated flag makes the runtime take

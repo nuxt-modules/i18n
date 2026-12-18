@@ -38,8 +38,8 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Initial request/visit */
   initial: boolean
-  /** Locale messages attached during SSR and loaded during hydration */
-  preloaded: boolean
+  /** Locales which finished loading, and whether all of their messages loaded */
+  loaded: Map<string, boolean>
   usesRuntimeLoaders: (locale: Locale) => boolean
   rootRedirect: { path: string, code: number } | undefined
   redirectStatusCode: number
@@ -128,12 +128,13 @@ export const isPrerenderable = createPrerenderablePredicate({
 export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
   const byRef = new Map<string, object>()
   const merge = i18n.mergeLocaleMessage.bind(i18n) as (locale: string, message: object) => void
+  const get = i18n.getLocaleMessage.bind(i18n)
   const set = i18n.setLocaleMessage.bind(i18n) as (locale: string, message: object) => void
 
   i18n.mergeLocaleMessage = ((locale: string, message: object) => {
     // `deepCopy` shares arrays, which would leave the copy aliased into the cache
     if (byRef.delete(locale)) {
-      set(locale, cloneDeep(i18n.getLocaleMessage(locale)))
+      set(locale, cloneDeep(get(locale)))
     }
     merge(locale, message)
   }) as typeof i18n.mergeLocaleMessage
@@ -156,7 +157,7 @@ export function createMessageInstaller(i18n: MessageStore, flatJson = false) {
     }
     // whatever is present before anything is loaded comes from the vue-i18n config, and filling it
     // in underneath keeps the loaded tree shared instead of deep copying it into the config's
-    set(locale, fillMissing(message, i18n.getLocaleMessage(locale)))
+    set(locale, fillMissing(message, get(locale)))
     byRef.set(locale, message)
   }
 }
@@ -170,7 +171,6 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const localeCookie = useI18nCookie(detectConfig)
   // `$fetch` is a global before Nuxt 4.5 and a `#build/fetch` export after, Nuxt 5 drops the global in the app
   const $fetch = useRequestFetch()
-  const loadMap = new Set<string>()
 
   /** Get computed config for locale */
   const getLocaleConfig = (locale: string) => serverLocaleConfigs.value![locale]
@@ -264,7 +264,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
-    preloaded: false,
+    loaded: new Map(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
     redirectStatusCode: runtimeI18n.redirectStatusCode ?? 302,
@@ -323,8 +323,9 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     getCanonicalBaseUrl,
     loadMessages: async (locale: string) => {
       // prevent multiple loads during hydration
-      if (nuxt.isHydrating && loadMap.has(locale)) { return }
+      if (nuxt.isHydrating && ctx.loaded.has(locale)) { return }
 
+      let complete = true
       try {
         const fallbacks = getLocaleConfig(locale)?.fallbacks ?? []
         const chain = fallbacks.includes(locale) ? fallbacks : [...fallbacks, locale]
@@ -339,13 +340,15 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
           try {
             await (ctx.usesRuntimeLoaders(k) ? loadMessagesFromLoaders(k) : loadMessagesFromServer(k))
           } catch (e) {
+            complete = false
             console.warn(`Failed to load messages for locale "${k}"`, e)
           }
         }))
       } catch (e) {
+        complete = false
         console.warn(`Failed to load messages for locale "${locale}"`, e)
       } finally {
-        loadMap.add(locale)
+        ctx.loaded.set(locale, complete)
       }
     },
     composableCtx: undefined!,

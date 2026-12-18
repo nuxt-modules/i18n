@@ -1,4 +1,3 @@
-import { stringify } from 'devalue'
 import {
   I18N_HANDLER_CACHE_PREFIX,
   type ServerEvent,
@@ -12,7 +11,6 @@ import {
 } from '#i18n-server-runtime'
 import { initializeI18nContext, tryUseI18nContext } from './context'
 import { createUserLocaleDetector } from './utils/locale-detector'
-import { pickNested } from './utils/messages-utils'
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
 import { joinURL, parsePath } from 'ufo'
@@ -141,32 +139,6 @@ export default definePlugin(async (hooks) => {
 
   hooks.onRenderHTML((htmlContext, event) => {
     const ctx = tryUseI18nContext(event)
-    if (__I18N_PRELOAD__) {
-      if (ctx == null || Object.keys(ctx.messages ?? {}).length == 0) { return }
-
-      // only the messages used in the current page - a prerendered one is served to every visitor,
-      // so it keeps the whole set instead of the first render's keys
-      if (__I18N_STRIP_UNUSED__ && !import.meta.prerender) {
-        const trackedLocales = Object.keys(ctx.trackMap)
-        for (const locale of Object.keys(ctx.messages)) {
-          if (!trackedLocales.includes(locale)) {
-            ctx.messages[locale] = {}
-            continue
-          }
-
-          const usedKeys = Array.from(ctx.trackMap[locale]!)
-          ctx.messages[locale] = pickNested(usedKeys, ctx.messages[locale]!) as unknown as Record<string, string>
-        }
-      }
-
-      const payload = stringifyMessages(ctx.messages)
-      if (payload != null) {
-        htmlContext.bodyAppend.unshift(
-          `<script type="application/json" data-nuxt-i18n="${appId}">${payload}</script>`,
-        )
-      }
-    }
-
     if (__I18N_STRICT_SEO__) {
       const raw = JSON.stringify(ctx?.slp ?? {})
       const safe = raw
@@ -203,30 +175,5 @@ async function clearHandlerCache() {
     await Promise.all(cachedKeys.map(key => cacheStorage.removeItem(key)))
   } catch {
     // no-op
-  }
-}
-
-/**
- * Drops only the locales `devalue` cannot carry - a message function the build missed (#3880) would
- * otherwise cost every locale its payload. The whole tree is tried first, so it usually costs one pass.
- */
-function stringifyMessages(messages: Record<string, unknown>) {
-  try {
-    return stringify(messages)
-  } catch {
-    const safe: Record<string, unknown> = {}
-    for (const locale of Object.keys(messages)) {
-      try {
-        stringify(messages[locale])
-        safe[locale] = messages[locale]
-      } catch (e) {
-        console.warn(`[nuxt-i18n] Dropped locale "${locale}" from the preload payload`, e)
-      }
-    }
-    try {
-      return stringify(safe)
-    } catch (e) {
-      console.warn('[nuxt-i18n] Could not serialize the preload payload', e)
-    }
   }
 }

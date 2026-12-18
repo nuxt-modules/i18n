@@ -5,7 +5,7 @@
       "entry": [
         "build.config.ts",
         "src/module.ts",
-        "src/runtime/{plugins,components,composables}/**",
+        "src/runtime/{plugins,middleware,components,composables}/**",
         "src/runtime/router.options.ts",
         "src/runtime/server/**",
         "src/runtime/kit/**",
@@ -22,7 +22,9 @@
       ],
       "ignoreDependencies": [
         // auto imports
-        "@intlify/utils"
+        "@intlify/utils",
+        // aliased in `src/module.ts`
+        "@intlify/core-base"
       ],
       "ignore": [
         "{specs,test}/{fixtures,mocks}/**"

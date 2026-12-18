@@ -31,15 +31,9 @@ export async function initializeI18nContext(event: ServerEvent) {
 
 export function createI18nContext(): I18nServerContext {
   return {
-    messages: {},
     slp: {},
     localeConfigs: {},
-    trackMap: {},
     vueI18nOptions: undefined,
-    trackKey(key, locale) {
-      this.trackMap[locale] ??= new Set<string>()
-      this.trackMap[locale].add(key)
-    },
     async loadMessages(locale: string) {
       return (await getMergedMessages(locale, this.localeConfigs?.[locale]?.fallbacks ?? [])) ?? {}
     },
@@ -69,21 +63,6 @@ export interface I18nServerContext {
    * @internal
    */
   slp: Record<string, unknown>
-  /**
-   * The messages inserted into the rendered HTML for hydration, set by the preload plugin
-   * @internal
-   */
-  messages: LocaleMessages<DefineLocaleMessage>
-  /**
-   * The list of keys that are tracked for the current request
-   * @internal
-   */
-  trackMap: Record<string, Set<string>>
-  /**
-   * Track message key for the current request
-   * @internal
-   */
-  trackKey: (key: string, locale: string) => void
   /**
    * Load merged messages for a locale, skipping the messages endpoint round-trip
    * @internal

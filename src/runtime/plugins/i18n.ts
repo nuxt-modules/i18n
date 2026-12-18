@@ -9,16 +9,16 @@ import { _useLocaleHead, localeHead } from '../routing/head'
 import { useLocalePath, useLocaleRoute, useRouteBaseName, useSwitchLocalePath } from '../composables'
 import { createLocaleConfigs, resolveDefaultLocale, resolveSupportedLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
-import { type NuxtI18nContext, createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
+import { createPreloadedI18n } from '../preload'
+import { createNuxtI18nContext, isPrerenderable, useLocaleConfigs } from '../context'
 import { useI18nDetection, useRuntimeI18n, warnDeprecated } from '../shared/utils'
 import { useDetectors } from '../shared/detection'
 import { setupMultiDomainLocales } from '../routing/domain'
 import { getRouter } from '../composable-context'
 import { getDomainLocales, withRuntimeDomain } from '../shared/domain'
 
-import type { Composer, TranslateOptions } from 'vue-i18n'
+import type { Composer } from 'vue-i18n'
 import type { I18nHeadOptions } from '#internal-i18n-types'
-import type { I18nServerContext } from '../server/context'
 
 export default defineNuxtPlugin({
   name: 'i18n:plugin',
@@ -56,15 +56,11 @@ export default defineNuxtPlugin({
     )
 
     // create i18n instance
-    const i18n = createI18n(optionsI18n)
+    const i18n = __I18N_PRELOAD__ ? createPreloadedI18n(nuxt, optionsI18n) : createI18n(optionsI18n)
     const detectors = useDetectors(event, useI18nDetection(runtimeI18n), runtimeI18n, host)
 
     const ctx = createNuxtI18nContext(nuxt, i18n, optionsI18n.defaultLocale, !!optionsI18n.flatJson)
     nuxt._nuxtI18n = ctx
-
-    if (__I18N_STRIP_UNUSED__ && import.meta.server) {
-      wrapTranslationFunctions(ctx, event?.context.nuxtI18n)
-    }
 
     // extend i18n instance
     extendI18n(i18n, {
@@ -170,37 +166,3 @@ export default defineNuxtPlugin({
     }
   },
 })
-
-/**
- * Wrap translation functions to track translation keys used during SSR
- */
-function wrapTranslationFunctions(ctx: NuxtI18nContext, serverI18n: I18nServerContext | undefined) {
-  if (!serverI18n) { return }
-
-  const i18n = ctx.vueI18n.global
-  const originalT = i18n.t.bind(i18n)
-  type TParams = Parameters<typeof originalT>
-  i18n.t = (
-    key: string,
-    listOrNamed?: string | number | unknown[] | Record<string, unknown>,
-    opts?: TranslateOptions<string> | number | string,
-  ) => {
-    const locale = ((typeof opts === 'object' && opts?.locale) || ctx.getLocale()) as string
-    serverI18n?.trackKey(key, locale)
-    // @ts-expect-error type mismatch
-
-    return originalT(key, listOrNamed as TParams[1], opts)
-  }
-
-  const originalTe = i18n.te.bind(i18n)
-  i18n.te = (key, locale) => {
-    serverI18n?.trackKey(key, locale || ctx.getLocale())
-    return originalTe(key, locale)
-  }
-
-  const originalTm = i18n.tm.bind(i18n)
-  i18n.tm = (key) => {
-    serverI18n?.trackKey(key, ctx.getLocale())
-    return originalTm(key)
-  }
-}

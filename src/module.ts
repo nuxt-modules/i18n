@@ -1,4 +1,4 @@
-import { addComponent, addImportsSources, addPlugin, addTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, resolveModule, tryUseNitro, updateRuntimeConfig } from '@nuxt/kit'
+import { addComponent, addImportsSources, addPlugin, addRouteMiddleware, addTemplate, addTypeTemplate, addVitePlugin, defineNuxtModule, resolveModule, tryUseNitro, updateRuntimeConfig } from '@nuxt/kit'
 import { defu } from 'defu'
 import { setupPages } from './pages'
 import { setupNitro } from './nitro'
@@ -154,6 +154,9 @@ export default defineNuxtModule<NuxtI18nOptions>({
     addPlugin(ctx.resolver.resolve('./runtime/plugins/i18n'))
     if (nuxt.options.dev || nuxt.options._prepare) {
       addPlugin(ctx.resolver.resolve('./runtime/plugins/dev'))
+    }
+    if (ctx.options.experimental.preload) {
+      addRouteMiddleware({ name: 'i18n-preload', path: ctx.resolver.resolve('./runtime/middleware/preload'), global: true }, { prepend: true })
     }
     addPlugin(ctx.resolver.resolve('./runtime/plugins/preload'))
     addPlugin(ctx.resolver.resolve('./runtime/plugins/route-locale-detect'))
