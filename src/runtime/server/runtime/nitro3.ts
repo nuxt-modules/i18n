@@ -1,5 +1,5 @@
 import { definePlugin as _definePlugin } from 'nitro'
-import { defineCachedFunction as _defineCachedFunction, defineCachedHandler as _defineCachedHandler } from 'nitro/cache'
+import { defineCachedHandler as _defineCachedHandler } from 'nitro/cache'
 import { useStorage as _useStorage } from 'nitro/storage'
 import {
   createError as _createError,
@@ -45,10 +45,20 @@ export const I18N_HANDLER_CACHE_PREFIX = 'nitrohandlers:i18n'
 
 export const defineEventHandler = <T>(handler: (event: ServerEvent) => T) => handler
 
-export const defineCachedHandler = <T>(handler: (event: ServerEvent) => T | Promise<T>, options: CacheOptions<ServerEvent>) =>
-  _defineCachedHandler(handler as unknown as Parameters<typeof _defineCachedHandler>[0], options as Parameters<typeof _defineCachedHandler>[1])
+export const defineCachedHandler = <T>(handler: (event: ServerEvent) => T | Promise<T>, options: CacheOptions<ServerEvent>) => {
+  const cached = _defineCachedHandler(handler as unknown as Parameters<typeof _defineCachedHandler>[0], options as Parameters<typeof _defineCachedHandler>[1])
 
-export const defineCachedFunction: typeof _defineCachedFunction = _defineCachedFunction
+  return (_event: ServerEvent) => {
+    const event = _event as unknown as Parameters<typeof cached>[0]
+    const response = cached(event)
+    // ocache <=0.3.2 shares the pending call of a cache miss between requests, on Cloudflare Workers
+    // it never settles once the request that made it has ended (#4261, unjs/ocache#118) - registered
+    // here that request outlives its client. Costs a few percent per request on every platform.
+    // TODO: remove when every supported nitro resolves an ocache with unjs/ocache#119
+    event.waitUntil(Promise.resolve(response).catch(() => {}))
+    return response
+  }
+}
 
 export const getRouterParam = (event: ServerEvent, name: string) => _getRouterParam(event, name)
 

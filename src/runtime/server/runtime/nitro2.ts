@@ -2,7 +2,6 @@ import {
   useRuntimeConfig as _useRuntimeConfig,
   useStorage as _useStorage,
   defineCachedEventHandler,
-  defineCachedFunction,
   defineNitroPlugin,
 } from 'nitropack/runtime'
 import {
@@ -60,8 +59,6 @@ export const defineEventHandler = <T>(handler: (event: ServerEvent) => T) => _de
 
 export const defineCachedHandler = <T>(handler: (event: ServerEvent) => T | Promise<T>, options: CacheOptions<ServerEvent>) =>
   defineCachedEventHandler(handler, options)
-
-export { defineCachedFunction }
 
 export const getRouterParam = (event: ServerEvent, name: string) => _getRouterParam(event, name)
 
