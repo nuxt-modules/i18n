@@ -214,3 +214,13 @@ describe('`useCookie` modes', () => {
     expect(config.syncCookie).toBe(syncCookie)
   })
 })
+
+test('a cross-origin cookie is `SameSite=None` and `Secure`', () => {
+  const options = (detectBrowserLanguage: object) =>
+    useI18nDetection({ detectBrowserLanguage } as I18nPublicRuntimeConfig).cookieOptions
+
+  expect(options({ cookieCrossOrigin: true, cookieDomain: 'example.com' }))
+    .toEqual({ path: '/', domain: 'example.com', sameSite: 'none', secure: true })
+  expect(options({ cookieSecure: true, cookieDomain: null }))
+    .toEqual({ path: '/', domain: undefined, sameSite: 'lax', secure: true })
+})

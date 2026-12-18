@@ -17,7 +17,6 @@ import type { Composer, DefineLocaleMessage, I18n, Locale, LocaleMessages } from
 import type { ComposableContext } from './composable-context'
 import type {
   BaseUrlResolveHandler,
-  DetectBrowserLanguageOptions,
   I18nPublicRuntimeConfig,
   NormalizedLocaleObject,
 } from '#internal-i18n-types'
@@ -97,15 +96,12 @@ export function createBaseUrlGetter(opts: {
   return locale => joinURL((locale && getDomainFromLocale(locale)) || base(), appBase)
 }
 
-function useI18nCookie({ cookieCrossOrigin, cookieDomain, cookieSecure, cookieKey }: DetectBrowserLanguageOptions) {
+function useI18nCookie({ cookieKey, cookieOptions }: ReturnType<typeof useI18nDetection>) {
   const date = new Date()
-  return useCookie<string | undefined>(cookieKey || __DEFAULT_COOKIE_KEY__, {
-    path: '/',
+  return useCookie<string | undefined>(cookieKey, {
+    ...cookieOptions,
     readonly: false,
     expires: new Date(date.setDate(date.getDate() + 365)),
-    sameSite: cookieCrossOrigin ? 'none' : 'lax',
-    domain: cookieDomain || undefined,
-    secure: cookieCrossOrigin || cookieSecure,
   })
 }
 

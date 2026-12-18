@@ -33,13 +33,7 @@ export default definePlugin(async (hooks) => {
   const _defaultLocale: string = runtimeI18n.defaultLocale || ''
 
   const detection = useI18nDetection(runtimeI18n)
-  const cookieOptions = {
-    path: '/',
-    domain: detection.cookieDomain || undefined,
-    maxAge: 60 * 60 * 24 * 365,
-    sameSite: 'lax' as const,
-    secure: detection.cookieSecure,
-  }
+  const cookieOptions = { ...detection.cookieOptions, maxAge: 60 * 60 * 24 * 365 }
 
   const legacyBaseUrl = isFunction(runtimeI18n.baseUrl)
 
