@@ -190,14 +190,10 @@ describe('basic usage', async () => {
 
       await expect.poll(() => page.locator('#runtime-config').innerText()).toEqual('Hello from runtime config!')
 
-      const restore = await startServerWithRuntimeConfig(
-        { public: { runtimeValue: 'The environment variable has changed!' } },
-        true
-      )
+      await startServerWithRuntimeConfig({ public: { runtimeValue: 'The environment variable has changed!' } })
 
       await gotoPath(page, '/')
       await expect.poll(() => page.locator('#runtime-config').innerText()).toEqual('The environment variable has changed!')
-      await restore()
     })
 
     test('layer provides locale `nl` and translation for key `hello`', async () => {
@@ -676,17 +672,11 @@ describe('basic usage', async () => {
     })
 
     test('(#2000) Should be able to load large vue-i18n messages', async () => {
-      const restore = await startServerWithRuntimeConfig(
-        {
-          public: { longTextTest: true }
-        },
-        true
-      )
+      await startServerWithRuntimeConfig({ public: { longTextTest: true } })
 
       const { page } = await renderPage('/nl/long-text')
 
       await expect.poll(() => page.locator('#long-text').innerText()).toEqual('hallo,'.repeat(8 * 500))
-      await restore()
     })
 
     test('(#2094) vue-i18n messages are loaded from config exported as variable', async () => {
