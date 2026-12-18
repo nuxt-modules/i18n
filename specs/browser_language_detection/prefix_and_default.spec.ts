@@ -43,19 +43,16 @@ test('redirectOn: all', async () => {
 })
 
 test('redirectOn: no prefix', async () => {
-  const restore = await startServerWithRuntimeConfig(
-    {
-      public: {
-        i18n: {
-          detectBrowserLanguage: {
-            alwaysRedirect: false,
-            redirectOn: 'no prefix'
-          }
+  await startServerWithRuntimeConfig({
+    public: {
+      i18n: {
+        detectBrowserLanguage: {
+          alwaysRedirect: false,
+          redirectOn: 'no prefix'
         }
       }
-    },
-    true
-  )
+    }
+  })
   const { page } = await renderPage('/blog/article', { locale: 'fr' })
 
   // detect locale from navigator language
@@ -68,7 +65,6 @@ test('redirectOn: no prefix', async () => {
   // navigate to fr blog
   await gotoPath(page, '/fr/blog/article')
   await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('fr')
-  await restore()
 })
 
 test('alwaysRedirect: all', async () => {

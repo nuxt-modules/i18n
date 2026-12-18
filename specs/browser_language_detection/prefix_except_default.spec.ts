@@ -90,10 +90,9 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
   })
 
   test("(#2821) `useCookie: 'manual'` reads the cookie and only writes it through `setLocaleCookie()`", async () => {
-    const restore = await startServerWithRuntimeConfig(
-      { public: { i18n: { detectBrowserLanguage: { useCookie: 'manual', redirectOn: 'root' } } } },
-      true,
-    )
+    await startServerWithRuntimeConfig({
+      public: { i18n: { detectBrowserLanguage: { useCookie: 'manual', redirectOn: 'root' } } },
+    })
 
     const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
     expect(detected.headers.get('location')).toBe('/fr')
@@ -112,22 +111,16 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
 
     await page.evaluate(() => window.useNuxtApp().$i18n.setLocaleCookie('en'))
     await expect.poll(() => ctx.cookies()).toMatchObject([{ name: 'i18n_redirected', value: 'en' }])
-    await restore()
   })
 
   test('`cookieCrossOrigin` applies to the cookie written with a redirect', async () => {
-    const restore = await startServerWithRuntimeConfig(
-      { public: { i18n: { detectBrowserLanguage: { useCookie: true, redirectOn: 'root', cookieCrossOrigin: true } } } },
-      true,
-    )
+    await startServerWithRuntimeConfig({
+      public: { i18n: { detectBrowserLanguage: { useCookie: true, redirectOn: 'root', cookieCrossOrigin: true } } },
+    })
 
-    try {
-      const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
-      expect(detected.headers.get('location')).toBe('/fr')
-      expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
-    } finally {
-      await restore()
-    }
+    const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
+    expect(detected.headers.get('location')).toBe('/fr')
+    expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
   })
 
   test('(#1888) `v-html` messages render the detected locale before and after hydration', async () => {

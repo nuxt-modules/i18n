@@ -1,5 +1,5 @@
 // @ts-ignore
-import { getBrowser, startServer, TestContext, url, useTestContext } from './utils'
+import { getBrowser, setTestContext, startServer, TestContext, url, useTestContext } from './utils'
 import { onTestFinished } from 'vitest'
 
 import type { BrowserContextOptions, Page } from 'playwright-core'
@@ -236,7 +236,7 @@ function convertObjectToConfig(obj: Record<string, unknown>) {
 }
 export async function startServerWithRuntimeConfig(env: Record<string, unknown>, skipRestore = false) {
   const ctx = useTestContext()
-  const stored = await updateProcessRuntimeConfig(ctx, env)
+  await updateProcessRuntimeConfig(ctx, env)
 
   await startServer(convertObjectToConfig(env))
 
@@ -245,7 +245,8 @@ export async function startServerWithRuntimeConfig(env: Record<string, unknown>,
     if (restored) return
 
     restored = true
-    // await await updateProcessRuntimeConfig(ctx, stored)
+    // `onTestFinished` runs after the `afterEach` hook that clears the context
+    setTestContext(ctx)
     await startServer({})
   }
 
