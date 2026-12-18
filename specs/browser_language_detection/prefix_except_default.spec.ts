@@ -115,6 +115,21 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
     await restore()
   })
 
+  test('`cookieCrossOrigin` applies to the cookie written with a redirect', async () => {
+    const restore = await startServerWithRuntimeConfig(
+      { public: { i18n: { detectBrowserLanguage: { useCookie: true, redirectOn: 'root', cookieCrossOrigin: true } } } },
+      true,
+    )
+
+    try {
+      const detected = await fetch('/', { headers: { 'Accept-Language': 'fr' }, redirect: 'manual' })
+      expect(detected.headers.get('location')).toBe('/fr')
+      expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
+    } finally {
+      await restore()
+    }
+  })
+
   test('(#1888) `v-html` messages render the detected locale before and after hydration', async () => {
     const { page } = await renderPage('/', { locale: 'fr' })
     await page.waitForURL(url('/fr'))

@@ -8,7 +8,12 @@ export function useRuntimeI18n(nuxtApp: NuxtApp) {
 
 export function useI18nDetection(
   runtimeI18n: I18nPublicRuntimeConfig,
-): DetectBrowserLanguageOptions & { enabled: boolean, cookieKey: string, syncCookie: boolean } {
+): DetectBrowserLanguageOptions & {
+  enabled: boolean
+  cookieKey: string
+  syncCookie: boolean
+  cookieOptions: { path: string, domain?: string, sameSite: 'none' | 'lax', secure?: boolean }
+} {
   const detectBrowserLanguage = runtimeI18n.detectBrowserLanguage
   const detect = detectBrowserLanguage || {}
   return {
@@ -17,6 +22,13 @@ export function useI18nDetection(
     cookieKey: detect.cookieKey || __DEFAULT_COOKIE_KEY__,
     // `'manual'` reads the cookie but leaves writing it to the app
     syncCookie: !!detect.useCookie && detect.useCookie !== 'manual',
+    // shared by the app and the server redirect, browsers reject `SameSite=None` without `Secure`
+    cookieOptions: {
+      path: '/',
+      domain: detect.cookieDomain || undefined,
+      sameSite: detect.cookieCrossOrigin ? 'none' : 'lax',
+      secure: detect.cookieCrossOrigin || detect.cookieSecure,
+    },
   }
 }
 
