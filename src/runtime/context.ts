@@ -48,8 +48,8 @@ export interface NuxtI18nContext {
   getLocale: () => string
   /** Set locale directly  */
   setLocale: (locale: string) => Promise<void>
-  /** Set locale - suspend if `skipSettingLocaleOnNavigate` is enabled  */
-  setLocaleSuspend: (locale: string) => Promise<void>
+  /** Set locale - suspend if `skipSettingLocaleOnNavigate` is enabled or `defer` is set */
+  setLocaleSuspend: (locale: string, defer?: boolean, navigation?: unknown) => Promise<void>
   /** Get normalized runtime locales */
   getLocales: () => NormalizedLocaleObject[]
   /** Set locale to locale cookie */
@@ -283,20 +283,32 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
 
       resolvedLocale.value = locale
     },
-    setLocaleSuspend: async (locale: string) => {
+    setLocaleSuspend: async (locale: string, defer = false, navigation?: unknown) => {
       if (!isSupportedLocale(locale)) { return }
 
+      ctx.vueI18n.__cancelPendingLocalePromise?.()
       ctx.vueI18n.__pendingLocale = locale
+      ctx.vueI18n.__pendingLocaleNavigation = navigation
       ctx.vueI18n.__pendingLocalePromise = new Promise((resolve) => {
+        let settled = false
+        const clear = () => {
+          if (settled) { return }
+          settled = true
+          ctx.vueI18n.__pendingLocale = undefined
+          ctx.vueI18n.__pendingLocaleNavigation = undefined
+          ctx.vueI18n.__resolvePendingLocalePromise = undefined
+          ctx.vueI18n.__cancelPendingLocalePromise = undefined
+          resolve()
+        }
         ctx.vueI18n.__resolvePendingLocalePromise = async () => {
           ctx.syncCookieLocale(locale)
           await ctx.setLocale(locale)
-          ctx.vueI18n.__pendingLocale = undefined
-          resolve()
+          clear()
         }
+        ctx.vueI18n.__cancelPendingLocalePromise = clear
       })
 
-      if (import.meta.server || nuxt.isHydrating || !ctx.config.skipSettingLocaleOnNavigate) {
+      if (!defer && (import.meta.server || nuxt.isHydrating || !ctx.config.skipSettingLocaleOnNavigate)) {
         await ctx.vueI18n.__resolvePendingLocalePromise?.()
       }
     },

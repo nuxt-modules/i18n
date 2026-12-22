@@ -2,6 +2,7 @@ import { useNuxtI18nContext, useResolvedLocale } from '../context'
 import { detectLocale, loadAndSetLocale, navigate } from '../utils'
 import { isLocaleSwitch } from '../routing/routing'
 import { resolveLocaleReach } from '../shared/domain'
+import { getRouter } from '../composable-context'
 import { getLocaleFromRouteName } from '#i18n-kit/routing'
 import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, useRequestURL } from '#imports'
 
@@ -58,7 +59,10 @@ export default defineNuxtPlugin({
     addRouteMiddleware(
       'locale-changing',
       defineNuxtRouteMiddleware(async (to, from) => {
-        const locale = await nuxt.runWithContext(() => loadAndSetLocale(nuxt, detectLocale(nuxt, to)))
+        const defer = import.meta.client && !ctx.initial
+        const locale = await nuxt.runWithContext(() =>
+          loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined }),
+        )
 
         ctx.initial = false
 
@@ -71,5 +75,26 @@ export default defineNuxtPlugin({
       }),
       { global: true },
     )
+
+    if (import.meta.client) {
+      getRouter(nuxt).afterEach((to, _from, failure) => {
+        const vueI18n = ctx.vueI18n
+        // only settle the locale change this navigation requested
+        if (vueI18n.__pendingLocaleNavigation !== to) { return }
+
+        if (failure) {
+          vueI18n.__cancelPendingLocalePromise?.()
+          return
+        }
+
+        // left pending so the app can finalize it after the page transition
+        if (ctx.config.skipSettingLocaleOnNavigate) {
+          vueI18n.__pendingLocaleNavigation = undefined
+          return
+        }
+
+        return nuxt.runWithContext(() => vueI18n.__resolvePendingLocalePromise?.())
+      })
+    }
   },
 })
