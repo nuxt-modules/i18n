@@ -59,9 +59,10 @@ describe('experimental.preload', () => {
     expect(consoleLogs.filter(x => x.type === 'error')).toEqual([])
   })
 
-  test.each([['/about', '#about-header', 'About us'], ['/preload-empty', '#empty', 'No messages']])('prerendered %s does not request messages', async (path, selector, text) => {
+  test.each([['/about', '#about-header', 'About us'], ['/about?foo=bar', '#about-header', 'About us'], ['/preload-empty', '#empty', 'No messages']])('prerendered %s does not request messages', async (path, selector, text) => {
     const { page, requests } = await renderPage(path)
     expect(await page.locator(selector).innerText()).toEqual(text)
+    await page.waitForLoadState('networkidle')
     expect(messageRequests(requests)).toEqual([])
   })
 
