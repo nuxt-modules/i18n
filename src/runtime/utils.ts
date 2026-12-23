@@ -17,7 +17,10 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
   const oldLocale = ctx.getLocale()
 
   // skip if locale is already set and there is no pending locale change to a different locale
-  if (locale === oldLocale && !ctx.initial && (!ctx.vueI18n.__pendingLocale || ctx.vueI18n.__pendingLocale === locale)) {
+  const pending = ctx.requestedLocale ?? ctx.vueI18n.__pendingLocale
+  // without routing nothing else loads the messages of the current locale again after a failure
+  const retry = !__I18N_ROUTING__ && ctx.loaded.get(locale) === false
+  if (locale === oldLocale && !ctx.initial && !retry && (!pending || pending === locale)) {
     return locale
   }
 
@@ -41,9 +44,11 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
     locale = override
   }
 
+  if (!__I18N_ROUTING__) { ctx.requestedLocale = locale }
   if (!__I18N_PRELOAD__ || !ctx.isInitialLoad() || nuxtApp.payload.nuxtI18n?.locale !== locale) {
     await ctx.loadMessages(locale)
   }
+  if (ctx.requestedLocale && ctx.requestedLocale !== locale) { return locale }
   await ctx.setLocaleSuspend(locale)
 
   return locale
