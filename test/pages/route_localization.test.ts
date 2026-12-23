@@ -3,8 +3,10 @@ import { createRouteResourcesCollector, localizeRoutes } from '../../src/routing
 import { localizeSingleRoute, createRouteContext, canCompactRoute } from '../../src/kit/gen'
 import { collectCompactPrerenderRoutes, createPureOptionsResolver, NuxtPageAnalyzeContext } from '../../src/pages'
 import { createMockOptionsResolver, createTestConfig, getNormalizedLocales } from './utils'
+import { createMemoryHistory, createRouter } from 'vue-router'
 
 import type { LocalizableRoute, LocalizeRouteParams } from '../../src/kit/gen'
+import type { RouteRecordRaw } from 'vue-router'
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -569,6 +571,31 @@ describe('localizeRoutes options', () => {
       ])
     },
   )
+
+  it.each(['prefix', 'no_prefix'] as const)('an optional child still matches the path of its parent (strategy: %s)', (strategy) => {
+    const routes: LocalizableRoute[] = [{
+      path: '/account',
+      name: 'account',
+      alias: '/profile',
+      children: [{ path: ':tab?', name: 'account-tab', children: [{ path: ':id(\\d+)?', name: 'account-tab-id' }] }],
+    }]
+    const matched = (trailingSlash: boolean, path: string) => {
+      const localized = localizeRoutes(routes, createTestConfig({ locales: ['en'], strategy, defaultLocale: 'en', trailingSlash }))
+      const router = createRouter({ history: createMemoryHistory(), routes: localized as unknown as RouteRecordRaw[] })
+      return router.resolve((strategy === 'prefix' ? '/en' : '') + path).matched.map(x => x.name)
+    }
+
+    for (const path of ['/account', '/account/', '/account/info/', '/account/info/1/', '/profile/']) {
+      expect(matched(true, path)).toHaveLength(3)
+      expect(matched(true, path)).toEqual(matched(false, path))
+    }
+  })
+
+  it.each([[true, '/docs', '/docs/'], [false, '/docs/', '/docs']])('keeps the path of a redirect to itself with `trailingSlash: %s`', (trailingSlash, path, redirect) => {
+    const config = createTestConfig({ locales: ['en'], strategy: 'prefix', defaultLocale: 'en', trailingSlash })
+
+    expect(localizeRoutes([{ path, redirect }], config)).toEqual([{ path, redirect }])
+  })
 
   it('strips an authored trailing slash from routes passed through unlocalized', () => {
     const config = createTestConfig({
