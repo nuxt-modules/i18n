@@ -110,7 +110,8 @@ test('the server translator copies cached messages into its context once', async
   detector.localeDetector = () => 'en'
   setupVueI18nOptions.mockResolvedValue({ locale: 'en', fallbackLocale: false, messages: {} })
   // cached messages are frozen and the same object on every request
-  getMergedMessages.mockResolvedValue(Object.freeze({ en: Object.freeze({ hello: 'Hello' }) }))
+  const cached = Object.freeze({ en: Object.freeze({ hello: 'Hello' }) })
+  getMergedMessages.mockResolvedValue(cached)
   const hook = vi.fn()
   const event = { path: '/api/translate', context: {} as Record<string, any> }
 
@@ -128,4 +129,9 @@ test('the server translator copies cached messages into its context once', async
   getMergedMessages.mockResolvedValue({ en: { hello: 'Hi' } })
   await event.context._i18nLocale(event)
   expect(event.context.i18n.messages).toEqual({ en: { hello: 'Hi' } })
+
+  // a request still holding the cached object of before replaces them again
+  getMergedMessages.mockResolvedValue(cached)
+  await event.context._i18nLocale(event)
+  expect(event.context.i18n.messages).toEqual({ en: { hello: 'Hello' } })
 })
