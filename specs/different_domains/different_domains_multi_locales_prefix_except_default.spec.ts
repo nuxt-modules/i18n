@@ -7,6 +7,11 @@ await setup({
   rootDir: fileURLToPath(new URL(`../fixtures/different_domains`, import.meta.url)),
   // overrides
   nuxtConfig: {
+    hooks: {
+      'pages:routerOptions': ({ files }) => {
+        files.push({ path: fileURLToPath(new URL(`../fixtures/different_domains/routes-option.ts`, import.meta.url)) })
+      }
+    },
     i18n: {
       baseUrl: 'http://localhost:3000',
       locales: [
@@ -138,4 +143,13 @@ test('`x-default` annotates the cluster, so every domain agrees on it', async ()
 
   expect(new Set(hrefs).size).toBe(1)
   expect(hrefs[0]).toBeTruthy()
+})
+
+test('(#4194) a `routes` router option is wrapped instead of replacing the host route table', async () => {
+  const headers = { Host: 'fr.nuxt-app.localhost' }
+
+  expect((await undiciRequest('/about', { headers })).statusCode).toBe(200)
+  expect((await undiciRequest('/fr/about', { headers })).statusCode).toBe(404)
+  // the option makes the route case sensitive
+  expect((await undiciRequest('/ABOUT', { headers })).statusCode).toBe(404)
 })
