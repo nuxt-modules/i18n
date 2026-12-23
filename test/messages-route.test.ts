@@ -83,13 +83,14 @@ test('a locale is merged with its fallback locales, and cached when all of them 
 
 // #4261 - nitro shares the pending call of a cached handler between requests, which a request
 // cancelled mid-load on Cloudflare Workers never settles
-test.each([['Cloudflare-Workers', 1], ['Node.js/24', 0]])('messages are only loaded before the request enters the nitro cache on Cloudflare Workers (%s)', async (userAgent, loads) => {
+test.each([[true, 1], [false, 0]])('messages are only loaded before the request enters the nitro cache on Cloudflare Workers (%s)', async (isWorkerd, loads) => {
   vi.stubGlobal('__I18N_CACHE__', true)
-  vi.stubGlobal('navigator', { userAgent })
+  if (isWorkerd) { vi.stubGlobal('WebSocketPair', class {}) }
 
   await handler(request('en', 'abcd1234').event)
   expect(cache.loadsBefore).toEqual([loads])
 
+  Reflect.deleteProperty(globalThis, 'WebSocketPair')
   vi.stubGlobal('__I18N_CACHE__', false)
 })
 

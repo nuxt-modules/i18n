@@ -80,7 +80,8 @@ const _messagesHandlerCached = defineCachedHandler(_messagesHandler, {
 
 const messagesHandler = import.meta.dev ? _messagesHandler : _messagesHandlerCached
 
-const isWorkerd = () => globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+// `navigator` can be turned off with a compatibility flag
+const isWorkerd = () => 'WebSocketPair' in globalThis
 
 /**
  * Load messages for the specified locale event parameter
