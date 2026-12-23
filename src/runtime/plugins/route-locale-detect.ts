@@ -50,9 +50,8 @@ export default defineNuxtPlugin({
       )
     }
 
-    // no pages or no prefixes - do not register route middleware
+    // no pages, no prefixes or redirected by the server - do not register route middleware
     if (!__I18N_ROUTING__ || (import.meta.server && __I18N_SERVER_REDIRECT__)) {
-      // nothing else ends the initial setup here, later switches would keep counting as one
       ctx.initial = false
       return
     }

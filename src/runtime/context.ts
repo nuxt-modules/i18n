@@ -35,7 +35,7 @@ export const useResolvedLocale = () => useState<string>('i18n:resolved-locale', 
 export interface NuxtI18nContext {
   vueI18n: I18n
   config: I18nPublicRuntimeConfig
-  /** Initial request/visit */
+  /** Until the initial locale is settled: by the first navigation, or in plugin setup without route middleware */
   initial: boolean
   /** Locales which finished loading, and whether all of their messages loaded */
   loaded: Map<string, boolean>
