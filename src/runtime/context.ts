@@ -37,6 +37,10 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Until the initial locale is settled: by the first navigation, or in plugin setup without route middleware */
   initial: boolean
+  /** Hydrating a prerendered page on its payload path, the navigation to the address is the initial one */
+  deferred: boolean
+  /** The initial navigation can end after hydration (`deferred`) */
+  isInitialLoad: () => boolean
   /** Locales which finished loading, and whether all of their messages loaded */
   loaded: Map<string, boolean>
   usesRuntimeLoaders: (locale: Locale) => boolean
@@ -260,6 +264,8 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
+    deferred: false,
+    isInitialLoad: () => ctx.initial || !!nuxt.isHydrating,
     loaded: new Map(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),
@@ -296,7 +302,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
         }
       })
 
-      if (import.meta.server || nuxt.isHydrating || !ctx.config.skipSettingLocaleOnNavigate) {
+      if (import.meta.server || ctx.isInitialLoad() || !ctx.config.skipSettingLocaleOnNavigate) {
         await ctx.vueI18n.__resolvePendingLocalePromise?.()
       }
     },
@@ -318,8 +324,8 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     getBaseUrl,
     getCanonicalBaseUrl,
     loadMessages: async (locale: string) => {
-      // prevent multiple loads during hydration
-      if (nuxt.isHydrating && ctx.loaded.has(locale)) { return }
+      // prevent multiple loads during the initial load
+      if (ctx.isInitialLoad() && ctx.loaded.has(locale)) { return }
 
       let complete = true
       try {

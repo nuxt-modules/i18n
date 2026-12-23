@@ -3,6 +3,7 @@ import { detectLocale, loadAndSetLocale, navigate } from '../utils'
 import { isLocaleSwitch } from '../routing/routing'
 import { resolveLocaleReach } from '../shared/domain'
 import { getLocaleFromRouteName } from '#i18n-kit/routing'
+import { isSamePath } from 'ufo'
 import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, useRequestURL } from '#imports'
 
 export default defineNuxtPlugin({
@@ -61,6 +62,13 @@ export default defineNuxtPlugin({
     addRouteMiddleware(
       'locale-changing',
       defineNuxtRouteMiddleware(async (to, from) => {
+        // Nuxt hydrates a prerendered page on its payload path and navigates to the address (query, hash)
+        // afterwards, undoing a redirect made here - detection is left to that navigation
+        const { path, prerenderedAt } = nuxt.payload
+        ctx.deferred = ctx.initial && !ctx.deferred && !!prerenderedAt && !!path
+          && to.fullPath !== from.fullPath && isSamePath(to.fullPath, path) && isSamePath(from.path, path)
+        if (ctx.deferred) { return }
+
         const locale = await nuxt.runWithContext(() => loadAndSetLocale(nuxt, detectLocale(nuxt, to)))
 
         ctx.initial = false
