@@ -61,8 +61,20 @@ describe('wrapDomainRoutes', () => {
 
   it.each([null, undefined])('uses the original routes when the callback returns %s', async (value) => {
     const table = domainOptions.routes(routes)
-    expect(wrapDomainRoutes({ routes: () => value })(routes)).toBe(table)
-    expect(await wrapDomainRoutes({ routes: () => Promise.resolve(value) })(routes)).toBe(table)
+    expect(wrapDomainRoutes({ routes: () => value })(routes)).toEqual(table)
+    expect(await wrapDomainRoutes({ routes: () => Promise.resolve(value) })(routes)).toEqual(table)
+  })
+
+  it('applies what the callback changes on the same routes for every request', () => {
+    const table = [{ ...routes[0]! }]
+    const resolve = wrapDomainRoutes({
+      routes(input) {
+        table[0]!.meta = { request: useNuxtApp.mock.calls.length }
+        return input
+      },
+    })
+    expect(resolve(table)).toMatchObject([{ path: '/about', meta: { request: 1 } }])
+    expect(resolve(table)).toMatchObject([{ path: '/about', meta: { request: 2 } }])
   })
 
   it('captures the forwarded host before calling asynchronous app routes', async () => {
