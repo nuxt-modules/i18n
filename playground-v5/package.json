@@ -2,6 +2,9 @@
   "name": "nuxt-i18n-playground-v5",
   "private": true,
   "type": "module",
+  "imports": {
+    "#playground/*": "./*"
+  },
   "scripts": {
     "build": "nuxt build",
     "dev": "nuxt dev",
