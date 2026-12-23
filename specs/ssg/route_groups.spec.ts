@@ -11,6 +11,7 @@ await setup({
   // overrides
   nuxtConfig: {
     i18n: {
+      skipSettingLocaleOnNavigate: true,
       detectBrowserLanguage: {
         redirectOn: 'no prefix'
       }
@@ -47,4 +48,15 @@ test('redirect to the stored locale keeps the query string and hash', async () =
   await page.waitForURL(url('/fr?foo=bar#baz'))
   await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('fr')
   expect(await ctx.cookies()).toMatchObject([{ name: 'i18n_redirected', value: 'fr' }])
+})
+
+test('the initial locale is not left pending with a query string and `skipSettingLocaleOnNavigate`', async () => {
+  const { page } = await renderPage('/fr?foo=bar')
+  await page.waitForLoadState('networkidle')
+
+  const pending = await page.evaluate(() => Promise.race([
+    window.useNuxtApp!().$i18n.waitForPendingLocaleChange().then(() => false),
+    new Promise(resolve => setTimeout(() => resolve(true), 500)),
+  ]))
+  expect(pending).toBe(false)
 })

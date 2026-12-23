@@ -68,6 +68,12 @@ describe('basic lazy loading', async () => {
     await expect.poll(() => getLocalesMessageKeyCount(page)).toEqual({ en: 8, fr: 5, nl: 3 })
   })
 
+  test('messages are fetched once for a page opened with a query string', async () => {
+    const { page, requests } = await renderPage('/fr?foo=bar')
+    await page.waitForLoadState('networkidle')
+    expect(requests.filter(x => x.endsWith('/fr/messages.json'))).toHaveLength(1)
+  })
+
   test('can access to no prefix locale (en): /', async () => {
     const { page } = await renderPage('/')
 

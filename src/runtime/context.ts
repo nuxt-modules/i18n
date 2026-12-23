@@ -299,7 +299,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
         }
       })
 
-      if (import.meta.server || nuxt.isHydrating || !ctx.config.skipSettingLocaleOnNavigate) {
+      if (import.meta.server || ctx.initial || nuxt.isHydrating || !ctx.config.skipSettingLocaleOnNavigate) {
         await ctx.vueI18n.__resolvePendingLocalePromise?.()
       }
     },
@@ -321,8 +321,8 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
     getBaseUrl,
     getCanonicalBaseUrl,
     loadMessages: async (locale: string) => {
-      // prevent multiple loads during hydration
-      if (nuxt.isHydrating && ctx.loaded.has(locale)) { return }
+      // prevent multiple loads during hydration, the initial navigation can end after it (`ctx.deferred`)
+      if ((ctx.initial || nuxt.isHydrating) && ctx.loaded.has(locale)) { return }
 
       let complete = true
       try {
