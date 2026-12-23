@@ -271,6 +271,9 @@ describe('nitro config', () => {
     expect(isInlined('i18n/lang/shared/common.js')).toBe(true)
     expect(isInlined('locale-provider/locales/common.js')).toBe(true)
     expect(isInlined('locale-detector.ts')).toBe(true)
+    // a json file imports nothing, code next to it is left alone
+    expect(isInlined('locale-provider/data/fr.json')).toBe(true)
+    expect(isInlined('locale-provider/data/index.js')).toBe(false)
     expect(isInlined('i18n-other/common.js')).toBe(false)
     expect(isInlined('i18n/node_modules/pkg/index.js')).toBe(false)
   })
