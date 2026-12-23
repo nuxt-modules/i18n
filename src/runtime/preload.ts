@@ -22,7 +22,8 @@ declare module '#app' {
 /** Creates an instance which embeds the messages it looks up during SSR, the browser loads the others on demand */
 export function createPreloadedI18n(nuxt: NuxtApp, options: ResolvedI18nOptions) {
   // the browser cannot tell whether a locale file replaces a message of the vue-i18n config
-  if (options.messageResolver || Object.values(options.messages).some(x => Object.keys(x).length)) {
+  // and vue-i18n nests the keys of `flatJson` when it installs messages, which embedded ones never are
+  if (options.messageResolver || options.flatJson || Object.values(options.messages).some(x => Object.keys(x).length)) {
     delete nuxt.payload.nuxtI18n
     return createI18n(options)
   }
@@ -86,7 +87,8 @@ function createCompleter(nuxt: NuxtApp, options: ResolvedI18nOptions): MessageRe
     if (value != null || !embedded || ctx.loaded.get(locale)) { return value }
 
     if (Object.hasOwn(embedded, key)) { return embedded[key]! }
-    const group = Object.keys(embedded).find(x => key.startsWith(x + '.'))
+    // a message is no group, flat keys can start with the key of one (`status` and `'status.open'`)
+    const group = Object.keys(embedded).find(x => typeof embedded[x] !== 'string' && key.startsWith(x + '.'))
     if (group) { return resolveValue(embedded[group], key.slice(group.length + 1)) }
 
     // once, a navigation tries again when it fails
