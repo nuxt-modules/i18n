@@ -13,7 +13,7 @@ import { initializeI18nContext, tryUseI18nContext } from './context'
 import { createUserLocaleDetector } from './utils/locale-detector'
 import { isSupportedLocale, resolveDefaultLocale } from '../shared/locales'
 import { setupVueI18nOptions } from '../shared/vue-i18n'
-import { parsePath } from 'ufo'
+import { joinURL, parsePath } from 'ufo'
 // @ts-expect-error virtual file
 import { appId } from '#internal/nuxt.config.mjs'
 import { localeDetector } from '#internal/i18n-locale-detector.mjs'
@@ -25,7 +25,7 @@ import type { I18nPublicRuntimeConfig } from '#internal-i18n-types'
 import { useDetectors } from '../shared/detection'
 import { domainForHost, domainFromLocale, getDomainLocales, normalizeDomain } from '../shared/domain'
 import { isExistingNuxtRoute, matchLocalized } from '../shared/matching'
-import { createRedirectResolver, resolveRedirectLocation } from './utils/redirect'
+import { createRedirectResolver } from './utils/redirect'
 
 export default definePlugin(async (hooks) => {
   const runtimeI18n = useRuntimeConfig().public.i18n as unknown as I18nPublicRuntimeConfig
@@ -119,12 +119,13 @@ export default definePlugin(async (hooks) => {
       detection.syncCookie && (!resolved.origin || detection.cookieDomain)
         && setCookie(event, detection.cookieKey, resolved.locale, cookieOptions)
       ctx.redirect = {
-        // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL`
-        location: resolveRedirectLocation(
+        // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL` -
+        // `joinURL` skips `/` segments and leaves the root path under a root base empty
+        location: joinURL(
           resolved.origin || baseUrlGetter(event),
           useRuntimeConfig(event).app.baseURL,
           resolved.path + search,
-        ),
+        ) || '/',
         status: resolved.code,
       }
       return ctx.redirect

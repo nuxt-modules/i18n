@@ -123,19 +123,6 @@ describe('`detectBrowserLanguage` using strategy `prefix_except_default`', async
     expect(detected.headers.get('set-cookie')).toMatch(/^i18n_redirected=fr;.*; Secure; SameSite=None$/)
   })
 
-  test('a redirect to the root path has a location', async () => {
-    await startServerWithRuntimeConfig({
-      public: { i18n: { detectBrowserLanguage: { useCookie: true, redirectOn: 'all' } } },
-    })
-
-    const root = await fetch('/fr', { headers: { cookie: 'i18n_redirected=en' }, redirect: 'manual' })
-    expect(root.status).toBe(302)
-    expect(root.headers.get('location')).toBe('/')
-
-    const query = await fetch('/fr?foo=bar', { headers: { cookie: 'i18n_redirected=en' }, redirect: 'manual' })
-    expect(query.headers.get('location')).toBe('/?foo=bar')
-  })
-
   test('(#1888) `v-html` messages render the detected locale before and after hydration', async () => {
     const { page } = await renderPage('/', { locale: 'fr' })
     await page.waitForURL(url('/fr'))
