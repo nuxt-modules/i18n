@@ -91,6 +91,25 @@ describe('strategy: no_prefix', async () => {
     await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('fr')
   })
 
+  test('a switch after the first load is not the initial setup, and is skipped for the current locale', async () => {
+    const { page } = await renderPage('/')
+    await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('en')
+
+    const calls = await page.evaluate(async () => {
+      // @ts-expect-error browser only
+      const nuxtApp = useNuxtApp()
+      const calls: string[] = []
+      nuxtApp.hook('i18n:beforeLocaleSwitch', (data: { oldLocale: string; newLocale: string; initialSetup: boolean }) => {
+        calls.push(`${data.oldLocale} ${data.newLocale} ${data.initialSetup}`)
+      })
+      await nuxtApp.$i18n.setLocale('fr')
+      await nuxtApp.$i18n.setLocale('fr')
+      return calls
+    })
+
+    expect(calls).toEqual(['en fr false'])
+  })
+
   test('(#2493) should navigate from url with and without trailing slash', async () => {
     const { page } = await renderPage('/category/nested/')
 
