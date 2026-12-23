@@ -1,3 +1,4 @@
+import { joinURL } from 'ufo'
 import { toArray } from '../utils'
 
 const join = (...args: (string | undefined)[]) => args.filter(Boolean).join('')
@@ -71,15 +72,29 @@ function formatTrailingSlash(path: string, trailingSlash: boolean, hasParent: bo
   return path.replace(/\/+$/, '') + (trailingSlash ? '/' : '') || (isChildWithRelativePath ? '' : '/')
 }
 
+/** A path of only optional params, which matches the path of its parent as well */
+const OPTIONAL_PATH_RE = /^(?::\w+(?:\([^()/]*\))?\?(?:\/|$))+$/
+
 /**
  * Applies `trailingSlash` to the paths and aliases of a route tree. Runs over the finished routes,
  * the paths the routing composables resolve come from routes left unlocalized as well (#3892)
  */
-export function formatRoutes(routes: LocalizableRoute[], trailingSlash: boolean, hasParent = false): LocalizableRoute[] {
+export function formatRoutes(routes: LocalizableRoute[], trailingSlash: boolean, parentPaths: string[] = []): LocalizableRoute[] {
+  const hasParent = parentPaths.length > 0
+  const hasIndex = routes.some(route => !route.path)
   return routes.map((route) => {
-    const formatted: LocalizableRoute = { ...route, path: formatTrailingSlash(route.path, trailingSlash, hasParent) }
+    const path = formatTrailingSlash(route.path, trailingSlash, hasParent)
+    // a redirect which adds or removes the slash itself would end up redirecting to its own path
+    const formatted: LocalizableRoute = { ...route, path: path === route.redirect ? route.path : path }
     formatted.alias &&= toArray(formatted.alias).map(alias => formatTrailingSlash(alias, trailingSlash, hasParent))
-    formatted.children &&= formatRoutes(formatted.children, trailingSlash, true)
+    // vue-router ranks a parent with a slash above an optional child, matching the exact path of the parent puts it first
+    if (trailingSlash && hasParent && !hasIndex && OPTIONAL_PATH_RE.test(route.path)) {
+      formatted.alias = [...toArray(formatted.alias ?? []), ...parentPaths]
+    }
+    if (formatted.children) {
+      const paths = [formatted.path, ...toArray(formatted.alias ?? [])]
+      formatted.children = formatRoutes(formatted.children, trailingSlash, paths.map(x => x[0] === '/' ? x : joinURL(parentPaths[0]!, x)))
+    }
     return formatted
   })
 }
