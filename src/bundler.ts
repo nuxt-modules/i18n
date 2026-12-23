@@ -33,7 +33,10 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
     // nitro 3 ignores `enforce`, vite would reject the virtual ids first if package.json has `imports` (#4275)
     const { resolveId, ...nitroResourcePlugin } = resourcePlugin.rollup() as RollupPlugin
     const handler = resolveId as Extract<typeof resolveId, (...args: never[]) => unknown>
-    cfg.rollupConfig!.plugins.push({ ...nitroResourcePlugin, resolveId: { order: 'pre', handler } })
+    cfg.rollupConfig!.plugins.push({
+      ...nitroResourcePlugin,
+      resolveId: { order: 'pre', filter: { id: /^#nuxt-i18n\// }, handler },
+    })
   })
 
   /**
