@@ -6,13 +6,8 @@ export default defineNuxtModule({
   setup(_options, nuxt) {
     const { resolve } = createResolver(import.meta.url)
     nuxt.hook('i18n:registerModule', register => {
-      register({
-        langDir: resolve('./locales'),
-        locales: [
-          { code: 'fr', language: 'fr-FR', file: 'fr.json', name: 'Francais' },
-          { code: 'nl', language: 'nl-NL', file: 'nl.json', name: 'Nederlands' }
-        ]
-      })
+      register({ langDir: resolve('./data'), locales: [{ code: 'fr', language: 'fr-FR', file: 'fr.json', name: 'Francais' }] })
+      register({ langDir: resolve('./locales'), locales: [{ code: 'nl', language: 'nl-NL', file: 'nl.ts', name: 'Nederlands' }] })
     })
   }
 })

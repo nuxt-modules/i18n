@@ -18,7 +18,7 @@ import { getDefineConfig } from './bundler'
 import { readStaticResource } from './resources'
 import { dirname, isAbsolute, join, normalize, relative } from 'pathe'
 import { logger, toArray } from './utils'
-import { EXECUTABLE_EXTENSIONS } from './constants'
+import { EXECUTABLE_EXTENSIONS, EXECUTABLE_EXT_RE } from './constants'
 
 import type { Nuxt } from '@nuxt/schema'
 import type { RollupPlugin } from 'unplugin'
@@ -176,8 +176,10 @@ export async function setupNitro(ctx: ResolvedI18nContext, nuxt: Nuxt) {
 
   nuxt.hook('nitro:config', async (nitroConfig) => {
     // whole directories, what locale files and configs import is otherwise externalized with a broken path (#3890)
-    const i18nDirs = new Set([...ctx.i18nLayers.map(l => l.i18nDir), ...ctx.localeFilePaths.map(dirname)])
-    const isI18nPath = createPathMatcher([...i18nDirs], [localeDetector.path, ...ctx.vueI18nConfigPaths.map(x => x.path)])
+    // data files import nothing, packages have their imports traced and can rely on their own location
+    const importDirs = ctx.localeFilePaths.filter(path => EXECUTABLE_EXT_RE.test(path) && !path.includes('/node_modules/')).map(dirname)
+    const i18nDirs = new Set([...ctx.i18nLayers.map(l => l.i18nDir), ...importDirs])
+    const isI18nPath = createPathMatcher([...i18nDirs], [localeDetector.path, ...ctx.localeFilePaths, ...ctx.vueI18nConfigPaths.map(x => x.path)])
     // inline module runtime in Nitro bundle
     nitroConfig.externals = defu(nitroConfig.externals ?? {}, { inline: [ctx.resolver.resolve('./runtime'), isI18nPath] })
     nitroConfig.alias!['#i18n-server-runtime'] = serverRuntime
