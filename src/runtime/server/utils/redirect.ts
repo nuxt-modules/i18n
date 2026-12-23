@@ -1,4 +1,4 @@
-import { parsePath } from 'ufo'
+import { joinURL, parsePath } from 'ufo'
 import { createLocaleDetector } from '../../shared/detection'
 import { isSupportedLocale } from '../../shared/locales'
 
@@ -25,6 +25,15 @@ export type RedirectResolverConfig = {
 
 /** `origin` is set when the redirect moves to another domain, a relative redirect otherwise */
 export type ResolvedRedirect = { path: string | undefined, code: number, locale: string, origin?: string }
+
+/**
+ * `Location` of a redirect to `path`, a base-free route path that may carry a query string.
+ * Relative to the current host without an `origin`.
+ */
+export function resolveRedirectLocation(origin: string, appBase: string, path: string): string {
+  // `joinURL` skips `/` segments, the root path under a root base would be left empty
+  return joinURL(origin, appBase, path) || '/'
+}
 
 export function createRedirectResolver(config: RedirectResolverConfig) {
   const { detection, rootRedirect, matchLocalized, strategy, routing, domains } = config

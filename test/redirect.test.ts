@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { createRedirectResolver } from '../src/runtime/server/utils/redirect'
+import { createRedirectResolver, resolveRedirectLocation } from '../src/runtime/server/utils/redirect'
 import { resolveRootRedirect } from '../src/runtime/shared/utils'
 import { getLocaleFromRoutePath } from '../src/runtime/kit/routing'
 import { createPathMatcher } from '../src/runtime/shared/matching'
@@ -253,4 +253,16 @@ test('a path with no localized variant for the target locale is not redirected t
 
   // redirecting would have to invent a path, previously the home page
   expect(resolve('/about', '/about', undefined, 'en', createDetectors({ cookie: () => 'fr' })).path).toBeUndefined()
+})
+
+test.each([
+  ['', '/', '/', '/'],
+  ['', '/', '/?foo=bar', '/?foo=bar'],
+  ['', '/', '/about', '/about'],
+  ['', '/base-path/', '/', '/base-path/'],
+  ['', '/base-path/', '/about?foo=bar', '/base-path/about?foo=bar'],
+  ['https://fr.example.com', '/', '/', 'https://fr.example.com'],
+  ['https://fr.example.com', '/base-path/', '/about', 'https://fr.example.com/base-path/about'],
+])('redirect location of origin "%s", base "%s" and path "%s" is "%s"', (origin, appBase, path, location) => {
+  expect(resolveRedirectLocation(origin, appBase, path)).toBe(location)
 })
