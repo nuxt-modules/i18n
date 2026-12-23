@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
-import { findMessageKeys } from '../src/transform/message-keys'
+import { createCatalog, findMessageKeys } from '../src/transform/message-keys'
 
-const catalog = new Set(['posts', 'status.', 'status.open', 'status.closed', 'nav.', 'nav.home'])
+const catalog = createCatalog([{ posts: '', status: { open: '', closed: '' }, nav: { home: '' }, 'state.on': '', 'state.off': '' }])
 const find = (code: string) => [...findMessageKeys(code, catalog)]
 
 test('finds known keys in any string', () => {
@@ -11,6 +11,10 @@ test('finds known keys in any string', () => {
 
 test('finds the group a key is put together from', () => {
   expect(find('t(`status.${state}`); t(\'nav.\' + name)')).toEqual(['status', 'nav'])
+})
+
+test('finds each of the flat keys one is put together from', () => {
+  expect(find('t(`state.${state}`)')).toEqual(['state.on', 'state.off'])
 })
 
 test('finds unknown keys passed to translation functions', () => {
