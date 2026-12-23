@@ -119,12 +119,13 @@ export default definePlugin(async (hooks) => {
       detection.syncCookie && (!resolved.origin || detection.cookieDomain)
         && setCookie(event, detection.cookieKey, resolved.locale, cookieOptions)
       ctx.redirect = {
-        // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL`
+        // the resolved path is base-free (matched against base-free routes), re-add `app.baseURL` -
+        // `joinURL` skips `/` segments and leaves the root path under a root base empty
         location: joinURL(
           resolved.origin || baseUrlGetter(event),
           useRuntimeConfig(event).app.baseURL,
           resolved.path + search,
-        ),
+        ) || '/',
         status: resolved.code,
       }
       return ctx.redirect
