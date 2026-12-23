@@ -17,12 +17,16 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
   const oldLocale = ctx.getLocale()
 
   // skip if locale is already set and there is no pending locale change to a different locale
-  const pending = ctx.requestedLocale ?? ctx.vueI18n.__pendingLocale
+  const pending = ctx.pendingSwitch || (ctx.vueI18n.__pendingLocale && ctx.vueI18n.__pendingLocale !== locale)
   // without routing nothing else loads the messages of the current locale again after a failure
   const retry = !__I18N_ROUTING__ && ctx.loaded.get(locale) === false
-  if (locale === oldLocale && !ctx.initial && !retry && (!pending || pending === locale)) {
+  if (locale === oldLocale && !ctx.initial && !retry && !pending) {
     return locale
   }
+
+  // set before the hook, which can finish in another order as well
+  const request = !__I18N_ROUTING__ && isSupportedLocale(locale) ? Symbol() : undefined
+  if (request) { ctx.pendingSwitch = request }
 
   const data = { oldLocale, newLocale: locale, initialSetup: ctx.initial, context: nuxtApp }
   if (import.meta.dev) {
@@ -44,11 +48,13 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
     locale = override
   }
 
-  if (!__I18N_ROUTING__) { ctx.requestedLocale = locale }
   if (!__I18N_PRELOAD__ || !ctx.isInitialLoad() || nuxtApp.payload.nuxtI18n?.locale !== locale) {
     await ctx.loadMessages(locale)
   }
-  if (ctx.requestedLocale && ctx.requestedLocale !== locale) { return locale }
+  if (request) {
+    if (ctx.pendingSwitch !== request) { return locale }
+    ctx.pendingSwitch = undefined
+  }
   await ctx.setLocaleSuspend(locale)
 
   return locale

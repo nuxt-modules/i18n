@@ -41,8 +41,8 @@ export interface NuxtI18nContext {
   deferred: boolean
   /** The initial navigation can end after hydration (`deferred`) */
   isInitialLoad: () => boolean
-  /** The last locale switched to without routing, whichever messages finish loading first */
-  requestedLocale?: Locale
+  /** The last requested switch without routing while in progress, an earlier one finishing later is ignored */
+  pendingSwitch?: symbol
   /** Locales which finished loading, and whether all of their messages loaded */
   loaded: Map<string, boolean>
   usesRuntimeLoaders: (locale: Locale) => boolean
