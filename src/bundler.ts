@@ -1,5 +1,6 @@
 import { addBuildPlugin, addRspackPlugin, addVitePlugin, addWebpackPlugin, extendViteConfig } from '@nuxt/kit'
 import VueI18nPlugin from '@intlify/unplugin-vue-i18n'
+import { dirname } from 'pathe'
 import { toArray } from './utils'
 import { TransformMacroPlugin } from './transform/macros'
 import { ResourcePlugin } from './transform/resource'
@@ -77,6 +78,11 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
       webpack: () => VueI18nPlugin.webpack(vueI18nPluginOptions),
     })
   }
+  const vueI18nDist = dirname(nuxt.options.alias['vue-i18n']!)
+  addVitePlugin(vueI18nCopyPlugin(vueI18nDist))
+  addWebpackPlugin({
+    apply: (compiler: WebpackCompiler) => { compiler.options.resolve.alias['vue-i18n/dist'] = vueI18nDist },
+  })
   setupMessageKeys(ctx, nuxt)
   addBuildPlugin(TransformMacroPlugin(pluginOptions))
   if (ctx.options.autoDeclare && nuxt.options.imports.autoImport !== false) {
@@ -92,6 +98,21 @@ export function extendBundler(ctx: ResolvedI18nContext, nuxt: Nuxt) {
   }
   addWebpackPlugin(definePlugin)
   addRspackPlugin(definePlugin)
+}
+
+/** `unplugin-vue-i18n` aliases `vue-i18n` by name, the module would import its own copy instead of the resolved one */
+export function vueI18nCopyPlugin(dist: string) {
+  return {
+    name: 'nuxtjs:i18n-vue-i18n-copy',
+    enforce: 'pre' as const,
+    resolveId(id: string) {
+      if (id.startsWith('vue-i18n/dist/')) { return id.replace('vue-i18n/dist', dist) }
+    },
+  }
+}
+
+interface WebpackCompiler {
+  options: { resolve: { alias: Record<string, string> } }
 }
 
 interface DefinePluginCompiler {

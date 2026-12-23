@@ -4,6 +4,9 @@ import { loadNuxt, resolveModule, runWithNuxtContext, useRuntimeConfig } from '@
 import { join, normalize, resolve } from 'pathe'
 import { describe, expect, onTestFinished, test, vi } from 'vitest'
 import defu from 'defu'
+import { createServer } from 'vite'
+import VueI18nPlugin from '@intlify/unplugin-vue-i18n'
+import { vueI18nCopyPlugin } from '../src/bundler'
 import { DEFAULT_OPTIONS } from '../src/constants'
 import { brokenImportsPlugin, createPathMatcher } from '../src/nitro'
 import { prepareOptions } from '../src/prepare/options'
@@ -238,6 +241,21 @@ describe('intlify aliases', () => {
       '@intlify/core-base': join(root, coreBase, 'index.mjs'),
       '@intlify/message-compiler': join(root, coreBase, 'node_modules/@intlify/message-compiler/index.mjs')
     })
+  })
+
+  test('bundle the resolved `vue-i18n` for every importer', async () => {
+    const { root } = resolveFor(['node_modules/vue-i18n/dist'])
+    const dist = join(root, 'node_modules/vue-i18n/dist')
+    const server = await createServer({
+      configFile: false,
+      logLevel: 'silent',
+      server: { middlewareMode: true, ws: false },
+      plugins: [VueI18nPlugin.vite({ include: [], runtimeOnly: false }), vueI18nCopyPlugin(dist)]
+    })
+    onTestFinished(() => server.close())
+
+    const resolved = await server.pluginContainer.resolveId('vue-i18n', resolve('src/runtime/plugins/i18n.ts'))
+    expect(resolved?.id).toEqual(join(dist, 'vue-i18n.esm-bundler.js'))
   })
 
   test('use the `vue-i18n` of the module when the app has none', () => {

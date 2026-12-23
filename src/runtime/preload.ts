@@ -1,5 +1,4 @@
 import { resolveValue } from '@intlify/core-base'
-import { getOwn } from '@intlify/shared'
 import { toRaw } from 'vue'
 import { createI18n } from 'vue-i18n'
 import messageKeys from '#build/i18n-message-keys.mjs'
@@ -44,7 +43,8 @@ function createRecordingI18n(nuxt: NuxtApp, options: ResolvedI18nOptions) {
         const locale = Object.keys(all).find(x => toRaw(all[x]) === tree)
         lookups.set(tree, locale ? recorded[locale] ??= {} : {})
       }
-      lookups.get(tree)![key] = value ?? getOwn(message as Lookups, key) ?? null
+      const own = message as Lookups
+      lookups.get(tree)![key] = value ?? (Object.hasOwn(own, key) ? own[key]! : null)
       return value
     },
   })
