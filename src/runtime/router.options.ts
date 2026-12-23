@@ -25,8 +25,10 @@ export function wrapDomainRoutes(...routerOptions: (RouterOptions | null | undef
       runtimeI18n.defaultLocale,
       getDomainLocales(runtimeI18n.domainLocales),
     )
-    const resolve = (table: RouteResult) => resolveDomainRoutes(table ?? routes, defaultLocale, __I18N_STRATEGY__)
-    const table = typeof base?.routes === 'function' ? base.routes.call(this ?? base, routes) : undefined
+    if (typeof base?.routes !== 'function') { return resolveDomainRoutes(routes, defaultLocale, __I18N_STRATEGY__) }
+    // copied to stay out of the cache by source array, a callback can change the same routes on every request
+    const resolve = (table: RouteResult) => resolveDomainRoutes([...table ?? routes], defaultLocale, __I18N_STRATEGY__)
+    const table = base.routes.call(this ?? base, routes)
     return isThenable(table) ? Promise.resolve(table).then(resolve) : resolve(table)
   }
 }
