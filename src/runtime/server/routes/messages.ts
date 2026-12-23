@@ -80,6 +80,8 @@ const _messagesHandlerCached = defineCachedHandler(_messagesHandler, {
 
 const messagesHandler = import.meta.dev ? _messagesHandler : _messagesHandlerCached
 
+const isWorkerd = () => globalThis.navigator?.userAgent === 'Cloudflare-Workers'
+
 /**
  * Load messages for the specified locale event parameter
  * - uses `messagesHandler` in development
@@ -90,8 +92,9 @@ export default defineEventHandler(async (event: ServerEvent) => {
   if (locale != null && getRouterParam(event, 'hash') === localeHashes[locale]) {
     // nitro's cache hands the pending call of its handler to every request for the same key, and
     // on Cloudflare Workers that call never settles once the request that made it has ended
-    // (#4261, nitrojs/nitro-v2#52) - loaded here first, it has nothing left to wait for in there
-    if (!import.meta.dev && !(await shouldBypassCache(event))) {
+    // (#4261, nitrojs/nitro-v2#52) - loaded here first, it has nothing left to wait for in there.
+    // Elsewhere the shared call is what keeps concurrent requests from each running the loaders.
+    if (!import.meta.dev && isWorkerd() && !(await shouldBypassCache(event))) {
       await _messagesHandler(event)
     }
     return messagesHandler(event)
