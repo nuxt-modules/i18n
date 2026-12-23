@@ -37,6 +37,8 @@ export interface NuxtI18nContext {
   config: I18nPublicRuntimeConfig
   /** Initial request/visit */
   initial: boolean
+  /** Hydrating a prerendered page on its payload path, the navigation to the address is the initial one */
+  deferred: boolean
   /** Locales which finished loading, and whether all of their messages loaded */
   loaded: Map<string, boolean>
   usesRuntimeLoaders: (locale: Locale) => boolean
@@ -260,6 +262,7 @@ export function createNuxtI18nContext(nuxt: NuxtApp, vueI18n: I18n, defaultLocal
   const ctx: NuxtI18nContext = {
     vueI18n,
     initial: true,
+    deferred: false,
     loaded: new Map(),
     config: runtimeI18n,
     rootRedirect: resolveRootRedirect(runtimeI18n.rootRedirect),

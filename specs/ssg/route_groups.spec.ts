@@ -1,9 +1,11 @@
 import { test, expect, describe } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { $fetch, setup } from '../utils'
+import { $fetch, setup, url } from '../utils'
+import { renderPage } from '../helper'
 
 await setup({
   rootDir: fileURLToPath(new URL(`../fixtures/basic`, import.meta.url)),
+  browser: true,
   // exercises `nuxt generate` — the original bug caused prerender to fail
   prerender: true,
   // overrides
@@ -34,4 +36,15 @@ describe('#3929 - route groups with `detectBrowserLanguage.redirectOn: "no prefi
     const barFr = await $fetch('/fr/bar')
     expect(barFr).toContain('Bar (group/nested)')
   })
+})
+
+test('redirect to the stored locale keeps the query string and hash', async () => {
+  const { page } = await renderPage('/fr')
+  const ctx = page.context()
+  expect(await ctx.cookies()).toMatchObject([{ name: 'i18n_redirected', value: 'fr' }])
+
+  await page.goto(url('/?foo=bar#baz'))
+  await page.waitForURL(url('/fr?foo=bar#baz'))
+  await expect.poll(() => page.locator('#lang-switcher-current-locale code').innerText()).toEqual('fr')
+  expect(await ctx.cookies()).toMatchObject([{ name: 'i18n_redirected', value: 'fr' }])
 })
