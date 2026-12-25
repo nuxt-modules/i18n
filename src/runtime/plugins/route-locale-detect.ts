@@ -2,9 +2,10 @@ import { useNuxtI18nContext, useResolvedLocale } from '../context'
 import { detectLocale, loadAndSetLocale, navigate } from '../utils'
 import { isLocaleSwitch } from '../routing/routing'
 import { resolveLocaleReach } from '../shared/domain'
+import { getRouter } from '../composable-context'
 import { getLocaleFromRouteName } from '#i18n-kit/routing'
 import { isSamePath } from 'ufo'
-import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, useRequestURL } from '#imports'
+import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, showError, useRequestURL } from '#imports'
 
 export default defineNuxtPlugin({
   name: 'i18n:plugin:route-locale-detect',
@@ -69,7 +70,10 @@ export default defineNuxtPlugin({
           && to.fullPath !== from.fullPath && isSamePath(to.fullPath, path) && isSamePath(from.path, path)
         if (ctx.deferred) { return }
 
-        const locale = await nuxt.runWithContext(() => loadAndSetLocale(nuxt, detectLocale(nuxt, to)))
+        const defer = import.meta.client && !ctx.isInitialLoad()
+        const locale = await nuxt.runWithContext(() =>
+          loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined }),
+        )
 
         ctx.initial = false
 
@@ -82,5 +86,33 @@ export default defineNuxtPlugin({
       }),
       { global: true },
     )
+
+    if (import.meta.client) {
+      const router = getRouter(nuxt)
+      router.onError((_error, to) => {
+        if (ctx.vueI18n.__pendingLocaleNavigation === to) {
+          ctx.vueI18n.__cancelPendingLocalePromise?.()
+        }
+      })
+      router.afterEach((to, _from, failure) => {
+        const vueI18n = ctx.vueI18n
+        // only settle the locale change this navigation requested
+        if (vueI18n.__pendingLocaleNavigation !== to) { return }
+
+        if (failure) {
+          vueI18n.__cancelPendingLocalePromise?.()
+          return
+        }
+
+        // left pending so the app can finalize it after the page transition
+        if (ctx.config.skipSettingLocaleOnNavigate) {
+          vueI18n.__pendingLocaleNavigation = undefined
+          return
+        }
+
+        void nuxt.runWithContext(() => vueI18n.__resolvePendingLocalePromise?.())
+          ?.catch(error => nuxt.runWithContext(() => showError(error)))
+      })
+    }
   },
 })

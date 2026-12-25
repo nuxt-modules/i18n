@@ -12,12 +12,20 @@ import type { Locale } from 'vue-i18n'
 import type { NuxtApp } from '#app'
 import type { CompatRoute } from './types'
 
-export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promise<string> {
+export async function loadAndSetLocale(
+  nuxtApp: NuxtApp,
+  locale: Locale,
+  options: { defer?: boolean, navigation?: unknown } = {},
+): Promise<string> {
   const ctx = useNuxtI18nContext(nuxtApp)
   const oldLocale = ctx.getLocale()
 
   // skip if locale is already set and there is no pending locale change to a different locale
   if (locale === oldLocale && !ctx.initial && (!ctx.vueI18n.__pendingLocale || ctx.vueI18n.__pendingLocale === locale)) {
+    // A redirect can reuse the current locale without finishing the original navigation.
+    if (options.defer && ctx.vueI18n.__pendingLocaleNavigation && !ctx.config.skipSettingLocaleOnNavigate) {
+      ctx.vueI18n.__cancelPendingLocalePromise?.()
+    }
     return locale
   }
 
@@ -44,7 +52,7 @@ export async function loadAndSetLocale(nuxtApp: NuxtApp, locale: Locale): Promis
   if (!__I18N_PRELOAD__ || !ctx.isInitialLoad() || nuxtApp.payload.nuxtI18n?.locale !== locale) {
     await ctx.loadMessages(locale)
   }
-  await ctx.setLocaleSuspend(locale)
+  await ctx.setLocaleSuspend(locale, options.defer, options.navigation)
 
   return locale
 }
@@ -89,7 +97,10 @@ export function navigate(nuxtApp: NuxtApp, to: CompatRoute, locale: string) {
     compactRoutes: __I18N_COMPACT_ROUTES__,
   })
 
-  const resolved = resolve(to, locale, !!ctx.vueI18n.__pendingLocale && !!nuxtApp._processingMiddleware)
+  // a locale change suspended by `skipSettingLocaleOnNavigate` cannot redirect while its
+  // navigation middleware is still running
+  const pendingLocale = !!ctx.vueI18n.__pendingLocale && !!ctx.config.skipSettingLocaleOnNavigate && !!nuxtApp._processingMiddleware
+  const resolved = resolve(to, locale, pendingLocale)
   if (resolved) {
     return navigateTo(resolved.path, { redirectCode: resolved.code, external: resolved.external })
   }
