@@ -5,6 +5,7 @@ import { ref } from 'vue'
 const hoisted = vi.hoisted(() => ({
   middlewares: [] as ((to: any, from: any) => unknown)[],
   states: new Map<string, ReturnType<typeof ref>>(),
+  showError: vi.fn(),
 }))
 
 vi.mock('#imports', async () => {
@@ -17,6 +18,7 @@ vi.mock('#imports', async () => {
     defineNuxtPlugin: (plugin: unknown) => plugin,
     defineNuxtRouteMiddleware: (middleware: unknown) => middleware,
     navigateTo: vi.fn(),
+    showError: hoisted.showError,
     useCookie: () => ref(undefined),
     useRequestEvent: () => undefined,
     useRequestFetch: () => async () => ({}),
@@ -122,6 +124,44 @@ describe('locale switching on navigation', () => {
   beforeEach(() => {
     hoisted.middlewares.length = 0
     hoisted.states.clear()
+    hoisted.showError.mockClear()
+  })
+
+  test('cancels the pending locale when a later guard throws', async () => {
+    const { router, vueI18n, locale } = await createApp()
+    await router.push('/about')
+    router.beforeResolve(() => { throw new Error('guard failed') })
+    await expect(router.push('/fr/about')).rejects.toThrow('guard failed')
+    expect(vueI18n.__pendingLocale).toBeUndefined()
+    expect(locale.value).toBe('en')
+    await vueI18n.__pendingLocalePromise
+  })
+
+  test('settles a redirect back to the current locale after a hook override', async () => {
+    const { router, vueI18n, nuxt } = await createApp()
+    await router.push('/about')
+    nuxt.callHook.mockImplementation(async (name: string, data: { newLocale: string }) => {
+      if (name === 'i18n:beforeLocaleSwitch') { data.newLocale = 'en' }
+    })
+    router.beforeResolve(to => to.path === '/fr/about' ? '/' : undefined)
+    await router.push('/fr/about')
+    expect(router.currentRoute.value.path).toBe('/')
+    expect(vueI18n.__pendingLocale).toBeUndefined()
+    await vueI18n.__pendingLocalePromise
+  })
+
+  test('reports a failed localeSwitched hook and settles the pending change', async () => {
+    const { router, nuxt, vueI18n, locale } = await createApp()
+    await router.push('/about')
+    const error = new Error('hook failed')
+    nuxt.callHook.mockImplementation(async (name: string) => {
+      if (name === 'i18n:localeSwitched') { throw error }
+    })
+    await router.push('/fr/about')
+    await vi.waitFor(() => expect(hoisted.showError).toHaveBeenCalledWith(error))
+    await vueI18n.__pendingLocalePromise
+    expect(vueI18n.__pendingLocale).toBeUndefined()
+    expect(locale.value).toBe('fr')
   })
 
   test('keeps the old locale when a navigation to a new locale prefix is aborted', async () => {

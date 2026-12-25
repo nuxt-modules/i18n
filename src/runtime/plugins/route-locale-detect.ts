@@ -4,7 +4,8 @@ import { isLocaleSwitch } from '../routing/routing'
 import { resolveLocaleReach } from '../shared/domain'
 import { getRouter } from '../composable-context'
 import { getLocaleFromRouteName } from '#i18n-kit/routing'
-import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, useRequestURL } from '#imports'
+import { isSamePath } from 'ufo'
+import { addRouteMiddleware, createError, defineNuxtPlugin, defineNuxtRouteMiddleware, navigateTo, showError, useRequestURL } from '#imports'
 
 export default defineNuxtPlugin({
   name: 'i18n:plugin:route-locale-detect',
@@ -51,15 +52,25 @@ export default defineNuxtPlugin({
       )
     }
 
-    // no pages or no prefixes - do not register route middleware
-    if (!__I18N_ROUTING__ || (import.meta.server && __I18N_SERVER_REDIRECT__)) { return }
+    // no pages, no prefixes or redirected by the server - do not register route middleware
+    if (!__I18N_ROUTING__ || (import.meta.server && __I18N_SERVER_REDIRECT__)) {
+      ctx.initial = false
+      return
+    }
 
     const preserveScroll = ctx.config.experimental.preserveScrollOnLocaleSwitch
 
     addRouteMiddleware(
       'locale-changing',
       defineNuxtRouteMiddleware(async (to, from) => {
-        const defer = import.meta.client && !ctx.initial
+        // Nuxt hydrates a prerendered page on its payload path and navigates to the address (query, hash)
+        // afterwards, undoing a redirect made here - detection is left to that navigation
+        const { path, prerenderedAt } = nuxt.payload
+        ctx.deferred = ctx.initial && !ctx.deferred && !!prerenderedAt && !!path
+          && to.fullPath !== from.fullPath && isSamePath(to.fullPath, path) && isSamePath(from.path, path)
+        if (ctx.deferred) { return }
+
+        const defer = import.meta.client && !ctx.isInitialLoad()
         const locale = await nuxt.runWithContext(() =>
           loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined }),
         )
@@ -77,7 +88,13 @@ export default defineNuxtPlugin({
     )
 
     if (import.meta.client) {
-      getRouter(nuxt).afterEach((to, _from, failure) => {
+      const router = getRouter(nuxt)
+      router.onError((_error, to) => {
+        if (ctx.vueI18n.__pendingLocaleNavigation === to) {
+          ctx.vueI18n.__cancelPendingLocalePromise?.()
+        }
+      })
+      router.afterEach((to, _from, failure) => {
         const vueI18n = ctx.vueI18n
         // only settle the locale change this navigation requested
         if (vueI18n.__pendingLocaleNavigation !== to) { return }
@@ -93,7 +110,8 @@ export default defineNuxtPlugin({
           return
         }
 
-        return nuxt.runWithContext(() => vueI18n.__resolvePendingLocalePromise?.())
+        void nuxt.runWithContext(() => vueI18n.__resolvePendingLocalePromise?.())
+          ?.catch(error => nuxt.runWithContext(() => showError(error)))
       })
     }
   },

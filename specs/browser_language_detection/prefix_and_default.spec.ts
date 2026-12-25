@@ -1,6 +1,6 @@
 import { test, expect } from 'vitest'
 import { fileURLToPath } from 'node:url'
-import { setup, url } from '../utils'
+import { fetch, setup, url } from '../utils'
 import { gotoPath, renderPage, setServerRuntimeConfig, startServerWithRuntimeConfig } from '../helper'
 
 await setup({
@@ -15,6 +15,12 @@ await setup({
       }
     }
   }
+})
+
+test('a redirect to the root path has a location', async () => {
+  const res = await fetch('/fr', { headers: { cookie: 'i18n_redirected=en' }, redirect: 'manual' })
+  expect(res.status).toBe(302)
+  expect(res.headers.get('location')).toBe('/')
 })
 
 test('redirectOn: all', async () => {

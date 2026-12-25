@@ -22,6 +22,10 @@ export async function loadAndSetLocale(
 
   // skip if locale is already set and there is no pending locale change to a different locale
   if (locale === oldLocale && !ctx.initial && (!ctx.vueI18n.__pendingLocale || ctx.vueI18n.__pendingLocale === locale)) {
+    // A redirect can reuse the current locale without finishing the original navigation.
+    if (options.defer && ctx.vueI18n.__pendingLocaleNavigation && !ctx.config.skipSettingLocaleOnNavigate) {
+      ctx.vueI18n.__cancelPendingLocalePromise?.()
+    }
     return locale
   }
 
@@ -45,7 +49,7 @@ export async function loadAndSetLocale(
     locale = override
   }
 
-  if (!__I18N_PRELOAD__ || !nuxtApp.isHydrating || nuxtApp.payload.nuxtI18n?.locale !== locale) {
+  if (!__I18N_PRELOAD__ || !ctx.isInitialLoad() || nuxtApp.payload.nuxtI18n?.locale !== locale) {
     await ctx.loadMessages(locale)
   }
   await ctx.setLocaleSuspend(locale, options.defer, options.navigation)
