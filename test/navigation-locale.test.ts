@@ -127,6 +127,35 @@ describe('locale switching on navigation', () => {
     hoisted.showError.mockClear()
   })
 
+  test('keeps the newer navigation pending when an older hook finishes late', async () => {
+    const { router, nuxt, vueI18n, locale } = await createApp()
+    await router.push('/about')
+    const hookStarted = Promise.withResolvers<void>()
+    const releaseHook = Promise.withResolvers<void>()
+    const guardStarted = Promise.withResolvers<void>()
+    const releaseGuard = Promise.withResolvers<void>()
+    nuxt.callHook.mockImplementationOnce(() => {
+      hookStarted.resolve()
+      return releaseHook.promise
+    })
+    router.beforeResolve(() => {
+      guardStarted.resolve()
+      return releaseGuard.promise
+    })
+    const first = router.push('/fr/about?attempt=1')
+    await hookStarted.promise
+    const second = router.push('/fr/about?attempt=2')
+    await guardStarted.promise
+    const pending = vueI18n.__pendingLocalePromise
+    releaseHook.resolve()
+    await first
+    releaseGuard.resolve()
+    await second
+    await pending
+    expect(locale.value).toBe('fr')
+    expect(vueI18n.__pendingLocale).toBeUndefined()
+  })
+
   test('cancels the pending locale when a later guard throws', async () => {
     const { router, vueI18n, locale } = await createApp()
     await router.push('/about')

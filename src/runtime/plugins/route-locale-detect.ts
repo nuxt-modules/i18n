@@ -59,10 +59,13 @@ export default defineNuxtPlugin({
     }
 
     const preserveScroll = ctx.config.experimental.preserveScrollOnLocaleSwitch
+    let navigationId = 0
 
     addRouteMiddleware(
       'locale-changing',
       defineNuxtRouteMiddleware(async (to, from) => {
+        const id = ++navigationId
+        const isCurrent = () => id === navigationId
         // Nuxt hydrates a prerendered page on its payload path and navigates to the address (query, hash)
         // afterwards, undoing a redirect made here - detection is left to that navigation
         const { path, prerenderedAt } = nuxt.payload
@@ -72,8 +75,9 @@ export default defineNuxtPlugin({
 
         const defer = import.meta.client && !ctx.isInitialLoad()
         const locale = await nuxt.runWithContext(() =>
-          loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined }),
+          loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined, isCurrent }),
         )
+        if (!isCurrent()) { return }
 
         ctx.initial = false
 
