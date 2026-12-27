@@ -59,6 +59,7 @@ export default defineNuxtPlugin({
     }
 
     const preserveScroll = ctx.config.experimental.preserveScrollOnLocaleSwitch
+    const replacements = new WeakMap<object, string>()
     let navigationId = 0
 
     addRouteMiddleware(
@@ -73,9 +74,20 @@ export default defineNuxtPlugin({
           && to.fullPath !== from.fullPath && isSamePath(to.fullPath, path) && isSamePath(from.path, path)
         if (ctx.deferred) { return }
 
-        const defer = import.meta.client && !ctx.isInitialLoad()
+        const defer = (locale: string) => {
+          const i18n = ctx.vueI18n
+          if (ctx.config.skipSettingLocaleOnNavigate && i18n.__pendingLocale && !i18n.__pendingLocaleNavigation) {
+            // Keep the last successful transition available until the new guards pass.
+            replacements.set(to, locale)
+            return
+          }
+          return ctx.setLocaleSuspend(locale, true, to.redirectedFrom ?? to)
+        }
         const locale = await nuxt.runWithContext(() =>
-          loadAndSetLocale(nuxt, detectLocale(nuxt, to), { defer, navigation: defer ? to : undefined, isCurrent }),
+          loadAndSetLocale(nuxt, detectLocale(nuxt, to), {
+            defer: import.meta.client && !ctx.isInitialLoad() ? defer : undefined,
+            isCurrent,
+          }),
         )
         if (!isCurrent()) { return }
 
@@ -94,14 +106,19 @@ export default defineNuxtPlugin({
     if (import.meta.client) {
       const router = getRouter(nuxt)
       router.onError((_error, to) => {
-        if (ctx.vueI18n.__pendingLocaleNavigation === to) {
+        if (ctx.vueI18n.__pendingLocaleNavigation === (to.redirectedFrom ?? to)) {
           ctx.vueI18n.__cancelPendingLocalePromise?.()
         }
       })
       router.afterEach((to, _from, failure) => {
         const vueI18n = ctx.vueI18n
-        // only settle the locale change this navigation requested
-        if (vueI18n.__pendingLocaleNavigation !== to) { return }
+        const replacement = replacements.get(to)
+        if (!failure && replacement !== undefined) {
+          void ctx.setLocaleSuspend(replacement, true)
+          return
+        }
+        // A redirect to the current route skips middleware and completes as a duplicate.
+        if (vueI18n.__pendingLocaleNavigation !== (to.redirectedFrom ?? to)) { return }
 
         if (failure) {
           vueI18n.__cancelPendingLocalePromise?.()

@@ -15,7 +15,7 @@ import type { CompatRoute } from './types'
 export async function loadAndSetLocale(
   nuxtApp: NuxtApp,
   locale: Locale,
-  options: { defer?: boolean, navigation?: unknown, isCurrent?: () => boolean } = {},
+  options: { defer?: (locale: Locale) => Promise<void> | void, isCurrent?: () => boolean } = {},
 ): Promise<string> {
   const ctx = useNuxtI18nContext(nuxtApp)
   const oldLocale = ctx.getLocale()
@@ -54,7 +54,11 @@ export async function loadAndSetLocale(
   }
   // Hooks and message loaders may finish after a newer navigation has taken over.
   if (options.isCurrent && !options.isCurrent()) { return locale }
-  await ctx.setLocaleSuspend(locale, options.defer, options.navigation)
+  if (options.defer) {
+    await options.defer(locale)
+  } else {
+    await ctx.setLocaleSuspend(locale)
+  }
 
   return locale
 }

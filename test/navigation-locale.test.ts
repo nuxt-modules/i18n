@@ -156,6 +156,57 @@ describe('locale switching on navigation', () => {
     expect(vueI18n.__pendingLocale).toBeUndefined()
   })
 
+  test.each([false, true])('settles a redirect to the current route (skip: %s)', async (skip) => {
+    const { router, vueI18n, locale } = await createApp(skip)
+    await router.push('/about')
+    let pending: Promise<void> | undefined
+    router.beforeResolve(() => {
+      pending = vueI18n.__pendingLocalePromise
+      return '/about'
+    })
+    expect(await router.push('/fr/about')).toBeTruthy()
+    expect(router.currentRoute.value.path).toBe('/about')
+    expect(locale.value).toBe('en')
+    expect(vueI18n.__pendingLocale).toBeUndefined()
+    expect(pending).toBeDefined()
+    await pending
+  })
+
+  test.each(['abort', 'throw'])('retains a deferred locale after a later %s', async (failure) => {
+    const { router, vueI18n, locale } = await createApp(true)
+    await router.push('/about')
+    await router.push('/fr/about')
+    const pending = vueI18n.__pendingLocalePromise
+    if (failure === 'abort') {
+      expect(await router.push('/fr/about?abort=1')).toBeTruthy()
+    } else {
+      router.beforeResolve(() => { throw new Error('guard failed') })
+      await expect(router.push('/about')).rejects.toThrow('guard failed')
+    }
+    expect(router.currentRoute.value.fullPath).toBe('/fr/about')
+    expect(vueI18n.__pendingLocalePromise).toBe(pending)
+    expect(vueI18n.__pendingLocale).toBe('fr')
+    expect(locale.value).toBe('en')
+    await vueI18n.__resolvePendingLocalePromise()
+    await pending
+    expect(locale.value).toBe('fr')
+  })
+
+  test('replaces a deferred locale only once the next navigation succeeds', async () => {
+    const { router, vueI18n, locale } = await createApp(true)
+    await router.push('/about')
+    await router.push('/fr/about')
+    const pending = vueI18n.__pendingLocalePromise
+    router.beforeResolve(() => {
+      expect(vueI18n.__pendingLocale).toBe('fr')
+    })
+    await router.push('/about')
+    await pending
+    expect(vueI18n.__pendingLocale).toBe('en')
+    await vueI18n.__resolvePendingLocalePromise()
+    expect(locale.value).toBe('en')
+  })
+
   test('cancels the pending locale when a later guard throws', async () => {
     const { router, vueI18n, locale } = await createApp()
     await router.push('/about')
