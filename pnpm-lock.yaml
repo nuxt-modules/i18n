@@ -12,20 +12,20 @@ importers:
   .:
     dependencies:
       '@intlify/core':
-        specifier: ^11.4.25
-        version: 11.5.3
+        specifier: ^11.7.3
+        version: 11.7.3
       '@intlify/h3':
         specifier: ^1.0.0
         version: 1.0.0
       '@intlify/message-compiler':
-        specifier: ^11.4.25
-        version: 11.5.3
+        specifier: ^11.7.3
+        version: 11.7.3
       '@intlify/shared':
-        specifier: ^11.4.25
-        version: 11.5.3
+        specifier: ^11.7.3
+        version: 11.7.3
       '@intlify/unplugin-vue-i18n':
-        specifier: ^11.2.9
-        version: 11.2.10(@vue/compiler-dom@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))
+        specifier: ^11.3.0
+        version: 11.3.0(@vue/compiler-dom@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))
       '@intlify/utils':
         specifier: ^0.14.1
         version: 0.14.1
@@ -87,8 +87,8 @@ importers:
         specifier: ^0.3.3
         version: 0.3.3
       vue-i18n:
-        specifier: ^11.4.25
-        version: 11.5.3(vue@3.5.48(typescript@5.9.3))
+        specifier: ^11.7.3
+        version: 11.7.3(vue@3.5.48(typescript@5.9.3))
       vue-router:
         specifier: ^5.5.1
         version: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
@@ -219,13 +219,13 @@ importers:
     devDependencies:
       '@nuxt/vite-server':
         specifier: npm:@nuxt/vite-server-nightly@5x
-        version: '@nuxt/vite-server-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612230132-d810156)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
+        version: '@nuxt/vite-server-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
       '@nuxtjs/i18n':
         specifier: workspace:*
         version: link:..
       nuxt:
         specifier: npm:nuxt-nightly@5x
-        version: nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9)
+        version: nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e)
 
   specs/fixtures/basic:
     devDependencies:
@@ -1173,8 +1173,8 @@ packages:
   '@internationalized/number@3.6.10':
     resolution: {integrity: sha512-3O/Lxb+GVotSWoHnDdAAMk1EZGvONa7hAKr+YCCMsSjpfbCg0Z7Yx1QrQueTCfJR+unaIBQ+yJqrN53WNPwyfA==}
 
-  '@intlify/bundle-utils@11.2.10':
-    resolution: {integrity: sha512-RGTlB9+q/E3fnFV1fX/vXhnFcsScUYN9JRG/79ITT9It6+S1uRZjAicy8a/5Q4xkTG+Ry3y2K6LPo3knsSYn4Q==}
+  '@intlify/bundle-utils@11.3.0':
+    resolution: {integrity: sha512-8Mp1HEhPh7y9ua20lHHb468VpQWEv7g1ZIYrHOLHjAyibkyEA9oMrHbJsx7SYQsd5fSQZcurlHfS20dDmfa+SQ==}
     engines: {node: '>= 22.13'}
     peerDependencies:
       petite-vue-i18n: '*'
@@ -1185,32 +1185,40 @@ packages:
       vue-i18n:
         optional: true
 
-  '@intlify/core-base@11.5.3':
-    resolution: {integrity: sha512-xlTkSbe4+leUsiX6m5BpgfO3suzg+N+AukIpSfLYHA4cKm2Mzd/tZwHXC6xa+s04peL1j6zTNmymMmYXcKp9sQ==}
+  '@intlify/core-base@11.7.3':
+    resolution: {integrity: sha512-ImCqObvSuUB0Nn23fB8ui7gVSsVRKd69kbPNwsrnn3sulnJoo0JV3KtGuFRrbcEF9j8/+jd77wtuj/7YOF1a6Q==}
     engines: {node: '>= 22'}
 
-  '@intlify/core@11.5.3':
-    resolution: {integrity: sha512-bxFVAxwKwjNXaIA/M/6Skyh8xG3Zf8j1XmFVQKCQm9UWYESrK2Yapo1YS9hdCIIWdqFJyDP15jHfNrJYxwswrA==}
+  '@intlify/core@11.7.3':
+    resolution: {integrity: sha512-zGxNgq6x+vw+RYlPmQeFSOE34spYYl4JEz1S3dTyJJf8FqD9BelsB4FQ0bEA8cN79lxe031q8MsMe64rcGnaTQ==}
     engines: {node: '>= 22'}
 
-  '@intlify/devtools-types@11.5.3':
-    resolution: {integrity: sha512-QbQ/4mWHFmHy9qToMBk8dPKlDL9lzFATU4h63YnCenUrPy0Bu5xMxWJNyShq/zuvDvUZp4rzSqPJMDSzCHsE3Q==}
+  '@intlify/devtools-types@11.7.3':
+    resolution: {integrity: sha512-qPpBGQr4hfDQGtVTknxQ/NzcYU8aSFFo5MuB3gATMwzEZjGYkGmJ/+zdHoTeQlw9ClGc/W9ZN/oiPqA7kFhwKQ==}
     engines: {node: '>= 22'}
 
   '@intlify/h3@1.0.0':
     resolution: {integrity: sha512-/gSX/6UZlREHDcjQhVx2IywqE0lz8/05SwEFfqQ03vIuoCIKIRfowwtNZiVsHihu5+bT2RuU9OWl/TUdypYvkQ==}
     engines: {node: '>= 20'}
 
-  '@intlify/message-compiler@11.5.3':
-    resolution: {integrity: sha512-atE/3oXG86d8VVZHeD/8X9mFH2uGxxQ8vqIXmTtVvK1ywrvcWzzlobOHO6cA8SoqBDbvp3d0buqjJk1Wk9d2jw==}
+  '@intlify/message-compiler@11.6.0':
+    resolution: {integrity: sha512-5NEVUXqEmCDhg/uqp07V8POOon/98gXOYpMp4cP5yGsEufcBRRDVvosh+3wPj5vc2a0FnB8KYL7WxvdROW8hrg==}
     engines: {node: '>= 22'}
 
-  '@intlify/shared@11.5.3':
-    resolution: {integrity: sha512-SrbscWWaJmviEOh1jl9o3OruOPp8ywg5RlYOghN4bgliZuvNj88HFYFXgLPe3XcIU5C52fqFE86uAi8X6GwfIg==}
+  '@intlify/message-compiler@11.7.3':
+    resolution: {integrity: sha512-yNmSJP7QnwxMkYODkIthaKRJtJ0tkYGze4lgDuFHDf/GQo2LTWlt76RXlJhzn1N5BDtw70j+Uo756ZBSH8OCgQ==}
     engines: {node: '>= 22'}
 
-  '@intlify/unplugin-vue-i18n@11.2.10':
-    resolution: {integrity: sha512-YTnQtnkuqsTK3iKBJXmyDk5xbhc1o3MDSVvOGPKhnDdVzBEkZAZG/Cr95sPetKTTtb4BhixaVs/qu7Urp4MTpg==}
+  '@intlify/shared@11.6.0':
+    resolution: {integrity: sha512-Qy11Iz3r+Ku0KmbdXUz+yRLvcoZL36mRQpMCkZRhPFSkwW8Q/wtpuHlm8Y9PpAEoYLGqLEEUDvAQG5Rn1APcZw==}
+    engines: {node: '>= 22'}
+
+  '@intlify/shared@11.7.3':
+    resolution: {integrity: sha512-zWOW3tHZQii6RnE6RDlN2ZXE7f2Z9GDP2+BpSE7KMYS2D1gHtXBEWQRt+5v9aNhFNhBoFyLGP4EnMH1hzhVxoQ==}
+    engines: {node: '>= 22'}
+
+  '@intlify/unplugin-vue-i18n@11.3.0':
+    resolution: {integrity: sha512-LnLeOueAmCmSiFF0e+Rw68HbcFSfIaVNK3f48yrvTeciPB0u/D4If3E9oEvXMAOnL7ROW4GhMlVGeRR/wTA35A==}
     engines: {node: '>= 22.13'}
     peerDependencies:
       petite-vue-i18n: '*'
@@ -1332,8 +1340,8 @@ packages:
     resolution: {integrity: sha512-oGB+UxlgWcgQkgwo8GcEGwemoTFt3FIO9ababBmaGwXIoBKZ+GTy0pP185beGg7Llih/NSHSV2XAs1lnznocSg==}
     engines: {node: '>= 8'}
 
-  '@nuxt/cli-nightly@4.2.0-2612151721-5d6d73c':
-    resolution: {integrity: sha512-rJvziZx9i9qnX9J/Ow/foZdlRGlkwHV47mmVMOyHh3F2fCbK1e7kgb1BoZD3X10Ow+B9FmfLTW5r4xNhLSfUdA==}
+  '@nuxt/cli-nightly@4.2.0-2612241450-ff175b2':
+    resolution: {integrity: sha512-1zECLhe30rE8t3hudKAEoMpjIBLwZJsxn0tXY5LVXk6ZLxKH6EhULbeax3BGdQ6tN5NW05bktmpMrMq7Eqaxdw==}
     engines: {node: ^22.21.0 || ^24.11.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -1468,11 +1476,11 @@ packages:
     resolution: {integrity: sha512-i0c3ItU5Cm69uh7VCsgpjOFWp9i2O9BnYv6m+382eI/jM1LVwFlSTz+hz/1eKmGALiRMS/fB7i0DuuKrf2jjVQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
 
-  '@nuxt/kit-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-U9G+J8GWX5/FkkAotSxbqKS06DUua7YAmO7lEFauArwRktuiIXMQ1LOq5v37npdxhoyuZxP1AbZRwd50j7HFfA==}
+  '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-r8lKQVLbB8Ur43KLdnqIeOxc/JgrHbB6T+TP4Y+0kRld0Wx/oxp6vuGI3GA5wSKdkai3lckUCpFg4oCH+thcRw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     peerDependencies:
-      '@nuxt/schema': npm:@nuxt/schema-nightly@5.0.0-2612230132-d810156
+      '@nuxt/schema': npm:@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c
       confbox: '>=0.1.0'
       dotenv: '*'
       giget: '>=3.1.0'
@@ -1536,8 +1544,8 @@ packages:
       '@nuxt/cli': ^3.37.0 || ^4.0.0
       typescript: ^5.9.3
 
-  '@nuxt/nitro-compat-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-kPDa/Jy7ykqU/qdRkU98vXklTPqz+3HEBpeWXaQyxzu1GGE6CbeukLPPdzfpa283BaAO1tfMFiiKP8fhSRoTaw==}
+  '@nuxt/nitro-compat-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-+x/gzGyaOwuwU6MEdjLN8yLIZ0jUD5XqMB1M3Tq/vHfKq2RlBRe5879/6EpTLN8Luxg/JYVy0b6MhtuD95Xvwg==}
     engines: {node: ^22.22.0 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       nitro: '*'
@@ -1546,15 +1554,15 @@ packages:
       nitro:
         optional: true
 
-  '@nuxt/nitro-server-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-4HVfdR4pEeaOR6vCHSEf3DeCT4u8MG806gobfdfUKFNmlnki8xw72dcrCyrzSwNGtfdTQFOidptQrJCKpHmdAg==}
+  '@nuxt/nitro-server-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-PKC68yGJj+I74mrpMySwAAaD3Co3OYMhbJV5uuBqDSR95r1If+xH49S1cgsS6fSu4oamgiYgVPKSkEjuYmvmfQ==}
     engines: {node: ^22.22.0 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@babel/plugin-proposal-decorators': ^7.25.0 || ^8.0.0
       '@babel/plugin-syntax-typescript': ^7.25.0 || ^8.0.0
       '@rollup/plugin-babel': ^6.0.0 || ^7.0.0
       nitro: '*'
-      nuxt: npm:nuxt-nightly@5.0.0-2612230132-d810156
+      nuxt: npm:nuxt-nightly@5.0.0-2612291355-96cbd2c
       rolldown: ^1.1.5
       vue: ^3.5.46
     peerDependenciesMeta:
@@ -1602,8 +1610,8 @@ packages:
       nitro:
         optional: true
 
-  '@nuxt/schema-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-Opg8/CzGFvxfvA3oxAkILqL9xVLNrQkTau7ALxbqDvlszVGKM1HXno8Wq28S1IAroBX4LK1RSdjZWppxSSjrEA==}
+  '@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-EFB8rHECSrHiZTm0n9RqFIvkunOncTVjTV1qKxwhN52JznRX8/JdGElKuOHYpYsK/kl2ftf94ER0gtYZDWW4TA==}
     engines: {node: ^14.18.0 || >=16.10.0}
 
   '@nuxt/schema@4.7.1':
@@ -1715,8 +1723,8 @@ packages:
       zod:
         optional: true
 
-  '@nuxt/vite-builder-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-6rLhLwom2sPPvSZ3oNqS8H41jzryNbvgW4qFG3NRtfag0sC8TiL5U/ZWgSEz7CETleLeHwdRMEZazXl1+kONRg==}
+  '@nuxt/vite-builder-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-xoEBakEYZR/5Y7bviXN1W+R8xVFx7zTzAXdRl8U0is9jFVi9WKIAS3Xq+2kV7xNsXZUef4Xl4mu9L6EVuCKFyQ==}
     engines: {node: ^22.22.0 || ^24.15.0 || >=26.0.0}
     peerDependencies:
       '@babel/plugin-proposal-decorators': ^7.25.0 || ^8.0.0
@@ -1724,7 +1732,7 @@ packages:
       '@vitejs/plugin-vue-jsx': ^5.1.5
       autoprefixer: ^10.4.27
       cssnano: ^7.1.3 || ^8.0.0 || ^9.0.0 || ^10.0.0
-      nuxt: npm:nuxt-nightly@5.0.0-2612230132-d810156
+      nuxt: npm:nuxt-nightly@5.0.0-2612291355-96cbd2c
       rolldown: ^1.1.5
       rollup-plugin-visualizer: ^6.0.0 || ^7.0.1
       vue: ^3.5.0
@@ -1762,12 +1770,12 @@ packages:
       rollup-plugin-visualizer:
         optional: true
 
-  '@nuxt/vite-server-nightly@5.0.0-2612230132-d810156':
-    resolution: {integrity: sha512-UAJurdIi7MD/Ii0Mc0T3zjOdsPcykVoV35z5PemEmKFvHVbzSQTIpV7/7TbWLhKwCYxeCGfqiIvg0gIZ4qdxPQ==}
+  '@nuxt/vite-server-nightly@5.0.0-2612291355-96cbd2c':
+    resolution: {integrity: sha512-XPli8mxtcMJq/2wBexuN0Vj2Lb95MEN5emJ+NiKFjBNQSPbMpbQyB+QxUoy/jqDa28YGxxR+frgBzL2BoRNu9Q==}
     engines: {node: ^22.22.0 || ^24.15.0 || >=26.0.0}
     peerDependencies:
-      nuxt: npm:nuxt-nightly@5.0.0-2612230132-d810156
-      vite: ^8.4.0
+      nuxt: npm:nuxt-nightly@5.0.0-2612291355-96cbd2c
+      vite: ^8.4.5
 
   '@nuxt/vite-server@4.7.1':
     resolution: {integrity: sha512-5AJQJlynMXXDzwVsIt4fGfEX9C1I0jmUAh9jdzYK5V0yGSqli0h0/3UZXOZYJmm+697XOIKIFqLBTmzRgZc1gw==}
@@ -6559,8 +6567,8 @@ packages:
   nuxt-llms@0.3.2:
     resolution: {integrity: sha512-M3/aMnSAn/3AhFwRY6TD8zch+9oRBwrFxZVmZdOC3R1uyPIQ+WxlBMVfXZlICR9tCVeIQO+IqkXockdKiJpcWw==}
 
-  nuxt-nightly@5.0.0-2612230132-d810156:
-    resolution: {integrity: sha512-BDOCMJkJ08KBobkkEG4d1Rq5RDgeribeMNNs7zzu2bpDQnAzcNp/3wQLrEkiiaRWVp1Oa9GePTgoZqllvENjFw==}
+  nuxt-nightly@5.0.0-2612291355-96cbd2c:
+    resolution: {integrity: sha512-By3FjLzlPqcFIF0KYThEW6KkawyhBbOCRNDmgls5hwcAVgxD9+4TC+EIsU+jmLhxBnrD6idGSQeh6KR8bz++jA==}
     engines: {node: ^22.22.0 || ^24.15.0 || >=26.0.0}
     hasBin: true
     peerDependencies:
@@ -6570,7 +6578,7 @@ packages:
       jiti: ^2.7.0
       nitro: '*'
       nitropack: ^2.14.0
-      nuxt: npm:nuxt-nightly@5.0.0-2612230132-d810156
+      nuxt: npm:nuxt-nightly@5.0.0-2612291355-96cbd2c
       rolldown: ^1.1.5
       vue: ^3.5.46
       vue-router: ^5.5.1
@@ -8349,8 +8357,8 @@ packages:
   vscode-uri@3.2.0:
     resolution: {integrity: sha512-m2gXo3bn0G1kT9InzMf07fTbqMbGtyckj3bH5ktLO+1Ssv+yiATZ4dhwaQv9UZWxJh6E9IFGnQyjgWVDWVBDrg==}
 
-  vue-bundle-renderer@2.5.0:
-    resolution: {integrity: sha512-1dFEyECSjbpSXjblL5b7T/JWtxsABoSgmYaCrxih5Khuy67AOjd7YZnaaqQTzggy12glZl85zSjJ2utuJa8/nA==}
+  vue-bundle-renderer@2.5.1:
+    resolution: {integrity: sha512-rQWz9mq4OGb6CFOa+omANjEdzjLBMOoNmOoP3+j+5D8ZTbAAE5m9kbWQAYs5dSxG1kFGknO9bxZD29IR/rISIQ==}
 
   vue-component-meta@3.4.4:
     resolution: {integrity: sha512-3RxPYwwGgP0Awrm+jPKlrcItXwuNDOGykgEM/AKl6iVnNJYvYxWVLbPyoMKHJjrKqft+8DN2eD2Lz01novxjxQ==}
@@ -8383,8 +8391,8 @@ packages:
     peerDependencies:
       eslint: ^8.57.0 || ^9.0.0 || ^10.0.0
 
-  vue-i18n@11.5.3:
-    resolution: {integrity: sha512-4gsMlEhHg1+WCnhkx/9S3kWnydk5W7h4xINmhoPM+r9KIRU2gKVpUjDH4gPoJuag1ei0gqSjTwy4SY+I5UTnyQ==}
+  vue-i18n@11.7.3:
+    resolution: {integrity: sha512-8x2BdXO4a4XCAxRsTcoCb+lO91VigtRTa7oUiQX1up0bAEJcz5utd3qEP30LVB9D1aG43k5wNBHyJGQRSXMn2Q==}
     engines: {node: '>= 22'}
     peerDependencies:
       vue: ^3.0.0
@@ -8884,10 +8892,10 @@ snapshots:
       package-manager-detector: 1.10.0
       tinyexec: 1.6.0
 
-  '@dxup/nuxt@0.5.13(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@dxup/nuxt@0.5.13(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@dxup/unimport': 0.1.2
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       '@vue/compiler-dom': 3.5.48
       knitwork: 1.3.0
       magic-string: 1.5.3
@@ -9378,51 +9386,58 @@ snapshots:
     dependencies:
       '@swc/helpers': 0.5.24
 
-  '@intlify/bundle-utils@11.2.10(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))':
+  '@intlify/bundle-utils@11.3.0(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))':
     dependencies:
-      '@intlify/message-compiler': 11.5.3
-      '@intlify/shared': 11.5.3
+      '@intlify/message-compiler': 11.6.0
+      '@intlify/shared': 11.6.0
       acorn: 8.19.2
       esbuild: 0.28.2
       jsonc-eslint-parser: 3.3.2
       source-map-js: 1.3.0
       yaml-eslint-parser: 2.1.0
     optionalDependencies:
-      vue-i18n: 11.5.3(vue@3.5.48(typescript@5.9.3))
+      vue-i18n: 11.7.3(vue@3.5.48(typescript@5.9.3))
 
-  '@intlify/core-base@11.5.3':
+  '@intlify/core-base@11.7.3':
     dependencies:
-      '@intlify/devtools-types': 11.5.3
-      '@intlify/message-compiler': 11.5.3
-      '@intlify/shared': 11.5.3
+      '@intlify/devtools-types': 11.7.3
+      '@intlify/message-compiler': 11.7.3
+      '@intlify/shared': 11.7.3
 
-  '@intlify/core@11.5.3':
+  '@intlify/core@11.7.3':
     dependencies:
-      '@intlify/core-base': 11.5.3
-      '@intlify/shared': 11.5.3
+      '@intlify/core-base': 11.7.3
+      '@intlify/shared': 11.7.3
 
-  '@intlify/devtools-types@11.5.3':
+  '@intlify/devtools-types@11.7.3':
     dependencies:
-      '@intlify/core-base': 11.5.3
-      '@intlify/shared': 11.5.3
+      '@intlify/core-base': 11.7.3
+      '@intlify/shared': 11.7.3
 
   '@intlify/h3@1.0.0':
     dependencies:
-      '@intlify/core': 11.5.3
+      '@intlify/core': 11.7.3
       '@intlify/utils': 0.13.0
 
-  '@intlify/message-compiler@11.5.3':
+  '@intlify/message-compiler@11.6.0':
     dependencies:
-      '@intlify/shared': 11.5.3
+      '@intlify/shared': 11.6.0
       source-map-js: 1.3.0
 
-  '@intlify/shared@11.5.3': {}
-
-  '@intlify/unplugin-vue-i18n@11.2.10(@vue/compiler-dom@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
+  '@intlify/message-compiler@11.7.3':
     dependencies:
-      '@intlify/bundle-utils': 11.2.10(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))
-      '@intlify/shared': 11.5.3
-      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.5.3)(@vue/compiler-dom@3.5.48)(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))
+      '@intlify/shared': 11.7.3
+      source-map-js: 1.3.0
+
+  '@intlify/shared@11.6.0': {}
+
+  '@intlify/shared@11.7.3': {}
+
+  '@intlify/unplugin-vue-i18n@11.3.0(@vue/compiler-dom@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
+    dependencies:
+      '@intlify/bundle-utils': 11.3.0(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))
+      '@intlify/shared': 11.6.0
+      '@intlify/vue-i18n-extensions': 9.1.0(@intlify/shared@11.6.0)(@vue/compiler-dom@3.5.48)(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))
       '@rollup/pluginutils': 5.6.1(rollup@4.71.1)
       debug: 4.4.3
       pathe: 2.0.3
@@ -9432,7 +9447,7 @@ snapshots:
       vue: 3.5.48(typescript@5.9.3)
     optionalDependencies:
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
-      vue-i18n: 11.5.3(vue@3.5.48(typescript@5.9.3))
+      vue-i18n: 11.7.3(vue@3.5.48(typescript@5.9.3))
     transitivePeerDependencies:
       - '@farmfe/core'
       - '@rsbuild/core'
@@ -9450,14 +9465,14 @@ snapshots:
 
   '@intlify/utils@0.14.1': {}
 
-  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.5.3)(@vue/compiler-dom@3.5.48)(vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
+  '@intlify/vue-i18n-extensions@9.1.0(@intlify/shared@11.6.0)(@vue/compiler-dom@3.5.48)(vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)))(vue@3.5.48(typescript@5.9.3))':
     dependencies:
       '@babel/parser': 7.29.21
     optionalDependencies:
-      '@intlify/shared': 11.5.3
+      '@intlify/shared': 11.6.0
       '@vue/compiler-dom': 3.5.48
       vue: 3.5.48(typescript@5.9.3)
-      vue-i18n: 11.5.3(vue@3.5.48(typescript@5.9.3))
+      vue-i18n: 11.7.3(vue@3.5.48(typescript@5.9.3))
 
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
@@ -9561,7 +9576,7 @@ snapshots:
       '@nodelib/fs.scandir': 2.1.5
       fastq: 1.20.5
 
-  '@nuxt/cli-nightly@4.2.0-2612151721-5d6d73c(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(jiti@2.7.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/cli-nightly@4.2.0-2612241450-ff175b2(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(jiti@2.7.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
       '@clack/prompts': 1.9.0
       args-tokenizer: 0.3.0
@@ -9587,7 +9602,7 @@ snapshots:
       uqr: 0.1.3
       verkit: 0.5.0
     optionalDependencies:
-      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612230132-d810156'
+      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c'
       jiti: 2.7.0
       oxc-parser: 0.164.0
       rolldown: 1.5.1
@@ -9817,10 +9832,10 @@ snapshots:
       nitro: 3.0.261103-rc
       nitropack: 2.14.0(acorn@8.19.2)(bare-buffer@3.7.4)(better-sqlite3@12.11.1)(oxc-parser@0.163.0)(rolldown@1.5.1)(srvx@1.0.11)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
 
-  '@nuxt/devtools-onboard@4.4.0(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
+  '@nuxt/devtools-onboard@4.4.0(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
     dependencies:
       '@devframes/hub-ui-onboard': 1.6.0
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       pkg-types: 2.4.0
 
   '@nuxt/devtools-onboard@4.4.0(@nuxt/kit@4.7.1(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.159.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
@@ -10004,7 +10019,7 @@ snapshots:
       - unplugin
       - unstorage
 
-  '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
+  '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))':
     dependencies:
       consola: 3.4.2
       defu: 6.1.7
@@ -10027,7 +10042,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
     optionalDependencies:
-      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612230132-d810156'
+      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c'
       confbox: 0.3.2
       dotenv: 17.4.2
       giget: 3.3.2
@@ -10355,9 +10370,9 @@ snapshots:
       - vue-tsc
       - webpack
 
-  '@nuxt/nitro-compat-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/nitro-compat-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       destr: 2.0.5
       exsolve: 1.3.1
       klona: 2.0.6
@@ -10392,11 +10407,11 @@ snapshots:
       - vite
       - webpack
 
-  '@nuxt/nitro-server-nightly@5.0.0-2612230132-d810156(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(@oxc-project/types@0.164.0)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.5.3)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt-nightly@5.0.0-2612230132-d810156)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))':
+  '@nuxt/nitro-server-nightly@5.0.0-2612291355-96cbd2c(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(@oxc-project/types@0.164.0)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.5.3)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))':
     dependencies:
       '@jridgewell/sourcemap-codec': 1.6.0
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
-      '@nuxt/nitro-compat': '@nuxt/nitro-compat-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/nitro-compat': '@nuxt/nitro-compat-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(mlly@1.8.2)(nitro@3.0.261103-rc)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
       '@unhead/vue': 3.5.5(@oxc-project/types@0.164.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
       consola: 3.4.2
       defu: 6.1.7
@@ -10412,7 +10427,7 @@ snapshots:
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9)
+      nuxt: nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e)
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.12
       pathe: 2.0.3
@@ -10426,7 +10441,7 @@ snapshots:
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 2.0.0-beta.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10487,7 +10502,7 @@ snapshots:
       unimport: 7.2.2(acorn@8.19.2)(esbuild@0.28.2)(oxc-parser@0.159.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 1.17.6(db0@0.3.4(better-sqlite3@12.11.1))
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10583,7 +10598,7 @@ snapshots:
       unimport: 7.2.2(acorn@8.19.2)(esbuild@0.28.2)(oxc-parser@0.163.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 1.17.6(db0@0.4.2)
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10679,7 +10694,7 @@ snapshots:
       unimport: 7.2.2(acorn@8.19.2)(esbuild@0.28.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 1.17.6(db0@0.4.2)
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10777,7 +10792,7 @@ snapshots:
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 2.0.0-beta.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10840,7 +10855,7 @@ snapshots:
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 2.0.0-beta.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10903,7 +10918,7 @@ snapshots:
       unplugin: 3.8.0(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       unstorage: 2.0.0-beta.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-devtools-stub: 0.1.0
     optionalDependencies:
       '@babel/plugin-syntax-typescript': 7.29.17(@babel/core@7.29.21)
@@ -10932,7 +10947,7 @@ snapshots:
       - vite
       - webpack
 
-  '@nuxt/schema-nightly@5.0.0-2612230132-d810156':
+  '@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c':
     dependencies:
       pkg-types: 2.4.0
 
@@ -11013,9 +11028,9 @@ snapshots:
       - vue
       - webpack
 
-  '@nuxt/telemetry@2.9.2(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
+  '@nuxt/telemetry@2.9.2(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))':
     dependencies:
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       citty: 0.2.2
       consola: 3.4.2
       rc9: 3.1.0
@@ -11176,9 +11191,9 @@ snapshots:
       - vue
       - webpack
 
-  '@nuxt/vite-builder-nightly@5.0.0-2612230132-d810156(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(@types/node@26.6.12)(@vitejs/plugin-vue-jsx@5.1.8(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3)))(autoprefixer@10.7.1(postcss@8.5.35))(confbox@0.3.2)(cssnano@9.9.0(postcss@8.5.35))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612230132-d810156)(optionator@0.9.4)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.71.1))(terser@5.51.4)(typescript@5.9.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue-tsc@3.4.4(typescript@5.9.3))(vue@3.5.48(typescript@5.9.3))(yaml@2.9.1)':
+  '@nuxt/vite-builder-nightly@5.0.0-2612291355-96cbd2c(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(@types/node@26.6.12)(@vitejs/plugin-vue-jsx@5.1.8(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3)))(autoprefixer@10.7.1(postcss@8.5.35))(confbox@0.3.2)(cssnano@9.9.0(postcss@8.5.35))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(optionator@0.9.4)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.71.1))(terser@5.51.4)(typescript@5.9.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue-tsc@3.4.4(typescript@5.9.3))(vue@3.5.48(typescript@5.9.3))(yaml@2.9.1)':
     dependencies:
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       '@vitejs/plugin-vue': 6.1.2(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
       clickable-path: 0.1.1
       consola: 3.4.2
@@ -11192,7 +11207,7 @@ snapshots:
       knitwork: 1.3.0
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9)
+      nuxt: nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e)
       pathe: 2.0.3
       pkg-types: 2.4.0
       rolldown: 1.5.1
@@ -11204,7 +11219,7 @@ snapshots:
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-checker: 1.1.0(eslint@10.17.0(jiti@2.7.0))(optionator@0.9.4)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.4(typescript@5.9.3))
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
     optionalDependencies:
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21)
       '@vitejs/plugin-vue-jsx': 5.1.8(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
@@ -11276,7 +11291,7 @@ snapshots:
       vite-node: 6.0.0(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-checker: 1.1.0(eslint@10.17.0(jiti@2.7.0))(optionator@0.9.4)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.4(typescript@5.9.3))
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
     optionalDependencies:
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21)
       rolldown: 1.5.1
@@ -11347,7 +11362,7 @@ snapshots:
       vite-node: 6.0.0(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-checker: 1.1.0(eslint@10.17.0(jiti@2.7.0))(optionator@0.9.4)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.4(typescript@5.9.3))
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
     optionalDependencies:
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21)
       rolldown: 1.5.1
@@ -11418,7 +11433,7 @@ snapshots:
       vite-node: 6.0.0(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
       vite-plugin-checker: 1.1.0(eslint@10.17.0(jiti@2.7.0))(optionator@0.9.4)(typescript@5.9.3)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue-tsc@3.4.4(typescript@5.9.3))
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
     optionalDependencies:
       '@babel/plugin-syntax-jsx': 7.29.17(@babel/core@7.29.21)
       rolldown: 1.5.1
@@ -11457,31 +11472,40 @@ snapshots:
       - vue-tsc
       - yaml
 
-  '@nuxt/vite-server-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612230132-d810156)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
+  '@nuxt/vite-server-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))':
     dependencies:
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
       defu: 6.1.7
       exsolve: 1.3.1
       mocked-exports: 0.1.1
       my-bad: 1.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
-      nuxt: nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9)
+      nuxt: nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e)
       pathe: 2.0.3
       rou3: 1.0.0
       srvx: 1.0.11
       ufo: 1.6.4
       ultrahtml: 1.7.0
+      unhead: 3.5.5(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       vite: 8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)
     transitivePeerDependencies:
+      - '@farmfe/core'
       - '@nuxt/schema'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - bun-types-no-globals
       - confbox
       - dotenv
+      - esbuild
       - giget
       - jiti
       - magic-string
       - mlly
       - oxc-parser
       - rolldown
+      - rollup
+      - unloader
       - unplugin
+      - webpack
 
   '@nuxt/vite-server@4.7.1(675724cd6f89fa0eb29a2a00158cafa7)':
     dependencies:
@@ -16817,18 +16841,18 @@ snapshots:
       - rolldown
       - unplugin
 
-  nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9):
+  nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e):
     dependencies:
-      '@dxup/nuxt': 0.5.13(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
+      '@dxup/nuxt': 0.5.13(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       '@jridgewell/trace-mapping': 0.3.31
-      '@nuxt/cli': '@nuxt/cli-nightly@4.2.0-2612151721-5d6d73c(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(jiti@2.7.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
-      '@nuxt/devtools-onboard': 4.4.0(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
-      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
-      '@nuxt/nitro-server': '@nuxt/nitro-server-nightly@5.0.0-2612230132-d810156(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(@oxc-project/types@0.164.0)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.5.3)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt-nightly@5.0.0-2612230132-d810156)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))'
-      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612230132-d810156'
-      '@nuxt/telemetry': 2.9.2(@nuxt/kit-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
-      '@nuxt/vite-builder': '@nuxt/vite-builder-nightly@5.0.0-2612230132-d810156(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(@types/node@26.6.12)(@vitejs/plugin-vue-jsx@5.1.8(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3)))(autoprefixer@10.7.1(postcss@8.5.35))(confbox@0.3.2)(cssnano@9.9.0(postcss@8.5.35))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612230132-d810156)(optionator@0.9.4)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.71.1))(terser@5.51.4)(typescript@5.9.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue-tsc@3.4.4(typescript@5.9.3))(vue@3.5.48(typescript@5.9.3))(yaml@2.9.1)'
-      '@nuxt/vite-server': '@nuxt/vite-server-nightly@5.0.0-2612230132-d810156(@nuxt/schema-nightly@5.0.0-2612230132-d810156)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612230132-d810156)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
+      '@nuxt/cli': '@nuxt/cli-nightly@4.2.0-2612241450-ff175b2(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(jiti@2.7.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
+      '@nuxt/devtools-onboard': 4.4.0(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
+      '@nuxt/kit': '@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))'
+      '@nuxt/nitro-server': '@nuxt/nitro-server-nightly@5.0.0-2612291355-96cbd2c(@babel/plugin-syntax-typescript@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(@oxc-project/types@0.164.0)(acorn@8.19.2)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(lightningcss@1.33.0)(magic-string@1.5.3)(mlly@1.8.2)(nitro@3.0.261103-rc)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))'
+      '@nuxt/schema': '@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c'
+      '@nuxt/telemetry': 2.9.2(@nuxt/kit-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(oxc-parser@0.164.0)(rolldown@1.5.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))))
+      '@nuxt/vite-builder': '@nuxt/vite-builder-nightly@5.0.0-2612291355-96cbd2c(@babel/plugin-syntax-jsx@7.29.17(@babel/core@7.29.21))(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(@types/node@26.6.12)(@vitejs/plugin-vue-jsx@5.1.8(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3)))(autoprefixer@10.7.1(postcss@8.5.35))(confbox@0.3.2)(cssnano@9.9.0(postcss@8.5.35))(dotenv@17.4.2)(esbuild@0.28.2)(eslint@10.17.0(jiti@2.7.0))(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(optionator@0.9.4)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup-plugin-visualizer@7.3.0(rolldown@1.5.1)(rollup@4.71.1))(terser@5.51.4)(typescript@5.9.3)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vue-tsc@3.4.4(typescript@5.9.3))(vue@3.5.48(typescript@5.9.3))(yaml@2.9.1)'
+      '@nuxt/vite-server': '@nuxt/vite-server-nightly@5.0.0-2612291355-96cbd2c(@nuxt/schema-nightly@5.0.0-2612291355-96cbd2c)(confbox@0.3.2)(dotenv@17.4.2)(esbuild@0.28.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.5.3)(mlly@1.8.2)(nuxt-nightly@5.0.0-2612291355-96cbd2c)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(unplugin@3.8.0(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1)))(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))'
       '@unhead/vue': 3.5.5(@oxc-project/types@0.164.0)(esbuild@0.28.2)(lightningcss@1.33.0)(oxc-parser@0.164.0)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
       '@vue/shared': 3.5.48
       clickable-path: 0.1.1
@@ -16852,7 +16876,7 @@ snapshots:
       modern-tar: 0.8.7
       my-bad: 1.3.1(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))
       nostics: 1.4.0
-      nuxt: nuxt-nightly@5.0.0-2612230132-d810156(d8e41ba7e2e7d592453878676fe319a9)
+      nuxt: nuxt-nightly@5.0.0-2612291355-96cbd2c(705b4d6b096cd42175c27a2578a2d67e)
       object-identity: 0.2.3
       ofetch: 2.0.0-alpha.3
       ohash: 2.0.12
@@ -16876,7 +16900,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-component-type-helpers: 3.4.4
     optionalDependencies:
       '@types/node': 26.6.12
@@ -17177,7 +17201,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-component-type-helpers: 3.4.4
       vue-router: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
     optionalDependencies:
@@ -17332,7 +17356,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-component-type-helpers: 3.4.4
       vue-router: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
     optionalDependencies:
@@ -17487,7 +17511,7 @@ snapshots:
       unrouting: 0.3.3
       verkit: 0.5.0
       vue: 3.5.48(typescript@5.9.3)
-      vue-bundle-renderer: 2.5.0
+      vue-bundle-renderer: 2.5.1
       vue-component-type-helpers: 3.4.4
       vue-router: 5.7.6(@vue/compiler-sfc@3.5.48)(esbuild@0.28.2)(rolldown@1.5.1)(rollup@4.71.1)(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.4)(yaml@2.9.1))(vue@3.5.48(typescript@5.9.3))
     optionalDependencies:
@@ -19866,7 +19890,7 @@ snapshots:
 
   vscode-uri@3.2.0: {}
 
-  vue-bundle-renderer@2.5.0:
+  vue-bundle-renderer@2.5.1:
     dependencies:
       ufo: 1.6.4
 
@@ -19898,11 +19922,11 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  vue-i18n@11.5.3(vue@3.5.48(typescript@5.9.3)):
+  vue-i18n@11.7.3(vue@3.5.48(typescript@5.9.3)):
     dependencies:
-      '@intlify/core-base': 11.5.3
-      '@intlify/devtools-types': 11.5.3
-      '@intlify/shared': 11.5.3
+      '@intlify/core-base': 11.7.3
+      '@intlify/devtools-types': 11.7.3
+      '@intlify/shared': 11.7.3
       '@vue/devtools-api': 6.6.4
       vue: 3.5.48(typescript@5.9.3)
 
